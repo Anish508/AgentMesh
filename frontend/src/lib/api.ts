@@ -1,5 +1,7 @@
+// Empty string uses same-origin routing (Vercel Services `/api/(.*)` rewrite & `vercel dev`).
+// Set NEXT_PUBLIC_API_URL only when running frontend and backend on separate origins.
 export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "") || "http://127.0.0.1:8000";
+  process.env.NEXT_PUBLIC_API_URL?.trim().replace(/\/+$/, "") || "";
 
 const TOKEN_STORAGE_KEY = "agentmesh_jwt_token";
 
