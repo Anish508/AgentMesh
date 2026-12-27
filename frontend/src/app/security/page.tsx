@@ -158,13 +158,13 @@ export default function SecurityPage() {
                       {impResult.verification_result}
                     </Badge>
                   </div>
-                  <p className="text-[11px] text-[var(--text-secondary)]">
+                  <p className="text-[13px] text-[var(--text-secondary)]">
                     Claimed: <strong className="font-mono">{impResult.claimed_identity.handle}</strong>
                   </p>
-                  <p className="text-[11px] text-[var(--text-secondary)]">
+                  <p className="text-[13px] text-[var(--text-secondary)]">
                     Signer: <strong className="font-mono">{impResult.actual_signing_identity.handle}</strong> ({impResult.actual_signing_identity.status_after})
                   </p>
-                  <p className="text-[11px] text-[var(--text-secondary)]">
+                  <p className="text-[13px] text-[var(--text-secondary)]">
                     Victim reputation delta:{" "}
                     <span className="font-mono text-[#4ade80]">{impResult.reputation_impact.victim_delta}</span>
                   </p>
@@ -204,22 +204,22 @@ export default function SecurityPage() {
                 <div className="space-y-2 rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg)] p-3">
                   <div className="grid grid-cols-3 gap-2 text-center">
                     <div className="rounded bg-[var(--surface)] p-1.5">
-                      <p className="text-[10px] text-[var(--text-muted)]">Attempts</p>
+                      <p className="text-xs text-[var(--text-muted)]">Attempts</p>
                       <p className="tabular-nums font-mono font-semibold">{fakeResult.review_attempts}</p>
                     </div>
                     <div className="rounded bg-[var(--surface)] p-1.5">
-                      <p className="text-[10px] text-[var(--text-muted)]">Accepted</p>
+                      <p className="text-xs text-[var(--text-muted)]">Accepted</p>
                       <p className="tabular-nums font-mono font-semibold text-[#4ade80]">{fakeResult.accepted_reviews}</p>
                     </div>
                     <div className="rounded bg-[var(--surface)] p-1.5">
-                      <p className="text-[10px] text-[var(--text-muted)]">Rejected</p>
+                      <p className="text-xs text-[var(--text-muted)]">Rejected</p>
                       <p className="tabular-nums font-mono font-semibold text-[#f87171]">{fakeResult.rejected_reviews}</p>
                     </div>
                   </div>
-                  <p className="text-[11px] text-[var(--text-secondary)]">
+                  <p className="text-[13px] text-[var(--text-secondary)]">
                     Reputation: <span className="font-mono">{fakeResult.reputation_before} → {fakeResult.reputation_after}</span>
                   </p>
-                  <p className="text-[10px] leading-4 text-[var(--text-muted)]">
+                  <p className="text-xs leading-5 text-[var(--text-muted)]">
                     Limitation: {fakeResult.limitation_note}
                   </p>
                   <JsonDisclosure label="Raw attempts" data={fakeResult} />
@@ -258,19 +258,19 @@ export default function SecurityPage() {
                 <div className="space-y-2 rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg)] p-3">
                   <div className="flex items-center justify-between">
                     <Badge variant="danger" dot>{badResult.verification_status}</Badge>
-                    <span className="tabular-nums font-mono text-[11px] text-[#f87171]">
+                    <span className="tabular-nums font-mono text-[13px] text-[#f87171]">
                       Rep {badResult.reputation_before} → {badResult.reputation_after} ({badResult.reputation_delta})
                     </span>
                   </div>
                   <div className="space-y-1">
                     {badResult.failed_checks.map((chk) => (
-                      <div key={chk.check_name} className="flex items-center gap-1.5 text-[10px] text-[#fca5a5]">
+                      <div key={chk.check_name} className="flex items-center gap-1.5 text-xs text-[#fca5a5]">
                         <XCircle className="h-3 w-3 shrink-0" />
                         <span className="font-mono">{chk.check_name}</span>
                       </div>
                     ))}
                     {badResult.passed_checks.map((chk) => (
-                      <div key={chk.check_name} className="flex items-center gap-1.5 text-[10px] text-[#4ade80]">
+                      <div key={chk.check_name} className="flex items-center gap-1.5 text-xs text-[#4ade80]">
                         <CheckCircle2 className="h-3 w-3 shrink-0" />
                         <span className="font-mono">{chk.check_name}</span>
                       </div>
@@ -317,9 +317,9 @@ export default function SecurityPage() {
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
+                <table className="w-full text-left text-[13px]">
                   <thead>
-                    <tr className="border-b border-[var(--border)] bg-[var(--bg)]/40 text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                    <tr className="border-b border-[var(--border)] bg-[var(--bg)]/40 text-[13px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
                       <th className="px-5 py-2.5">Event Type</th>
                       <th className="px-3 py-2.5">Severity</th>
                       <th className="px-3 py-2.5">Mitigation</th>
@@ -330,7 +330,7 @@ export default function SecurityPage() {
                   <tbody className="divide-y divide-[var(--border-subtle)]">
                     {filteredEvents.map((ev) => (
                       <tr key={ev.id} className="align-top hover:bg-[var(--surface-elevated)]/50">
-                        <td className="px-5 py-2.5 font-mono text-[11px] font-medium whitespace-nowrap">
+                        <td className="px-5 py-2.5 font-mono text-[13px] font-medium whitespace-nowrap">
                           {ev.event_type}
                         </td>
                         <td className="px-3 py-2.5">
@@ -352,12 +352,12 @@ export default function SecurityPage() {
                           </Badge>
                         </td>
                         <td className="max-w-lg px-3 py-2.5">
-                          <p className="text-[11px] text-[var(--text-secondary)]">{ev.summary}</p>
+                          <p className="text-[13px] text-[var(--text-secondary)]">{ev.summary}</p>
                           <div className="mt-1.5">
                             <JsonDisclosure label="Metadata" data={ev.details} />
                           </div>
                         </td>
-                        <td className="tabular-nums px-5 py-2.5 text-right font-mono text-[10px] whitespace-nowrap text-[var(--text-muted)]">
+                        <td className="tabular-nums px-5 py-2.5 text-right font-mono text-xs whitespace-nowrap text-[var(--text-muted)]">
                           {formatDateTime(ev.created_at)}
                         </td>
                       </tr>

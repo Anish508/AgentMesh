@@ -146,17 +146,17 @@ export default function OverviewPage() {
         >
           {metrics.map((m) => (
             <div key={m.label} className="px-4 py-3.5">
-              <p className="text-[11px] font-medium text-[var(--text-secondary)]">{m.label}</p>
+              <p className="text-[13px] font-medium text-[var(--text-secondary)]">{m.label}</p>
               {loading && !stats ? (
                 <Skeleton className="mt-2 h-6 w-12" />
               ) : (
                 <p
-                  className={`tabular-nums mt-1.5 text-[20px] font-semibold tracking-[-0.02em] ${m.tone ?? "text-[var(--text-primary)]"}`}
+                  className={`tabular-nums mt-1.5 text-[26px] font-semibold tracking-[-0.02em] ${m.tone ?? "text-[var(--text-primary)]"}`}
                 >
                   {m.value ?? "—"}
                 </p>
               )}
-              <p className="mt-1 text-[10px] text-[var(--text-muted)]">{m.meta}</p>
+              <p className="mt-1 text-xs text-[var(--text-muted)]">{m.meta}</p>
             </div>
           ))}
         </section>
@@ -173,7 +173,7 @@ export default function OverviewPage() {
               </div>
               <Link
                 href="/reputation"
-                className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--accent)] hover:underline"
+                className="inline-flex items-center gap-1 text-[13px] font-medium text-[var(--accent-text)] hover:underline"
               >
                 Ledger
                 <ArrowUpRight className="h-3 w-3" />
@@ -198,7 +198,7 @@ export default function OverviewPage() {
                     <CartesianGrid strokeDasharray="2 4" stroke="#1c2633" vertical={false} />
                     <XAxis
                       dataKey="name"
-                      tick={{ fill: "#94a3b8", fontSize: 10 }}
+                      tick={{ fill: "#94a3b8", fontSize: 12 }}
                       axisLine={{ stroke: "#273444" }}
                       tickLine={false}
                       interval={0}
@@ -207,7 +207,7 @@ export default function OverviewPage() {
                     />
                     <YAxis
                       domain={[0, 100]}
-                      tick={{ fill: "#64748b", fontSize: 10 }}
+                      tick={{ fill: "#64748b", fontSize: 12 }}
                       axisLine={false}
                       tickLine={false}
                     />
@@ -217,7 +217,7 @@ export default function OverviewPage() {
                         backgroundColor: "#161f2b",
                         border: "1px solid #273444",
                         borderRadius: "5px",
-                        fontSize: "11px",
+                        fontSize: "12px",
                         color: "#e5eaf0",
                       }}
                     />
@@ -257,7 +257,7 @@ export default function OverviewPage() {
                   <Database className="h-3.5 w-3.5 text-[var(--text-muted)]" />
                   <div>
                     <p className="font-medium text-[var(--text-primary)]">Neon PostgreSQL</p>
-                    <p className="font-mono text-[10px] text-[var(--text-muted)]">
+                    <p className="font-mono text-xs text-[var(--text-muted)]">
                       {health?.services.postgres.database ?? health?.services.postgres.host ?? "—"}
                     </p>
                   </div>
@@ -271,7 +271,7 @@ export default function OverviewPage() {
                   <HardDrive className="h-3.5 w-3.5 text-[var(--text-muted)]" />
                   <div>
                     <p className="font-medium text-[var(--text-primary)]">Object Storage</p>
-                    <p className="font-mono text-[10px] text-[var(--text-muted)]">
+                    <p className="font-mono text-xs text-[var(--text-muted)]">
                       bucket: {health?.services.object_storage.bucket ?? "—"}
                     </p>
                   </div>
@@ -287,7 +287,7 @@ export default function OverviewPage() {
                   <Server className="h-3.5 w-3.5 text-[var(--text-muted)]" />
                   <div>
                     <p className="font-medium text-[var(--text-primary)]">Redis Cache</p>
-                    <p className="font-mono text-[10px] text-[var(--text-muted)]">
+                    <p className="font-mono text-xs text-[var(--text-muted)]">
                       {health?.services.redis.host ?? "—"} · appuser ACL
                     </p>
                   </div>
@@ -296,8 +296,8 @@ export default function OverviewPage() {
                   {health?.services.redis.ok ? "Connected" : "Error"}
                 </Badge>
               </div>
-              <div className="space-y-1.5 px-5 py-3.5 text-[11px]">
-                <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+              <div className="space-y-1.5 px-5 py-3.5 text-[13px]">
+                <p className="font-mono text-xs uppercase tracking-wider text-[var(--text-muted)]">
                   Configured Model Routing
                 </p>
                 <div className="flex items-center justify-between">
@@ -327,7 +327,7 @@ export default function OverviewPage() {
               </div>
               <Link
                 href="/security"
-                className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--accent)] hover:underline"
+                className="inline-flex items-center gap-1 text-[13px] font-medium text-[var(--accent-text)] hover:underline"
               >
                 Security Center
                 <ArrowUpRight className="h-3 w-3" />
@@ -348,19 +348,19 @@ export default function OverviewPage() {
                 </div>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
+                  <table className="w-full text-left text-[13px]">
                     <thead>
-                      <tr className="border-b border-[var(--border)] bg-[var(--bg)]/40 text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                      <tr className="border-b border-[var(--border)] bg-[var(--bg)]/40 text-[13px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
                         <th className="px-5 py-2">Event</th>
                         <th className="px-3 py-2">Severity</th>
                         <th className="px-3 py-2">Summary</th>
-                        <th className="px-5 py-2 text-right">Time</th>
+                        <th className="px-5 py-2.5 text-right">Time</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[var(--border-subtle)]">
                       {alerts.map((ev) => (
                         <tr key={ev.id} className="hover:bg-[var(--surface-elevated)]/60">
-                          <td className="px-5 py-2.5 font-mono text-[11px] font-medium whitespace-nowrap text-[var(--text-primary)]">
+                          <td className="px-5 py-2.5 font-mono text-[13px] font-medium whitespace-nowrap text-[var(--text-primary)]">
                             {ev.event_type}
                           </td>
                           <td className="px-3 py-2.5">
@@ -374,10 +374,10 @@ export default function OverviewPage() {
                               {ev.severity}
                             </Badge>
                           </td>
-                          <td className="max-w-xs truncate px-3 py-2.5 text-[11px] text-[var(--text-secondary)]">
+                          <td className="max-w-xs truncate px-3 py-2.5 text-[13px] text-[var(--text-secondary)]">
                             {ev.summary}
                           </td>
-                          <td className="tabular-nums px-5 py-2.5 text-right font-mono text-[10px] whitespace-nowrap text-[var(--text-muted)]">
+                          <td className="tabular-nums px-5 py-2.5 text-right font-mono text-xs whitespace-nowrap text-[var(--text-muted)]">
                             {formatRelative(ev.created_at)}
                           </td>
                         </tr>
@@ -397,7 +397,7 @@ export default function OverviewPage() {
               </div>
               <Link
                 href="/audit"
-                className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--accent)] hover:underline"
+                className="inline-flex items-center gap-1 text-[13px] font-medium text-[var(--accent-text)] hover:underline"
               >
                 Full log
                 <ArrowUpRight className="h-3 w-3" />
@@ -415,14 +415,14 @@ export default function OverviewPage() {
                     className="flex items-center justify-between gap-3 px-5 py-2.5 text-xs hover:bg-[var(--surface-elevated)]/50"
                   >
                     <div className="min-w-0">
-                      <p className="truncate font-mono text-[11px] font-medium text-[var(--text-primary)]">
+                      <p className="truncate font-mono text-[13px] font-medium text-[var(--text-primary)]">
                         {log.action}
                       </p>
-                      <p className="truncate text-[10px] text-[var(--text-muted)]">
+                      <p className="truncate text-xs text-[var(--text-muted)]">
                         {log.actor_type} · {log.actor_id ?? "system"} · {log.entity_type}
                       </p>
                     </div>
-                    <span className="tabular-nums shrink-0 font-mono text-[10px] text-[var(--text-muted)]">
+                    <span className="tabular-nums shrink-0 font-mono text-xs text-[var(--text-muted)]">
                       {formatTime(log.created_at)}
                     </span>
                   </div>

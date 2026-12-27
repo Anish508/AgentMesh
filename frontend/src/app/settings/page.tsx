@@ -96,13 +96,13 @@ export default function SettingsPage() {
           <CardContent className="flex flex-wrap items-end gap-3 text-xs">
             {!emergencyStop && (
               <div className="min-w-[260px] flex-1 max-w-md space-y-1">
-                <label className="text-[11px] font-medium text-[var(--text-secondary)]">
+                <label className="text-[13px] font-medium text-[var(--text-secondary)]">
                   Intervention Reason
                 </label>
                 <input
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
-                  className="h-9 w-full rounded-[5px] border border-[var(--border)] bg-[var(--bg)] px-3 focus:border-[var(--accent)] focus:outline-none"
+                  className="h-9 w-full rounded-[5px] border border-[var(--border)] bg-[var(--bg)] px-3 focus:border-[var(--accent-text)] focus:outline-none"
                 />
               </div>
             )}
@@ -126,7 +126,7 @@ export default function SettingsPage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Cpu className="h-4 w-4 text-[var(--accent)]" />
+                <Cpu className="h-4 w-4 text-[var(--accent-text)]" />
                 Provider Endpoints
               </CardTitle>
               <CardDescription>API keys remain strictly server-side; models loaded from environment</CardDescription>
@@ -139,7 +139,7 @@ export default function SettingsPage() {
                   <div key={p.provider} className="flex items-center justify-between px-5 py-3.5 text-xs">
                     <div>
                       <p className="font-medium capitalize text-[var(--text-primary)]">{p.provider}</p>
-                      <p className="font-mono text-[10px] text-[var(--text-muted)]">{p.model}</p>
+                      <p className="font-mono text-xs text-[var(--text-muted)]">{p.model}</p>
                     </div>
                     <Badge variant={p.ok ? "success" : "danger"} dot>
                       {p.ok ? "Reachable" : p.error ?? "Unavailable"}
@@ -157,18 +157,18 @@ export default function SettingsPage() {
             </CardHeader>
             <CardContent className="p-0">
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
+                <table className="w-full text-left text-[13px]">
                   <thead>
-                    <tr className="border-b border-[var(--border)] bg-[var(--bg)]/40 text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                    <tr className="border-b border-[var(--border)] bg-[var(--bg)]/40 text-[13px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
                       <th className="px-5 py-2">Operation</th>
-                      <th className="px-5 py-2 text-right">Primary Provider</th>
+                      <th className="px-5 py-2.5 text-right">Primary Provider</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--border-subtle)]">
                     {routingEntries.map(([op, prov]) => (
                       <tr key={op}>
-                        <td className="px-5 py-2 font-mono text-[11px] text-[var(--text-primary)]">{op}</td>
-                        <td className="px-5 py-2 text-right">
+                        <td className="px-5 py-2.5 font-mono text-[13px] text-[var(--text-primary)]">{op}</td>
+                        <td className="px-5 py-2.5 text-right">
                           <Badge variant={prov === "gemini" ? "accent" : "teal"}>{prov}</Badge>
                         </td>
                       </tr>
@@ -190,9 +190,9 @@ export default function SettingsPage() {
           </CardHeader>
           <CardContent className="p-0">
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
+              <table className="w-full text-left text-[13px]">
                 <thead>
-                  <tr className="border-b border-[var(--border)] bg-[var(--bg)]/40 text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                  <tr className="border-b border-[var(--border)] bg-[var(--bg)]/40 text-[13px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
                     <th className="px-5 py-2.5">Operation</th>
                     <th className="px-3 py-2.5">Provider / Model</th>
                     <th className="px-3 py-2.5 text-right">Tokens (in / out)</th>
@@ -211,14 +211,14 @@ export default function SettingsPage() {
                   ) : (
                     usage.map((u) => (
                       <tr key={u.id} className="hover:bg-[var(--surface-elevated)]/50">
-                        <td className="px-5 py-2 font-mono text-[11px]">{u.operation}</td>
-                        <td className="px-3 py-2 font-mono text-[10px] text-[var(--text-secondary)]">
+                        <td className="px-5 py-2.5 font-mono text-[13px]">{u.operation}</td>
+                        <td className="px-3 py-2.5 font-mono text-xs text-[var(--text-secondary)]">
                           {u.provider} / {u.model}
                         </td>
-                        <td className="tabular-nums px-3 py-2 text-right font-mono text-[11px]">
+                        <td className="tabular-nums px-3 py-2.5 text-right font-mono text-[13px]">
                           {u.input_tokens ?? "unavailable"} / {u.output_tokens ?? "unavailable"}
                         </td>
-                        <td className="tabular-nums px-3 py-2 text-right font-mono text-[11px]">
+                        <td className="tabular-nums px-3 py-2.5 text-right font-mono text-[13px]">
                           {u.latency_ms} ms
                         </td>
                         <td className="px-3 py-2">
@@ -230,7 +230,7 @@ export default function SettingsPage() {
                             <Badge variant="success">OK</Badge>
                           )}
                         </td>
-                        <td className="tabular-nums px-5 py-2 text-right font-mono text-[10px] text-[var(--text-muted)]">
+                        <td className="tabular-nums px-5 py-2.5 text-right font-mono text-xs text-[var(--text-muted)]">
                           {formatDateTime(u.created_at)}
                         </td>
                       </tr>

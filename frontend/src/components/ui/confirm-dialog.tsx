@@ -64,7 +64,7 @@ export function ConfirmDialog({
           </div>
         </div>
         {consequence && (
-          <div className="mx-5 mt-4 rounded-[4px] border border-[var(--warning-border)] bg-[var(--warning-soft)] px-3 py-2 text-[11px] leading-4 text-[#fde68a]">
+          <div className="mx-5 mt-4 rounded-[4px] border border-[var(--warning-border)] bg-[var(--warning-soft)] px-3 py-2.5 text-[13px] leading-5 text-[#fde68a]">
             {consequence}
           </div>
         )}

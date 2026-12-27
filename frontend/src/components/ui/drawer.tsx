@@ -50,7 +50,7 @@ export function Drawer({
           <div className="min-w-0">
             <h2 className="truncate text-sm font-semibold text-[var(--text-primary)]">{title}</h2>
             {subtitle && (
-              <p className="mt-0.5 truncate font-mono text-[11px] text-[var(--text-secondary)]">
+              <p className="mt-0.5 truncate font-mono text-[13px] text-[var(--text-secondary)]">
                 {subtitle}
               </p>
             )}

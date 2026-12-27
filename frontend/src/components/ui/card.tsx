@@ -19,7 +19,7 @@ export function CardHeader({
 }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("border-b border-[var(--border-subtle)] px-5 py-3.5", className)}
+      className={cn("border-b border-[var(--border-subtle)] px-5 py-4", className)}
       {...props}
     />
   );
@@ -32,7 +32,7 @@ export function CardTitle({
   return (
     <h3
       className={cn(
-        "text-[13px] font-semibold tracking-[-0.01em] text-[var(--text-primary)]",
+        "text-[15px] font-semibold tracking-[-0.01em] text-[var(--text-primary)]",
         className
       )}
       {...props}
@@ -46,7 +46,7 @@ export function CardDescription({
 }: HTMLAttributes<HTMLParagraphElement>) {
   return (
     <p
-      className={cn("mt-0.5 text-[11px] leading-4 text-[var(--text-secondary)]", className)}
+      className={cn("mt-1 text-[13px] leading-5 text-[var(--text-secondary)]", className)}
       {...props}
     />
   );

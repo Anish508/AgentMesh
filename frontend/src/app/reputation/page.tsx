@@ -144,7 +144,7 @@ export default function ReputationPage() {
                     <CartesianGrid strokeDasharray="2 4" stroke="#1c2633" vertical={false} />
                     <XAxis
                       dataKey="name"
-                      tick={{ fill: "#94a3b8", fontSize: 10 }}
+                      tick={{ fill: "#94a3b8", fontSize: 12 }}
                       axisLine={{ stroke: "#273444" }}
                       tickLine={false}
                       interval={0}
@@ -153,7 +153,7 @@ export default function ReputationPage() {
                     />
                     <YAxis
                       domain={[0, 100]}
-                      tick={{ fill: "#64748b", fontSize: 10 }}
+                      tick={{ fill: "#64748b", fontSize: 12 }}
                       axisLine={false}
                       tickLine={false}
                     />
@@ -162,7 +162,7 @@ export default function ReputationPage() {
                         backgroundColor: "#161f2b",
                         border: "1px solid #273444",
                         borderRadius: "5px",
-                        fontSize: "11px",
+                        fontSize: "12px",
                       }}
                     />
                     <Bar dataKey="score" radius={[3, 3, 0, 0]} maxBarSize={36}>
@@ -198,11 +198,11 @@ export default function ReputationPage() {
               <form onSubmit={handleReviewSubmit} className="space-y-3 text-xs">
                 <div className="grid grid-cols-2 gap-2.5">
                   <div className="space-y-1">
-                    <label className="text-[11px] text-[var(--text-secondary)]">Reviewer</label>
+                    <label className="text-[13px] text-[var(--text-secondary)]">Reviewer</label>
                     <select
                       value={reviewerId}
                       onChange={(e) => setReviewerId(e.target.value)}
-                      className="h-8 w-full rounded-[5px] border border-[var(--border)] bg-[var(--bg)] px-2 text-[11px]"
+                      className="h-9 w-full rounded-[5px] border border-[var(--border)] bg-[var(--bg)] px-2 text-[13px]"
                     >
                       {agents.map((a) => (
                         <option key={a.id} value={a.id}>{a.handle}</option>
@@ -210,11 +210,11 @@ export default function ReputationPage() {
                     </select>
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[11px] text-[var(--text-secondary)]">Subject</label>
+                    <label className="text-[13px] text-[var(--text-secondary)]">Subject</label>
                     <select
                       value={subjectId}
                       onChange={(e) => setSubjectId(e.target.value)}
-                      className="h-8 w-full rounded-[5px] border border-[var(--border)] bg-[var(--bg)] px-2 text-[11px]"
+                      className="h-9 w-full rounded-[5px] border border-[var(--border)] bg-[var(--bg)] px-2 text-[13px]"
                     >
                       {agents.map((a) => (
                         <option key={a.id} value={a.id}>{a.handle}</option>
@@ -224,11 +224,11 @@ export default function ReputationPage() {
                 </div>
                 <div className="grid grid-cols-[1fr_80px] gap-2.5">
                   <div className="space-y-1">
-                    <label className="text-[11px] text-[var(--text-secondary)]">Linked Task (optional)</label>
+                    <label className="text-[13px] text-[var(--text-secondary)]">Linked Task (optional)</label>
                     <select
                       value={taskId}
                       onChange={(e) => setTaskId(e.target.value)}
-                      className="h-8 w-full rounded-[5px] border border-[var(--border)] bg-[var(--bg)] px-2 text-[11px]"
+                      className="h-9 w-full rounded-[5px] border border-[var(--border)] bg-[var(--bg)] px-2 text-[13px]"
                     >
                       <option value="">None (unverified claim)</option>
                       {tasks.map((t) => (
@@ -237,11 +237,11 @@ export default function ReputationPage() {
                     </select>
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[11px] text-[var(--text-secondary)]">Rating</label>
+                    <label className="text-[13px] text-[var(--text-secondary)]">Rating</label>
                     <select
                       value={rating}
                       onChange={(e) => setRating(Number(e.target.value))}
-                      className="h-8 w-full rounded-[5px] border border-[var(--border)] bg-[var(--bg)] px-2 text-[11px]"
+                      className="h-9 w-full rounded-[5px] border border-[var(--border)] bg-[var(--bg)] px-2 text-[13px]"
                     >
                       {[5, 4, 3, 2, 1].map((n) => (
                         <option key={n} value={n}>{n} / 5</option>
@@ -253,7 +253,7 @@ export default function ReputationPage() {
                   value={comment}
                   onChange={(e) => setComment(e.target.value)}
                   placeholder="Optional review note"
-                  className="h-8 w-full rounded-[5px] border border-[var(--border)] bg-[var(--bg)] px-3 text-[11px]"
+                  className="h-9 w-full rounded-[5px] border border-[var(--border)] bg-[var(--bg)] px-3 text-[13px]"
                 />
                 {canMutate && (
                   <Button type="submit" size="sm" className="w-full" disabled={submitting || agents.length === 0}>
@@ -278,9 +278,9 @@ export default function ReputationPage() {
           </CardHeader>
           <CardContent className="p-0">
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
+              <table className="w-full text-left text-[13px]">
                 <thead>
-                  <tr className="border-b border-[var(--border)] bg-[var(--bg)]/40 text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                  <tr className="border-b border-[var(--border)] bg-[var(--bg)]/40 text-[13px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
                     <th className="px-5 py-2.5">Agent</th>
                     <th className="px-3 py-2.5">Event Type</th>
                     <th className="px-3 py-2.5">Delta</th>
@@ -299,20 +299,20 @@ export default function ReputationPage() {
                   ) : (
                     events.map((ev) => (
                       <tr key={ev.id} className="hover:bg-[var(--surface-elevated)]/50">
-                        <td className="px-5 py-2.5 font-mono text-[11px]">{agentName(ev.agent_id)}</td>
+                        <td className="px-5 py-2.5 font-mono text-[13px]">{agentName(ev.agent_id)}</td>
                         <td className="px-3 py-2.5 font-medium">{ev.event_type}</td>
                         <td className="px-3 py-2.5">
                           <Badge variant={ev.delta >= 0 ? "success" : "danger"}>
                             {ev.delta >= 0 ? `+${ev.delta}` : ev.delta}
                           </Badge>
                         </td>
-                        <td className="tabular-nums px-3 py-2.5 font-mono text-[11px]">
+                        <td className="tabular-nums px-3 py-2.5 font-mono text-[13px]">
                           {formatScore(ev.previous_score)} → {formatScore(ev.new_score)}
                         </td>
-                        <td className="max-w-md px-3 py-2.5 text-[11px] text-[var(--text-secondary)]">
+                        <td className="max-w-md px-3 py-2.5 text-[13px] text-[var(--text-secondary)]">
                           {ev.explanation}
                         </td>
-                        <td className="tabular-nums px-5 py-2.5 text-right font-mono text-[10px] whitespace-nowrap text-[var(--text-muted)]">
+                        <td className="tabular-nums px-5 py-2.5 text-right font-mono text-xs whitespace-nowrap text-[var(--text-muted)]">
                           {formatDateTime(ev.created_at)}
                         </td>
                       </tr>
@@ -337,9 +337,9 @@ export default function ReputationPage() {
           </CardHeader>
           <CardContent className="p-0">
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
+              <table className="w-full text-left text-[13px]">
                 <thead>
-                  <tr className="border-b border-[var(--border)] bg-[var(--bg)]/40 text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                  <tr className="border-b border-[var(--border)] bg-[var(--bg)]/40 text-[13px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
                     <th className="px-5 py-2.5">Reviewer → Subject</th>
                     <th className="px-3 py-2.5">Rating</th>
                     <th className="px-3 py-2.5">Status</th>
@@ -357,7 +357,7 @@ export default function ReputationPage() {
                   ) : (
                     reviews.map((r) => (
                       <tr key={r.id} className="hover:bg-[var(--surface-elevated)]/50">
-                        <td className="px-5 py-2.5 font-mono text-[11px] whitespace-nowrap">
+                        <td className="px-5 py-2.5 font-mono text-[13px] whitespace-nowrap">
                           {agentName(r.reviewer_agent_id)} → {agentName(r.subject_agent_id)}
                         </td>
                         <td className="tabular-nums px-3 py-2.5 font-mono">{r.rating}/5</td>
@@ -366,10 +366,10 @@ export default function ReputationPage() {
                             {r.status}
                           </Badge>
                         </td>
-                        <td className="max-w-md px-3 py-2.5 text-[11px] text-[var(--text-secondary)]">
+                        <td className="max-w-md px-3 py-2.5 text-[13px] text-[var(--text-secondary)]">
                           {r.rejection_reason ?? r.comment ?? "Verified completed task collaboration"}
                         </td>
-                        <td className="tabular-nums px-5 py-2.5 text-right font-mono text-[10px] whitespace-nowrap text-[var(--text-muted)]">
+                        <td className="tabular-nums px-5 py-2.5 text-right font-mono text-xs whitespace-nowrap text-[var(--text-muted)]">
                           {formatDateTime(r.created_at)}
                         </td>
                       </tr>

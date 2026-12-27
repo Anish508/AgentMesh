@@ -32,7 +32,7 @@ export function CopyButton({
       title={copied ? "Copied" : "Copy to clipboard"}
       aria-label={copied ? "Copied" : "Copy to clipboard"}
       className={cn(
-        "inline-flex items-center gap-1 rounded-[4px] border border-[var(--border)] bg-[var(--surface-elevated)] px-1.5 py-0.5 text-[10px] text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]",
+        "inline-flex items-center gap-1 rounded-[4px] border border-[var(--border)] bg-[var(--surface-elevated)] px-1.5 py-0.5 text-xs text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]",
         className
       )}
     >

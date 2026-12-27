@@ -7,9 +7,9 @@ const variantStyles: Record<BadgeVariant, string> = {
   neutral: "border-[var(--border)] bg-[var(--surface-elevated)] text-[var(--text-secondary)]",
   success: "border-[var(--success-border)] bg-[var(--success-soft)] text-[#4ade80]",
   warning: "border-[var(--warning-border)] bg-[var(--warning-soft)] text-[#fbbf24]",
-  danger: "border-[var(--danger-border)] bg-[var(--danger-soft)] text-[#f87171]",
-  accent: "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[#60a5fa]",
-  teal: "border-[var(--teal-border)] bg-[var(--teal-soft)] text-[#2dd4bf]",
+  danger: "border-[var(--danger-border)] bg-[var(--danger-soft)] text-[#fca5a5]",
+  accent: "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[#93c5fd]",
+  teal: "border-[var(--teal-border)] bg-[var(--teal-soft)] text-[#5eead4]",
 };
 
 const dotStyles: Record<BadgeVariant, string> = {
@@ -17,7 +17,7 @@ const dotStyles: Record<BadgeVariant, string> = {
   success: "bg-[var(--success)]",
   warning: "bg-[var(--warning)]",
   danger: "bg-[var(--danger)]",
-  accent: "bg-[var(--accent)]",
+  accent: "bg-[var(--accent-text)]",
   teal: "bg-[var(--teal)]",
 };
 
@@ -36,7 +36,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-[4px] border px-1.5 py-0.5 text-[11px] font-medium leading-4 tracking-[0.01em] whitespace-nowrap",
+        "inline-flex items-center gap-1.5 rounded-[4px] border px-2 py-0.5 text-xs font-medium leading-4 tracking-[0.01em] whitespace-nowrap",
         variantStyles[variant],
         className
       )}

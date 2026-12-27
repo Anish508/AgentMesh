@@ -111,7 +111,7 @@ export default function AuditPage() {
                 setPage(1);
               }}
               placeholder="Filter action, actor, entity, details…"
-              className="h-8 w-full rounded-[5px] border border-[var(--border)] bg-[var(--surface)] pr-3 pl-8 text-xs focus:border-[var(--accent)] focus:outline-none"
+              className="h-9 w-full rounded-[5px] border border-[var(--border)] bg-[var(--surface)] pr-3 pl-8 text-xs focus:border-[var(--accent-text)] focus:outline-none"
             />
           </div>
           <div className="flex gap-1">
@@ -126,7 +126,7 @@ export default function AuditPage() {
               </Button>
             ))}
           </div>
-          <span className="ml-auto font-mono text-[11px] text-[var(--text-muted)]">
+          <span className="ml-auto font-mono text-[13px] text-[var(--text-muted)]">
             {filtered.length} records
           </span>
         </div>
@@ -147,9 +147,9 @@ export default function AuditPage() {
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
+                <table className="w-full text-left text-[13px]">
                   <thead>
-                    <tr className="border-b border-[var(--border)] bg-[var(--bg)]/40 text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                    <tr className="border-b border-[var(--border)] bg-[var(--bg)]/40 text-[13px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
                       <th className="px-5 py-2.5">Timestamp</th>
                       <th className="px-3 py-2.5">Actor</th>
                       <th className="px-3 py-2.5">Action</th>
@@ -160,7 +160,7 @@ export default function AuditPage() {
                   <tbody className="divide-y divide-[var(--border-subtle)]">
                     {slice.map((log) => (
                       <tr key={log.id} className="align-top hover:bg-[var(--surface-elevated)]/50">
-                        <td className="tabular-nums px-5 py-2.5 font-mono text-[10px] whitespace-nowrap text-[var(--text-muted)]">
+                        <td className="tabular-nums px-5 py-2.5 font-mono text-xs whitespace-nowrap text-[var(--text-muted)]">
                           {formatDateTime(log.created_at)}
                         </td>
                         <td className="px-3 py-2.5">
@@ -175,14 +175,14 @@ export default function AuditPage() {
                           >
                             {log.actor_type}
                           </Badge>
-                          <p className="mt-1 font-mono text-[10px] text-[var(--text-muted)]">
+                          <p className="mt-1 font-mono text-xs text-[var(--text-muted)]">
                             {log.actor_id ?? "—"}
                           </p>
                         </td>
-                        <td className="px-3 py-2.5 font-mono text-[11px] font-medium whitespace-nowrap">
+                        <td className="px-3 py-2.5 font-mono text-[13px] font-medium whitespace-nowrap">
                           {log.action}
                         </td>
-                        <td className="px-3 py-2.5 font-mono text-[10px] text-[var(--text-secondary)]">
+                        <td className="px-3 py-2.5 font-mono text-xs text-[var(--text-secondary)]">
                           <p>{log.entity_type}</p>
                           {log.task_id && <p className="text-[var(--text-muted)]">task:{shortId(log.task_id)}</p>}
                         </td>
@@ -209,7 +209,7 @@ export default function AuditPage() {
               <ChevronLeft className="h-3.5 w-3.5" />
               Previous
             </Button>
-            <span className="tabular-nums font-mono text-[11px] text-[var(--text-secondary)]">
+            <span className="tabular-nums font-mono text-[13px] text-[var(--text-secondary)]">
               {page} / {totalPages}
             </span>
             <Button

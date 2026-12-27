@@ -80,13 +80,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                     ? "text-[var(--success)]"
                     : item.tone === "error"
                       ? "text-[var(--danger)]"
-                      : "text-[var(--accent)]"
+                      : "text-[var(--accent-text)]"
                 )}
               />
               <div className="min-w-0 flex-1">
                 <p className="font-medium text-[var(--text-primary)]">{item.title}</p>
                 {item.description && (
-                  <p className="mt-0.5 text-[11px] leading-4 text-[var(--text-secondary)]">
+                  <p className="mt-0.5 text-[13px] leading-5 text-[var(--text-secondary)]">
                     {item.description}
                   </p>
                 )}

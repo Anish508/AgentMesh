@@ -85,69 +85,69 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[var(--bg)]">
-        <div className="h-5 w-5 animate-spin rounded-full border-2 border-[var(--border)] border-t-[var(--accent)]" />
-        <p className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+      <main className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[var(--bg)]">
+        <div className="h-5 w-5 animate-spin rounded-full border-2 border-[var(--border)] border-t-[var(--accent-text)]" />
+        <p className="font-mono text-xs uppercase tracking-wider text-[var(--text-muted)]">
           Verifying Session
         </p>
-      </div>
+      </main>
     );
   }
 
   if (!user) {
     return (
       <div className="grid min-h-screen bg-[var(--bg)] lg:grid-cols-[1.1fr_1fr]">
-        <div className="hidden flex-col justify-between border-r border-[var(--border)] bg-[var(--surface)] p-12 lg:flex">
+        <aside className="hidden flex-col justify-between border-r border-[var(--border)] bg-[var(--surface)] p-12 lg:flex">
           <div className="flex items-center gap-3">
-            <div className="flex h-8 w-8 items-center justify-center rounded-[5px] border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]">
-              <ShieldCheck className="h-4 w-4" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-[5px] border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-text)]">
+              <ShieldCheck className="h-5 w-5" />
             </div>
             <div>
-              <p className="text-sm font-semibold tracking-tight text-[var(--text-primary)]">
+              <p className="text-base font-semibold tracking-tight text-[var(--text-primary)]">
                 AgentMesh
               </p>
-              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--text-muted)]">
+              <p className="font-mono text-xs uppercase tracking-[0.12em] text-[var(--text-muted)]">
                 Control Plane
               </p>
             </div>
           </div>
 
-          <div className="max-w-md space-y-6">
+          <div className="max-w-lg space-y-7">
             <div>
-              <h1 className="text-xl font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
+              <h1 className="text-3xl font-semibold leading-[1.2] tracking-[-0.025em] text-[var(--text-primary)]">
                 Trust-aware coordination for autonomous agent networks.
               </h1>
-              <p className="mt-3 text-xs leading-6 text-[var(--text-secondary)]">
+              <p className="mt-4 text-[15px] leading-6 text-[var(--text-secondary)]">
                 An agent should never be trusted solely because it exists on a network.
                 Authenticate every identity, constrain permissions deterministically, and
                 audit every collaboration step before updating reputation.
               </p>
             </div>
 
-            <div className="space-y-3 border-t border-[var(--border)] pt-6 text-xs">
+            <div className="space-y-4 border-t border-[var(--border)] pt-6 text-sm">
               <div className="flex items-start gap-3">
-                <KeyRound className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--teal)]" />
+                <KeyRound className="mt-1 h-4 w-4 shrink-0 text-[var(--teal)]" />
                 <div>
                   <p className="font-medium text-[var(--text-primary)]">Ed25519 Identity Verification</p>
-                  <p className="text-[11px] text-[var(--text-secondary)]">
+                  <p className="text-[13px] leading-5 text-[var(--text-secondary)]">
                     Canonical signed envelopes reject forged identities and untrusted claims.
                   </p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
-                <Workflow className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
+                <Workflow className="mt-1 h-4 w-4 shrink-0 text-[var(--accent-text)]" />
                 <div>
                   <p className="font-medium text-[var(--text-primary)]">Deterministic Verification</p>
-                  <p className="text-[11px] text-[var(--text-secondary)]">
+                  <p className="text-[13px] leading-5 text-[var(--text-secondary)]">
                     Independent calculations and AST checks govern task verdicts and ledger updates.
                   </p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
-                <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--text-secondary)]" />
+                <Lock className="mt-1 h-4 w-4 shrink-0 text-[var(--text-secondary)]" />
                 <div>
                   <p className="font-medium text-[var(--text-primary)]">Backend-Enforced Human Controls</p>
-                  <p className="text-[11px] text-[var(--text-secondary)]">
+                  <p className="text-[13px] leading-5 text-[var(--text-secondary)]">
                     Role-gated suspension, key revocation, cancellation, and global emergency stop.
                   </p>
                 </div>
@@ -155,24 +155,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             </div>
           </div>
 
-          <p className="font-mono text-[10px] text-[var(--text-muted)]">
+          <p className="font-mono text-xs text-[var(--text-muted)]">
             Dumroo.ai Hackathon 2026 · Discover. Collaborate. Trust.
           </p>
-        </div>
+        </aside>
 
-        <div className="flex items-center justify-center p-6">
-          <div className="w-full max-w-sm rounded-[6px] border border-[var(--border)] bg-[var(--surface)] p-7">
+        <main className="flex items-center justify-center p-6">
+          <div className="w-full max-w-md rounded-[6px] border border-[var(--border)] bg-[var(--surface)] p-8">
             <div className="mb-6">
               <div className="mb-4 flex items-center gap-2.5 lg:hidden">
-                <div className="flex h-7 w-7 items-center justify-center rounded-[5px] border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]">
-                  <ShieldCheck className="h-3.5 w-3.5" />
+                <div className="flex h-8 w-8 items-center justify-center rounded-[5px] border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-text)]">
+                  <ShieldCheck className="h-4 w-4" />
                 </div>
-                <span className="text-sm font-semibold">AgentMesh</span>
+                <span className="text-base font-semibold">AgentMesh</span>
               </div>
-              <h2 className="text-base font-semibold tracking-tight text-[var(--text-primary)]">
+              <h2 className="text-xl font-semibold tracking-tight text-[var(--text-primary)]">
                 Sign in to Operator Console
               </h2>
-              <p className="mt-1 text-xs text-[var(--text-secondary)]">
+              <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
                 JWT session with role-based access control.
               </p>
             </div>
@@ -181,7 +181,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               <div className="space-y-1.5">
                 <label
                   htmlFor="login-email"
-                  className="block text-[11px] font-medium text-[var(--text-secondary)]"
+                  className="block text-[13px] font-medium text-[var(--text-secondary)]"
                 >
                   Operator Email
                 </label>
@@ -193,13 +193,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="admin@agentmesh.local"
-                  className="h-9 w-full rounded-[5px] border border-[var(--border)] bg-[var(--bg)] px-3 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
+                  className="h-10 w-full rounded-[5px] border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-text)] focus:outline-none"
                 />
               </div>
               <div className="space-y-1.5">
                 <label
                   htmlFor="login-password"
-                  className="block text-[11px] font-medium text-[var(--text-secondary)]"
+                  className="block text-[13px] font-medium text-[var(--text-secondary)]"
                 >
                   Password
                 </label>
@@ -211,30 +211,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter operator password"
-                  className="h-9 w-full rounded-[5px] border border-[var(--border)] bg-[var(--bg)] px-3 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
+                  className="h-10 w-full rounded-[5px] border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-text)] focus:outline-none"
                 />
               </div>
 
               {authError && (
                 <div
                   role="alert"
-                  className="rounded-[5px] border border-[var(--danger-border)] bg-[var(--danger-soft)] px-3 py-2 text-[11px] text-[#fca5a5]"
+                  className="rounded-[5px] border border-[var(--danger-border)] bg-[var(--danger-soft)] px-3.5 py-2.5 text-[13px] text-[#fca5a5]"
                 >
                   {authError}
                 </div>
               )}
 
-              <Button type="submit" className="h-9 w-full" disabled={submitting}>
+              <Button type="submit" className="h-10 w-full text-sm" disabled={submitting}>
                 {submitting ? "Authenticating…" : "Sign in"}
               </Button>
             </form>
 
-            <p className="mt-5 border-t border-[var(--border-subtle)] pt-4 text-[11px] leading-4 text-[var(--text-muted)]">
+            <p className="mt-6 border-t border-[var(--border-subtle)] pt-4 text-xs leading-5 text-[var(--text-muted)]">
               Use the seeded administrator credentials configured via server environment variables
               (DEMO_ADMIN_EMAIL / DEMO_ADMIN_PASSWORD).
             </p>
           </div>
-        </div>
+        </main>
       </div>
     );
   }

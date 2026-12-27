@@ -100,7 +100,7 @@ export default function NetworkPage() {
       subtitle="Live relationship graph built strictly from registered identities and authenticated message traffic"
       actions={
         <>
-          <label className="flex items-center gap-2 text-[11px] text-[var(--text-secondary)]">
+          <label className="flex items-center gap-2 text-[13px] text-[var(--text-secondary)]">
             <input
               type="checkbox"
               checked={showTestNodes}
@@ -128,7 +128,7 @@ export default function NetworkPage() {
                   Click any node to inspect capabilities, trust score, and signed message counts
                 </CardDescription>
               </div>
-              <div className="flex items-center gap-3 text-[10px] text-[var(--text-secondary)]">
+              <div className="flex items-center gap-3 text-xs text-[var(--text-secondary)]">
                 <span className="flex items-center gap-1.5">
                   <span className="h-2 w-2 rounded-full bg-[var(--teal)]" />
                   Verified
@@ -207,7 +207,7 @@ export default function NetworkPage() {
                       y={cy + 3}
                       textAnchor="middle"
                       fill="#e5eaf0"
-                      fontSize={9}
+                      fontSize={11}
                       fontWeight={600}
                     >
                       MESH HUB
@@ -255,7 +255,7 @@ export default function NetworkPage() {
                             y={p.y + 3.5}
                             textAnchor="middle"
                             fill="#e5eaf0"
-                            fontSize={10}
+                            fontSize={12}
                             fontWeight={600}
                           >
                             {Math.round(ag.reputation_score)}
@@ -265,7 +265,7 @@ export default function NetworkPage() {
                             y={p.y + 35}
                             textAnchor="middle"
                             fill="#94a3b8"
-                            fontSize={10}
+                            fontSize={12}
                           >
                             {ag.handle}
                           </text>
@@ -318,7 +318,7 @@ export default function NetworkPage() {
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <p className="text-sm font-semibold">{selectedAgent.name}</p>
-                      <p className="font-mono text-[10px] text-[var(--text-muted)]">
+                      <p className="font-mono text-xs text-[var(--text-muted)]">
                         {selectedAgent.id}
                       </p>
                     </div>
@@ -338,19 +338,19 @@ export default function NetworkPage() {
 
                   <div className="grid grid-cols-2 gap-2 rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg)] p-3">
                     <div>
-                      <p className="text-[10px] text-[var(--text-muted)]">Trust Score</p>
+                      <p className="text-xs text-[var(--text-muted)]">Trust Score</p>
                       <p className="tabular-nums text-base font-semibold text-[var(--teal)]">
                         {formatScore(selectedAgent.reputation_score)}/100
                       </p>
                     </div>
                     <div>
-                      <p className="text-[10px] text-[var(--text-muted)]">Domain</p>
-                      <p className="mt-1 font-mono text-[11px]">{selectedAgent.domain}</p>
+                      <p className="text-xs text-[var(--text-muted)]">Domain</p>
+                      <p className="mt-1 font-mono text-[13px]">{selectedAgent.domain}</p>
                     </div>
                   </div>
 
                   <div>
-                    <p className="mb-1.5 text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                    <p className="mb-1.5 text-[13px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
                       Capabilities
                     </p>
                     <div className="flex flex-wrap gap-1">
@@ -363,10 +363,10 @@ export default function NetworkPage() {
                   </div>
 
                   <div>
-                    <p className="mb-1 text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                    <p className="mb-1 text-[13px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
                       Ed25519 Key
                     </p>
-                    <p className="font-mono text-[11px] text-[var(--text-secondary)]">
+                    <p className="font-mono text-[13px] text-[var(--text-secondary)]">
                       {selectedAgent.active_key_id ?? "No active key"}
                     </p>
                   </div>
@@ -397,15 +397,15 @@ export default function NetworkPage() {
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
+                <table className="w-full text-left text-[13px]">
                   <thead>
-                    <tr className="border-b border-[var(--border)] bg-[var(--bg)]/40 text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                    <tr className="border-b border-[var(--border)] bg-[var(--bg)]/40 text-[13px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
                       <th className="px-5 py-2">Type</th>
                       <th className="px-3 py-2">Sender</th>
                       <th className="px-3 py-2">Receiver</th>
                       <th className="px-3 py-2">Key Fingerprint</th>
                       <th className="px-3 py-2">Status</th>
-                      <th className="px-5 py-2 text-right">Time</th>
+                      <th className="px-5 py-2.5 text-right">Time</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--border-subtle)]">
@@ -425,18 +425,18 @@ export default function NetworkPage() {
                         return (
                           <tr key={m.id} className="align-top hover:bg-[var(--surface-elevated)]/50">
                             <td className="px-5 py-2.5">
-                              <p className="font-mono text-[11px] font-medium">{m.message_type}</p>
+                              <p className="font-mono text-[13px] font-medium">{m.message_type}</p>
                               <div className="mt-1.5 max-w-xs">
                                 <JsonDisclosure label="Payload" data={m.payload} />
                               </div>
                             </td>
-                            <td className="px-3 py-2.5 font-mono text-[11px] text-[var(--text-secondary)]">
+                            <td className="px-3 py-2.5 font-mono text-[13px] text-[var(--text-secondary)]">
                               {sender?.handle ?? shortId(m.sender_agent_id)}
                             </td>
-                            <td className="px-3 py-2.5 font-mono text-[11px] text-[var(--text-secondary)]">
+                            <td className="px-3 py-2.5 font-mono text-[13px] text-[var(--text-secondary)]">
                               {receiver?.handle ?? "mesh-hub"}
                             </td>
-                            <td className="px-3 py-2.5 font-mono text-[10px] text-[var(--text-muted)]">
+                            <td className="px-3 py-2.5 font-mono text-xs text-[var(--text-muted)]">
                               {m.signing_key_id ?? "—"}
                             </td>
                             <td className="px-3 py-2.5">
@@ -444,12 +444,12 @@ export default function NetworkPage() {
                                 {ok ? "Verified" : "Rejected"}
                               </Badge>
                               {m.rejected_reason && (
-                                <p className="mt-1 max-w-[200px] text-[10px] text-[#fca5a5]">
+                                <p className="mt-1 max-w-[200px] text-xs text-[#fca5a5]">
                                   {m.rejected_reason}
                                 </p>
                               )}
                             </td>
-                            <td className="tabular-nums px-5 py-2.5 text-right font-mono text-[10px] whitespace-nowrap text-[var(--text-muted)]">
+                            <td className="tabular-nums px-5 py-2.5 text-right font-mono text-xs whitespace-nowrap text-[var(--text-muted)]">
                               {formatTime(m.timestamp)}
                             </td>
                           </tr>

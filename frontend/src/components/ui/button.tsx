@@ -17,13 +17,13 @@ const variantClasses: Record<ButtonVariant, string> = {
   ghost:
     "bg-transparent text-[var(--text-secondary)] border border-transparent hover:bg-[var(--surface-elevated)] hover:text-[var(--text-primary)]",
   danger:
-    "bg-[var(--danger-soft)] text-[#f87171] border border-[var(--danger-border)] hover:bg-[rgba(239,68,68,0.18)]",
+    "bg-[var(--danger-soft)] text-[#fca5a5] border border-[var(--danger-border)] hover:bg-[rgba(239,68,68,0.2)]",
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
-  sm: "h-7 px-2.5 text-[11px] gap-1.5",
-  md: "h-8 px-3 text-xs gap-1.5",
-  icon: "h-7 w-7 p-0",
+  sm: "h-8 px-3 text-xs gap-1.5",
+  md: "h-9 px-3.5 text-sm gap-2",
+  icon: "h-8 w-8 p-0",
 };
 
 export function Button({
@@ -37,7 +37,7 @@ export function Button({
     <button
       type={type}
       className={cn(
-        "inline-flex shrink-0 items-center justify-center rounded-[5px] font-medium whitespace-nowrap transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-45",
+        "inline-flex shrink-0 items-center justify-center rounded-[5px] font-medium whitespace-nowrap transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-text)] disabled:cursor-not-allowed disabled:opacity-45",
         variantClasses[variant],
         sizeClasses[size],
         className
