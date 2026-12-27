@@ -1,0 +1,89 @@
+{
+  "dataset_id": "SYN-MFG-2026-001",
+  "notice": "100% synthetic manufacturing data created exclusively for the AgentMesh hackathon demonstration.",
+  "company": "Vanguard Dynamics Manufacturing (Synthetic)",
+  "scenario": "Hypothetical 18-day semiconductor sensor outage at Tier-2 supplier Kuroda Precision Micro affecting industrial robotics lines.",
+  "disruption_event": {
+    "record_id": "REC-EVT-001",
+    "supplier_id": "SUP-T2-004",
+    "supplier_name": "Kuroda Precision Micro (Synthetic)",
+    "tier": 2,
+    "region": "East Asia Coastal Zone (Synthetic)",
+    "cause": "Hypothetical cleanroom HVAC shutdown and power grid maintenance",
+    "disruption_days": 18,
+    "confidence": 0.88
+  },
+  "suppliers": [
+    {
+      "record_id": "REC-SUP-001",
+      "supplier_id": "SUP-T1-001",
+      "name": "Solis Actuator Systems (Synthetic)",
+      "tier": 1,
+      "depends_on": ["SUP-T2-004"],
+      "critical_components": ["CMP-SEN-701", "CMP-CTRL-402"],
+      "alternate_supplier_id": "SUP-T2-009",
+      "qualification_days": 14
+    },
+    {
+      "record_id": "REC-SUP-002",
+      "supplier_id": "SUP-T2-004",
+      "name": "Kuroda Precision Micro (Synthetic)",
+      "tier": 2,
+      "depends_on": [],
+      "critical_components": ["CMP-SEN-701"],
+      "single_source": true,
+      "contracted_lead_time_days": 12
+    },
+    {
+      "record_id": "REC-SUP-003",
+      "supplier_id": "SUP-T2-009",
+      "name": "Meridian Photonics (Synthetic)",
+      "tier": 2,
+      "depends_on": [],
+      "critical_components": ["CMP-SEN-701-ALT"],
+      "unit_cost_delta_pct": 11.5,
+      "available_capacity_pct": 65,
+      "qualification_days": 14
+    }
+  ],
+  "affected_skus": [
+    {
+      "record_id": "REC-SKU-001",
+      "sku_id": "VDM-ARM-500",
+      "product_name": "Vanguard 6-Axis Assembly Arm (Synthetic)",
+      "component_id": "CMP-SEN-701",
+      "daily_production_units": 12,
+      "inventory_buffer_days": 6,
+      "unit_revenue_usd": 14500,
+      "unit_margin_usd": 4200,
+      "sla_penalty_per_day_usd": 8500
+    },
+    {
+      "record_id": "REC-SKU-002",
+      "sku_id": "VDM-AGV-210",
+      "product_name": "Vanguard Autonomous Pallet Mover (Synthetic)",
+      "component_id": "CMP-SEN-701",
+      "daily_production_units": 20,
+      "inventory_buffer_days": 10,
+      "unit_revenue_usd": 8200,
+      "unit_margin_usd": 2300,
+      "sla_penalty_per_day_usd": 4000
+    },
+    {
+      "record_id": "REC-SKU-003",
+      "sku_id": "VDM-VIS-105",
+      "product_name": "Vanguard Optical Inspection Unit (Synthetic)",
+      "component_id": "CMP-SEN-701",
+      "daily_production_units": 15,
+      "inventory_buffer_days": 12,
+      "unit_revenue_usd": 6400,
+      "unit_margin_usd": 1950,
+      "sla_penalty_per_day_usd": 2500
+    }
+  ],
+  "uncertainties": [
+    "Actual cleanroom restart could slip 3-5 days beyond the 18-day synthetic baseline.",
+    "Meridian Photonics qualification assumes regulatory recalibration passes on first run.",
+    "Air-freight spot pricing volatility is excluded from baseline SKU unit margins."
+  ]
+}

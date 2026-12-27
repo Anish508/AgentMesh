@@ -1,0 +1,48 @@
+# Secrets & local environment files (NEVER commit)
+.env
+.env.*
+!.env.example
+!*.env.example
+backend/.env
+frontend/.env.local
+backend/.keys/
+*.pem
+*.key
+redis-credentials*.txt
+
+# Contains plaintext API keys — keep untracked
+agent.md
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Node / Next.js
+node_modules/
+frontend/.next/
+frontend/out/
+frontend/tsconfig.tsbuildinfo
+.next/
+out/
+npm-debug.log*
+pnpm-debug.log*
+
+# Neon local state
+.neon
+.neon/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
