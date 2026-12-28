@@ -112,7 +112,7 @@ export default function NetworkPage() {
             </CardHeader>
             <CardContent className="p-3">
               {loading && agents.length === 0 ? (
-                <div className="flex h-[460px] items-center justify-center rounded-[6px] border border-[var(--border)] bg-[#09090b]">
+                <div className="flex h-[460px] items-center justify-center rounded-[6px] border border-[var(--border)] bg-[var(--flow-bg)]">
                   <DataLoader label="Loading network topology…" />
                 </div>
               ) : visibleAgents.length === 0 ? (
@@ -195,7 +195,7 @@ export default function NetworkPage() {
                           <span className="tabular-nums shrink-0">{formatTime(m.timestamp)}</span>
                         </div>
                         {m.rejected_reason && (
-                          <p className="rounded-[4px] border border-[var(--danger-border)] bg-[var(--danger-soft)] px-2 py-1 text-[11px] text-[#fca5a5]">
+                          <p className="rounded-[4px] border border-[var(--danger-border)] bg-[var(--danger-soft)] px-2 py-1 text-[11px] text-[var(--danger-text)]">
                             {m.rejected_reason}
                           </p>
                         )}
@@ -297,11 +297,11 @@ export default function NetworkPage() {
                     </div>
                     <div className="flex justify-between px-3 py-2">
                       <span className="text-[var(--text-secondary)]">Verified messages</span>
-                      <span className="tabular-nums font-mono text-[#34d399]">{verifiedCount}</span>
+                      <span className="tabular-nums font-mono text-[var(--success-text)]">{verifiedCount}</span>
                     </div>
                     <div className="flex justify-between px-3 py-2">
                       <span className="text-[var(--text-secondary)]">Rejected messages</span>
-                      <span className="tabular-nums font-mono text-[#f87171]">{rejectedCount}</span>
+                      <span className="tabular-nums font-mono text-[var(--danger-text)]">{rejectedCount}</span>
                     </div>
                     <div className="flex justify-between px-3 py-2">
                       <span className="text-[var(--text-secondary)]">Active core agents</span>
@@ -334,7 +334,7 @@ export default function NetworkPage() {
             ) : (
               <div className="max-h-[520px] overflow-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="sticky top-0 z-10 bg-[#0d0d0f]">
+                  <thead className="sticky top-0 z-10 bg-[var(--table-head)]">
                     <tr className="border-b border-[var(--border)] font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
                       <th className="px-4 py-2">Type / Message ID</th>
                       <th className="px-3 py-2">Sender</th>
@@ -392,7 +392,7 @@ export default function NetworkPage() {
                                 label={ok ? "Verified" : "Rejected"}
                               />
                               {m.rejected_reason && (
-                                <p className="mt-1 max-w-[200px] text-[11px] text-[#fca5a5]">
+                                <p className="mt-1 max-w-[200px] text-[11px] text-[var(--danger-text)]">
                                   {m.rejected_reason}
                                 </p>
                               )}

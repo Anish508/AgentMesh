@@ -1,5 +1,6 @@
 "use client";
 
+import { useTheme } from "next-themes";
 import {
   Background,
   BackgroundVariant,
@@ -22,17 +23,17 @@ interface AttackStepData extends Record<string, unknown> {
 function AttackStepNode({ data }: NodeProps<Node<AttackStepData>>) {
   const border =
     data.tone === "danger"
-      ? "border-[#ef4444]/70"
+      ? "border-[var(--danger-border)]"
       : data.tone === "success"
-        ? "border-[#10b981]/60"
-        : "border-[#2a2a2e]";
+        ? "border-[var(--success-border)]"
+        : "border-[var(--border)]";
 
   return (
-    <div className={`w-[140px] rounded-[5px] border bg-[#111113] px-2.5 py-2 ${border}`}>
-      <Handle type="target" position={Position.Left} className="!h-1 !w-1 !border-0 !bg-[#52525b]" />
-      <p className="truncate text-[11px] font-medium text-[#ededef]">{data.label}</p>
-      <p className="mt-0.5 truncate font-mono text-[9.5px] text-[#8b8b93]">{data.sub}</p>
-      <Handle type="source" position={Position.Right} className="!h-1 !w-1 !border-0 !bg-[#52525b]" />
+    <div className={`w-[140px] rounded-[5px] border bg-[var(--surface)] px-2.5 py-2 ${border}`}>
+      <Handle type="target" position={Position.Left} className="!h-1 !w-1 !border-0 !bg-[var(--flow-handle)]" />
+      <p className="truncate text-[11px] font-medium text-[var(--text-primary)]">{data.label}</p>
+      <p className="mt-0.5 truncate font-mono text-[9.5px] text-[var(--text-secondary)]">{data.sub}</p>
+      <Handle type="source" position={Position.Right} className="!h-1 !w-1 !border-0 !bg-[var(--flow-handle)]" />
     </div>
   );
 }
@@ -46,6 +47,13 @@ export function AttackFlowDiagram({
   kind: "impersonation" | "fake-reviews" | "bad-work";
   executed: boolean;
 }) {
+  const { resolvedTheme } = useTheme();
+  const isLight = resolvedTheme === "light";
+  const dangerColor = isLight ? "#dc2626" : "#ef4444";
+  const successColor = isLight ? "#059669" : "#10b981";
+  const labelBg = isLight ? "#f6f7f9" : "#09090b";
+  const labelStroke = isLight ? "#e2e5e9" : "#222225";
+
   const config = {
     impersonation: {
       nodes: [
@@ -90,22 +98,22 @@ export function AttackFlowDiagram({
       source: `${kind}-0`,
       target: `${kind}-1`,
       label: config.edge1,
-      labelStyle: { fill: "#f87171", fontSize: 9, fontFamily: "var(--font-mono)" },
-      labelBgStyle: { fill: "#09090b", stroke: "#222225" },
-      style: { stroke: "#ef4444", strokeWidth: 1.2, strokeDasharray: "4 3" },
-      markerEnd: { type: MarkerType.ArrowClosed, color: "#ef4444", width: 10, height: 10 },
+      labelStyle: { fill: dangerColor, fontSize: 9, fontFamily: "var(--font-mono)" },
+      labelBgStyle: { fill: labelBg, stroke: labelStroke },
+      style: { stroke: dangerColor, strokeWidth: 1.2, strokeDasharray: "4 3" },
+      markerEnd: { type: MarkerType.ArrowClosed, color: dangerColor, width: 10, height: 10 },
     },
     {
       id: `${kind}-e2`,
       source: `${kind}-1`,
       target: `${kind}-2`,
       label: config.edge2,
-      labelStyle: { fill: "#8b8b93", fontSize: 9, fontFamily: "var(--font-mono)" },
-      labelBgStyle: { fill: "#09090b", stroke: "#222225" },
-      style: { stroke: kind === "bad-work" ? "#ef4444" : "#10b981", strokeWidth: 1.2 },
+      labelStyle: { fill: isLight ? "#4b5563" : "#8b8b93", fontSize: 9, fontFamily: "var(--font-mono)" },
+      labelBgStyle: { fill: labelBg, stroke: labelStroke },
+      style: { stroke: kind === "bad-work" ? dangerColor : successColor, strokeWidth: 1.2 },
       markerEnd: {
         type: MarkerType.ArrowClosed,
-        color: kind === "bad-work" ? "#ef4444" : "#10b981",
+        color: kind === "bad-work" ? dangerColor : successColor,
         width: 10,
         height: 10,
       },
@@ -113,7 +121,7 @@ export function AttackFlowDiagram({
   ];
 
   return (
-    <div className="h-[104px] w-full overflow-hidden rounded-[5px] border border-[var(--border)] bg-[#09090b]">
+    <div className="h-[104px] w-full overflow-hidden rounded-[5px] border border-[var(--border)] bg-[var(--flow-bg)]">
       <ReactFlow
         nodes={nodes}
         edges={edges}
@@ -126,7 +134,12 @@ export function AttackFlowDiagram({
         zoomOnPinch={false}
         zoomOnDoubleClick={false}
       >
-        <Background variant={BackgroundVariant.Dots} gap={14} size={1} color="#1c1c1f" />
+        <Background
+          variant={BackgroundVariant.Dots}
+          gap={14}
+          size={1}
+          color={isLight ? "#d4d8de" : "#1c1c1f"}
+        />
       </ReactFlow>
     </div>
   );

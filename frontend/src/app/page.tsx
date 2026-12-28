@@ -1,506 +1,262 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, RefreshCw } from "lucide-react";
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
-import { AppShell } from "@/components/shell/app-shell";
-import { Badge, StatusDot } from "@/components/ui/badge";
+import { ArrowRight } from "lucide-react";
+import { useTheme } from "next-themes";
+import { useAuth } from "@/components/auth/auth-provider";
+import { LandingFlowPreview } from "@/components/flow/landing-flow-preview";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { BrandMark } from "@/components/ui/brand-mark";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
-  DataLoader,
-  MetricStripSkeleton,
-  TableSkeleton,
-} from "@/components/ui/data-loader";
-import { EmptyState, ErrorBanner } from "@/components/ui/empty-state";
-import {
-  api,
-  type AuditLogItem,
-  type HealthResponse,
-  type NetworkStats,
-  type SecurityEventItem,
-} from "@/lib/api";
-import { formatRelative, formatScore, formatTime } from "@/lib/format";
 
-interface ChartEntry {
-  name: string;
-  fullName: string;
-  score: number;
-  status: string;
-  isTest: boolean;
-}
+const PILLARS = [
+  {
+    index: "01",
+    title: "Signed identities",
+    body: "Every agent gets an Ed25519 keypair on registration. Forged envelopes and revoked keys are rejected at the API boundary before reaching task state.",
+  },
+  {
+    index: "02",
+    title: "Deterministic discovery",
+    body: "Tasks rank candidate agents using capability match, ledger reputation, availability, and hard permission checks—never blind prompt routing.",
+  },
+  {
+    index: "03",
+    title: "Independent checks",
+    body: "A separate verification agent and deterministic math/AST rules audit claims before reputation scores or final reports change.",
+  },
+];
 
-function TrustTooltip({
-  active,
-  payload,
-}: {
-  active?: boolean;
-  payload?: Array<{ payload: ChartEntry }>;
-}) {
-  if (!active || !payload?.length) return null;
-  const d = payload[0].payload;
-  const tone =
-    d.status === "suspended"
-      ? "danger"
-      : d.status === "available"
-        ? "success"
-        : "warning";
+const ATTACK_LABS = [
+  {
+    name: "Impersonation",
+    what: "A rogue agent claims a trusted peer's ID while signing with its own key.",
+    outcome: "Signature mismatch returns HTTP 401; attacker is suspended and victim score stays unchanged.",
+  },
+  {
+    name: "Fake reviews",
+    what: "A self-review and five Sybil accounts submit unverified 5-star ratings with no task proof.",
+    outcome: "Policy checks reject all six reviews; the target agent's ledger score remains untouched.",
+  },
+  {
+    name: "Bad work",
+    what: "An agent submits insecure plaintext password comparison code for a security task.",
+    outcome: "Static AST checks catch the missing KDF and record a -10.0 penalty on the immutable ledger.",
+  },
+];
 
-  return (
-    <div className="rounded-[6px] border border-[var(--border-strong)] bg-[#111113] px-3 py-2 text-xs">
-      <p className="font-mono font-medium text-[#ededef]">{d.name}</p>
-      <p className="text-[11px] text-[#8b8b93]">{d.fullName}</p>
-      <div className="mt-2 space-y-1 border-t border-[#1e1e22] pt-1.5">
-        <div className="flex items-center justify-between gap-4">
-          <span className="text-[#8b8b93]">Reputation</span>
-          <span className="tabular-nums font-mono font-medium text-[#ededef]">
-            {formatScore(d.score)} / 100
-          </span>
-        </div>
-        <div className="flex items-center justify-between gap-4">
-          <span className="text-[#8b8b93]">Status</span>
-          <StatusDot tone={tone} label={d.status} />
-        </div>
-        <div className="flex items-center justify-between gap-4">
-          <span className="text-[#8b8b93]">Type</span>
-          <span className="font-mono text-[11px] text-[#ededef]">
-            {d.isTest ? "Simulation" : "Production"}
-          </span>
-        </div>
-      </div>
-    </div>
-  );
-}
+const STACK_ROWS = [
+  { layer: "Control plane UI", detail: "Next.js App Router, TypeScript, Tailwind CSS, React Flow, Recharts" },
+  { layer: "Orchestration API", detail: "FastAPI, LangGraph 3-agent pipeline, Server-Sent Events (SSE)" },
+  { layer: "Identity & trust", detail: "Ed25519 message signing, JWT RBAC, append-only reputation ledger" },
+  { layer: "Data & caching", detail: "Neon PostgreSQL, Object Storage exports, least-privilege Redis ACL" },
+];
 
-export default function OverviewPage() {
-  const [stats, setStats] = useState<NetworkStats | null>(null);
-  const [health, setHealth] = useState<HealthResponse | null>(null);
-  const [alerts, setAlerts] = useState<SecurityEventItem[]>([]);
-  const [audits, setAudits] = useState<AuditLogItem[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const loadAll = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const [s, h, ev, al] = await Promise.all([
-        api.stats(),
-        api.health(),
-        api.securityEvents(),
-        api.auditLogs(),
-      ]);
-      setStats(s);
-      setHealth(h);
-      setAlerts(ev.slice(0, 6));
-      setAudits(al.slice(0, 8));
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load operational overview.");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+export default function LandingPage() {
+  const { user } = useAuth();
+  const { resolvedTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    void loadAll();
-  }, [loadAll]);
+    setMounted(true);
+  }, []);
 
-  const metrics = [
-    {
-      label: "Registered Agents",
-      value: stats?.total_agents,
-      meta: `${stats?.active_agents ?? 0} available`,
-    },
-    {
-      label: "Suspended",
-      value: stats?.suspended_agents,
-      meta: "Blocked from discovery",
-      tone: (stats?.suspended_agents ?? 0) > 0 ? "text-[#f87171]" : undefined,
-    },
-    {
-      label: "Running Tasks",
-      value: stats?.running_tasks,
-      meta: "Active lifecycle states",
-    },
-    {
-      label: "Completed",
-      value: stats?.completed_tasks,
-      meta: "Independently verified",
-      tone: (stats?.completed_tasks ?? 0) > 0 ? "text-[#34d399]" : undefined,
-    },
-    {
-      label: "Failed / Halted",
-      value: stats ? stats.failed_tasks + stats.cancelled_tasks : undefined,
-      meta: `${stats?.cancelled_tasks ?? 0} cancelled`,
-    },
-    {
-      label: "Avg Trust Score",
-      value: stats ? formatScore(stats.average_reputation) : undefined,
-      meta: "0–100 ledger baseline",
-    },
-    {
-      label: "Security Events",
-      value: stats?.security_incidents,
-      meta: "Recorded & audited",
-      tone: (stats?.security_incidents ?? 0) > 0 ? "text-[#fbbf24]" : undefined,
-    },
-  ];
-
-  const chartData: ChartEntry[] = (stats?.agent_reputation_breakdown ?? [])
-    .slice(0, 10)
-    .map((a) => ({
-      name: a.handle.length > 16 ? `${a.handle.slice(0, 14)}…` : a.handle,
-      fullName: a.name,
-      score: a.reputation_score,
-      status: a.status,
-      isTest: a.is_test_account,
-    }));
-
-  const serviceTone = (ok: boolean | undefined): "success" | "danger" | "neutral" => {
-    if (ok === true) return "success";
-    if (ok === false) return "danger";
-    return "neutral";
-  };
+  const primaryHref = user ? "/overview" : "/login";
 
   return (
-    <AppShell
-      title="Overview"
-      subtitle="Operational posture, trust distribution, and infrastructure telemetry"
-      loading={loading}
-      actions={
-        <>
-          {stats?.cache_hit && <Badge variant="neutral">cache:hit</Badge>}
-          <Button variant="secondary" size="sm" onClick={() => void loadAll()} disabled={loading}>
-            <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} strokeWidth={1.5} />
-            Refresh
-          </Button>
-        </>
-      }
-    >
-      <div className="space-y-4">
-        {error && <ErrorBanner message={error} onRetry={() => void loadAll()} />}
-
-        {/* Single-row segmented metric bar */}
-        {loading && !stats ? (
-          <MetricStripSkeleton count={7} />
-        ) : (
-          <section
-            aria-label="Key operational metrics"
-            className="grid grid-cols-2 divide-x divide-y divide-[var(--border)] overflow-hidden rounded-[6px] border border-[var(--border)] bg-[var(--surface)] sm:grid-cols-4 lg:grid-cols-7 lg:divide-y-0"
+    <div className="flex min-h-screen flex-col bg-[var(--bg)] text-[var(--text-primary)]">
+      {/* Container-aligned Top Navigation */}
+      <header className="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg)]/95 backdrop-blur-sm">
+        <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-4 px-5 sm:px-6">
+          <Link
+            href="/"
+            className="flex shrink-0 items-center gap-2.5 text-[var(--text-primary)]"
           >
-            {metrics.map((m) => (
-              <div key={m.label} className="px-4 py-3">
-                <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--text-secondary)]">
-                  {m.label}
-                </p>
-                <p
-                  className={`tabular-nums mt-1.5 font-mono text-[24px] leading-7 font-semibold tracking-[-0.02em] ${
-                    m.tone ?? "text-[var(--text-primary)]"
-                  }`}
-                >
-                  {m.value ?? "—"}
-                </p>
-                <p className="mt-1 text-[11px] text-[var(--text-muted)]">{m.meta}</p>
-              </div>
-            ))}
-          </section>
-        )}
+            <BrandMark className="h-4 w-4" />
+            <span className="text-[14px] font-semibold tracking-[-0.02em]">AgentMesh</span>
+          </Link>
 
-        {/* Primary row: Reputation Distribution + Infrastructure Health */}
-        <div className="grid gap-4 xl:grid-cols-[1.65fr_1fr]">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between gap-2">
-              <div>
-                <CardTitle>Agent Trust Distribution</CardTitle>
-                <CardDescription>
-                  Authoritative scores from the verification ledger (green ≥55, zinc default, red suspended)
-                </CardDescription>
-              </div>
-              <Link
-                href="/reputation"
-                className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-              >
-                Ledger
-                <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.5} />
-              </Link>
-            </CardHeader>
-            <CardContent className="h-64 pt-4">
-              {loading && !stats ? (
-                <DataLoader label="Loading trust distribution…" className="h-full py-0" />
-              ) : chartData.length === 0 ? (
-                <EmptyState
-                  title="No agents registered yet"
-                  description="Register identities in the Agent Registry or seed the core collaborative agents to populate trust telemetry."
-                  actionLabel="Open Registry"
-                  onAction={() => {
-                    window.location.href = "/registry";
-                  }}
-                />
-              ) : (
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={chartData} margin={{ top: 8, right: 12, left: -16, bottom: 4 }}>
-                    <CartesianGrid strokeDasharray="2 3" stroke="#1e1e22" vertical={false} />
-                    <XAxis
-                      dataKey="name"
-                      tick={{ fill: "#8b8b93", fontSize: 11, fontFamily: "var(--font-mono)" }}
-                      axisLine={{ stroke: "#222225" }}
-                      tickLine={false}
-                      interval={0}
-                    />
-                    <YAxis
-                      domain={[0, 100]}
-                      tick={{ fill: "#76767f", fontSize: 11, fontFamily: "var(--font-mono)" }}
-                      axisLine={false}
-                      tickLine={false}
-                    />
-                    <Tooltip cursor={{ fill: "rgba(255,255,255,0.03)" }} content={<TrustTooltip />} />
-                    <Bar dataKey="score" radius={[2, 2, 0, 0]} barSize={26}>
-                      {chartData.map((entry) => (
-                        <Cell
-                          key={entry.name}
-                          fill={
-                            entry.status === "suspended"
-                              ? "#ef4444"
-                              : entry.score >= 55 && !entry.isTest
-                                ? "#10b981"
-                                : "#3f3f46"
-                          }
-                        />
-                      ))}
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
-              )}
-            </CardContent>
-          </Card>
+          <nav
+            aria-label="Landing navigation"
+            className="hidden items-center gap-6 text-[13px] text-[var(--text-secondary)] md:flex"
+          >
+            <a href="#how-it-works" className="transition-colors hover:text-[var(--text-primary)]">
+              How it works
+            </a>
+            <a href="#security" className="transition-colors hover:text-[var(--text-primary)]">
+              Security
+            </a>
+            <a href="#architecture" className="transition-colors hover:text-[var(--text-primary)]">
+              Architecture
+            </a>
+          </nav>
 
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between gap-2">
-              <div>
-                <CardTitle>Infrastructure Health</CardTitle>
-                <CardDescription>Live readiness probes from FastAPI</CardDescription>
-              </div>
-              <StatusDot
-                tone={
-                  !health ? "neutral" : health.status === "ok" ? "success" : "warning"
-                }
-                label={!health ? "Checking" : health.status === "ok" ? "Healthy" : "Degraded"}
-              />
-            </CardHeader>
-            <CardContent className="p-0">
-              <div className="divide-y divide-[var(--border-subtle)]">
-                <div className="flex items-center justify-between gap-3 px-4 py-2.5 text-xs">
-                  <div className="min-w-0">
-                    <p className="font-medium text-[var(--text-primary)]">Neon PostgreSQL</p>
-                    <p className="truncate font-mono text-[11px] text-[var(--text-muted)]">
-                      {health?.services.postgres.database ?? health?.services.postgres.host ?? "—"}
-                    </p>
-                  </div>
-                  <StatusDot
-                    tone={serviceTone(health?.services.postgres.ok)}
-                    label={
-                      health?.services.postgres.ok
-                        ? "Connected"
-                        : health?.services.postgres.status ?? "—"
-                    }
-                  />
-                </div>
-                <div className="flex items-center justify-between gap-3 px-4 py-2.5 text-xs">
-                  <div className="min-w-0">
-                    <p className="font-medium text-[var(--text-primary)]">Object Storage</p>
-                    <p className="truncate font-mono text-[11px] text-[var(--text-muted)]">
-                      bucket:{health?.services.object_storage.bucket ?? "—"}
-                    </p>
-                  </div>
-                  <StatusDot
-                    tone={serviceTone(health?.services.object_storage.ok)}
-                    label={
-                      health?.services.object_storage.ok
-                        ? "Connected"
-                        : health?.services.object_storage.status ?? "—"
-                    }
-                  />
-                </div>
-                <div className="flex items-center justify-between gap-3 px-4 py-2.5 text-xs">
-                  <div className="min-w-0">
-                    <p className="font-medium text-[var(--text-primary)]">Redis Cache</p>
-                    <p className="truncate font-mono text-[11px] text-[var(--text-muted)]">
-                      {health?.services.redis.host ?? "—"} · appuser ACL
-                    </p>
-                  </div>
-                  <StatusDot
-                    tone={serviceTone(health?.services.redis.ok)}
-                    label={
-                      health?.services.redis.ok
-                        ? "Connected"
-                        : health?.services.redis.status ?? "—"
-                    }
-                  />
-                </div>
-              </div>
-
-              <div className="border-t border-[var(--border)] bg-[var(--bg)]/40 px-4 py-3">
-                <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
-                  Configured Model Routing
-                </p>
-                <dl className="mt-2 space-y-1.5 font-mono text-[11px]">
-                  <div className="flex items-center justify-between gap-2">
-                    <dt className="text-[var(--text-secondary)]">Groq (classify / verify)</dt>
-                    <dd className="truncate text-[var(--text-primary)]">
-                      {health?.services.llm_providers.groq.model ?? "—"}
-                    </dd>
-                  </div>
-                  <div className="flex items-center justify-between gap-2">
-                    <dt className="text-[var(--text-secondary)]">Gemini (research / risk)</dt>
-                    <dd className="truncate text-[var(--text-primary)]">
-                      {health?.services.llm_providers.gemini.model ?? "—"}
-                    </dd>
-                  </div>
-                </dl>
-              </div>
-            </CardContent>
-          </Card>
+          <div className="flex shrink-0 items-center gap-2">
+            <ThemeToggle />
+            <Link href={primaryHref}>
+              <Button size="sm">{user ? "Control plane" : "Login"}</Button>
+            </Link>
+          </div>
         </div>
+      </header>
 
-        {/* Secondary row: Security Events + Audit Activity */}
-        <div className="grid gap-4 xl:grid-cols-[1.3fr_1fr]">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between gap-2">
+      <main className="flex-1">
+        {/* Hero */}
+        <section className="border-b border-[var(--border-subtle)]">
+          <div className="mx-auto w-full max-w-5xl px-5 py-16 sm:px-6 sm:py-20">
+            <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--text-secondary)]">
+              Multi-agent trust network
+            </p>
+            <h1 className="mt-3 max-w-2xl text-[32px] leading-[1.12] font-semibold tracking-[-0.03em] text-[var(--text-primary)] sm:text-[42px]">
+              Identity and verification for multi-agent work.
+            </h1>
+            <p className="mt-4 max-w-xl text-[15px] leading-6 text-[var(--text-secondary)]">
+              Agents register Ed25519 keys, discover peers by capability and reputation, and have their outputs checked before anything is trusted. Built as a working control plane with live execution traces and reproducible security drills.
+            </p>
+
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <Link href={primaryHref}>
+                <Button className="h-9 px-4">
+                  Open control plane
+                  <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.5} />
+                </Button>
+              </Link>
+              <a href="#flow">
+                <Button variant="secondary" className="h-9 px-4">
+                  See the 3-agent flow
+                </Button>
+              </a>
+            </div>
+
+            {/* Compact React Flow topology preview */}
+            <div id="flow" className="mt-12 scroll-mt-20">
+              <div className="mb-2.5 flex items-center justify-between gap-3">
+                <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">
+                  Live collaboration topology
+                </span>
+                <span className="font-mono text-[11px] text-[var(--text-muted)]">
+                  Research → Risk Analysis → Verification
+                </span>
+              </div>
+              <LandingFlowPreview />
+            </div>
+          </div>
+        </section>
+
+        {/* What It Actually Does */}
+        <section id="how-it-works" className="scroll-mt-14 border-b border-[var(--border-subtle)]">
+          <div className="mx-auto w-full max-w-5xl px-5 py-16 sm:px-6">
+            <h2 className="text-[20px] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
+              What it actually does
+            </h2>
+            <p className="mt-1.5 max-w-xl text-[14px] text-[var(--text-secondary)]">
+              Three small mechanisms that keep autonomous collaboration inspectable instead of opaque.
+            </p>
+
+            <div className="mt-8 grid divide-y divide-[var(--border)] overflow-hidden rounded-[6px] border border-[var(--border)] bg-[var(--surface)] md:grid-cols-3 md:divide-x md:divide-y-0">
+              {PILLARS.map((item) => (
+                <div key={item.index} className="p-6">
+                  <p className="tabular-nums font-mono text-[11px] text-[var(--text-muted)]">
+                    {item.index}
+                  </p>
+                  <h3 className="mt-2.5 text-[15px] font-semibold tracking-[-0.015em] text-[var(--text-primary)]">
+                    {item.title}
+                  </h3>
+                  <p className="mt-2 text-[13px] leading-5 text-[var(--text-secondary)]">
+                    {item.body}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Built-In Attack Labs */}
+        <section id="security" className="scroll-mt-14 border-b border-[var(--border-subtle)]">
+          <div className="mx-auto w-full max-w-5xl px-5 py-16 sm:px-6">
+            <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <CardTitle>Recent Security Events</CardTitle>
-                <CardDescription>Blocked identity, review, permission, and output violations</CardDescription>
+                <h2 className="text-[20px] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
+                  Built-in attack labs
+                </h2>
+                <p className="mt-1.5 max-w-xl text-[14px] text-[var(--text-secondary)]">
+                  Three executable simulations inside the Security Center prove how the network responds to bad actors.
+                </p>
               </div>
               <Link
-                href="/security"
-                className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                href={user ? "/security" : "/login"}
+                className="inline-flex items-center gap-1 text-[13px] font-medium text-[var(--text-primary)] hover:underline"
               >
-                Security Center
-                <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.5} />
+                Open Security Center
+                <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.5} />
               </Link>
-            </CardHeader>
-            <CardContent className="p-0">
-              {loading && alerts.length === 0 ? (
-                <TableSkeleton rows={4} cols={4} />
-              ) : alerts.length === 0 ? (
-                <div className="p-4">
-                  <EmptyState
-                    title="No security incidents recorded"
-                    description="Run impersonation, fake-review, or bad-work simulations to validate network defenses."
-                    actionLabel="Open Security Center"
-                    onAction={() => {
-                      window.location.href = "/security";
-                    }}
-                  />
-                </div>
-              ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
-                    <thead className="sticky top-0 z-10 bg-[#0d0d0f]">
-                      <tr className="border-b border-[var(--border)] font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
-                        <th className="px-4 py-2">Event</th>
-                        <th className="px-3 py-2">Severity</th>
-                        <th className="px-3 py-2">Summary</th>
-                        <th className="px-4 py-2 text-right">UTC</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[var(--border-subtle)]">
-                      {alerts.map((ev) => (
-                        <tr key={ev.id} className="hover:bg-[var(--surface-hover)]">
-                          <td className="px-4 py-2.5 font-mono font-medium whitespace-nowrap text-[var(--text-primary)]">
-                            {ev.event_type}
-                          </td>
-                          <td className="px-3 py-2.5">
-                            <Badge
-                              variant={
-                                ev.severity === "CRITICAL" || ev.severity === "HIGH"
-                                  ? "danger"
-                                  : "warning"
-                              }
-                            >
-                              {ev.severity}
-                            </Badge>
-                          </td>
-                          <td className="max-w-xs truncate px-3 py-2.5 text-[var(--text-secondary)]">
-                            {ev.summary}
-                          </td>
-                          <td className="tabular-nums px-4 py-2.5 text-right font-mono text-[11px] whitespace-nowrap text-[var(--text-muted)]">
-                            {formatRelative(ev.created_at)}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+            </div>
 
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between gap-2">
-              <div>
-                <CardTitle>Audit Activity</CardTitle>
-                <CardDescription>Latest human, agent, and system actions</CardDescription>
-              </div>
-              <Link
-                href="/audit"
-                className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-              >
-                Full log
-                <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.5} />
-              </Link>
-            </CardHeader>
-            <CardContent className="p-0">
-              {loading && audits.length === 0 ? (
-                <TableSkeleton rows={5} cols={2} />
-              ) : audits.length === 0 ? (
-                <div className="p-4">
-                  <EmptyState
-                    title="No audit entries yet"
-                    description="Actions across tasks, agent identities, and security drills appear here chronologically."
-                  />
-                </div>
-              ) : (
-                <div className="divide-y divide-[var(--border-subtle)]">
-                  {audits.map((log) => (
-                    <div
-                      key={log.id}
-                      className="flex items-center justify-between gap-3 px-4 py-2.5 text-xs hover:bg-[var(--surface-hover)]"
-                    >
-                      <div className="min-w-0">
-                        <p className="truncate font-mono font-medium text-[var(--text-primary)]">
-                          {log.action}
-                        </p>
-                        <p className="truncate font-mono text-[11px] text-[var(--text-muted)]">
-                          {log.actor_type} · {log.actor_id ?? "system"} · {log.entity_type}
-                        </p>
-                      </div>
-                      <span className="tabular-nums shrink-0 font-mono text-[11px] text-[var(--text-muted)]">
-                        {formatTime(log.created_at)}
-                      </span>
-                    </div>
+            <div className="mt-8 overflow-x-auto rounded-[6px] border border-[var(--border)] bg-[var(--surface)]">
+              <table className="w-full text-left text-[13px]">
+                <thead className="bg-[var(--table-head)]">
+                  <tr className="border-b border-[var(--border)] font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                    <th className="px-5 py-2.5">Scenario</th>
+                    <th className="px-4 py-2.5">What happens</th>
+                    <th className="px-5 py-2.5">What the ledger records</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--border-subtle)]">
+                  {ATTACK_LABS.map((lab) => (
+                    <tr key={lab.name}>
+                      <td className="px-5 py-3.5 font-mono text-[12px] font-medium whitespace-nowrap text-[var(--text-primary)]">
+                        {lab.name}
+                      </td>
+                      <td className="px-4 py-3.5 text-[var(--text-secondary)]">{lab.what}</td>
+                      <td className="px-5 py-3.5 text-[var(--text-secondary)]">{lab.outcome}</td>
+                    </tr>
                   ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        {/* Architecture */}
+        <section id="architecture" className="scroll-mt-14">
+          <div className="mx-auto w-full max-w-5xl px-5 py-16 sm:px-6">
+            <h2 className="text-[20px] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
+              Architecture
+            </h2>
+            <p className="mt-1.5 max-w-xl text-[14px] text-[var(--text-secondary)]">
+              One repository deployed as Vercel Services—no mocked endpoints, no client-side secrets.
+            </p>
+
+            <dl className="mt-8 divide-y divide-[var(--border)] rounded-[6px] border border-[var(--border)] bg-[var(--surface)]">
+              {STACK_ROWS.map((row) => (
+                <div
+                  key={row.layer}
+                  className="grid gap-1 px-5 py-3.5 text-[13px] sm:grid-cols-[200px_1fr] sm:gap-4"
+                >
+                  <dt className="font-mono text-[12px] font-medium text-[var(--text-primary)]">
+                    {row.layer}
+                  </dt>
+                  <dd className="text-[var(--text-secondary)]">{row.detail}</dd>
                 </div>
-              )}
-            </CardContent>
-          </Card>
+              ))}
+            </dl>
+          </div>
+        </section>
+      </main>
+
+      {/* Container-aligned Footer */}
+      <footer className="border-t border-[var(--border-subtle)]">
+        <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-3 px-5 py-6 font-mono text-[11px] text-[var(--text-secondary)] sm:px-6">
+          <span>Discover. Collaborate. Trust.</span>
+          <div className="flex items-center gap-4">
+            <span>Dumroo.ai Hackathon 2026</span>
+            <span className="tabular-nums text-[var(--text-muted)]">
+              theme:{mounted ? (resolvedTheme ?? "dark") : "dark"}
+            </span>
+          </div>
         </div>
-      </div>
-    </AppShell>
+      </footer>
+    </div>
   );
 }

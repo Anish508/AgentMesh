@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { useTheme } from "next-themes";
 import {
   Background,
   BackgroundVariant,
@@ -29,35 +30,35 @@ function PipelineNode({ data }: NodeProps<Node<PipelineNodeData>>) {
   const { label, meta, state, selected } = data;
   const borderClass =
     state === "error"
-      ? "border-[#ef4444]"
+      ? "border-[var(--danger)]"
       : state === "active"
-        ? "border-[#3b82f6] node-active-pulse"
+        ? "border-[var(--accent)] node-active-pulse"
         : state === "done"
           ? selected
-            ? "border-[#3b82f6]"
-            : "border-[#10b981]/50"
+            ? "border-[var(--accent)]"
+            : "border-[var(--success-border)]"
           : selected
-            ? "border-[#3b82f6]"
-            : "border-[#2a2a2e]";
+            ? "border-[var(--accent)]"
+            : "border-[var(--border)]";
 
   const dotClass =
     state === "error"
-      ? "bg-[#ef4444]"
+      ? "bg-[var(--danger)]"
       : state === "active"
-        ? "bg-[#3b82f6] animate-pulse"
+        ? "bg-[var(--accent)] animate-pulse"
         : state === "done"
-          ? "bg-[#10b981]"
-          : "bg-[#52525b]";
+          ? "bg-[var(--success)]"
+          : "bg-[var(--text-muted)]";
 
   return (
-    <div className={`w-[168px] rounded-[6px] border bg-[#111113] px-3 py-2.5 ${borderClass}`}>
-      <Handle type="target" position={Position.Left} className="!h-1.5 !w-1.5 !border-0 !bg-[#52525b]" />
+    <div className={`w-[168px] rounded-[6px] border bg-[var(--surface)] px-3 py-2.5 ${borderClass}`}>
+      <Handle type="target" position={Position.Left} className="!h-1.5 !w-1.5 !border-0 !bg-[var(--flow-handle)]" />
       <div className="flex items-center gap-2">
         <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${dotClass}`} />
-        <p className="truncate text-[12px] font-medium text-[#ededef]">{label}</p>
+        <p className="truncate text-[12px] font-medium text-[var(--text-primary)]">{label}</p>
       </div>
-      <p className="mt-1 truncate font-mono text-[10px] text-[#8b8b93]">{meta}</p>
-      <Handle type="source" position={Position.Right} className="!h-1.5 !w-1.5 !border-0 !bg-[#52525b]" />
+      <p className="mt-1 truncate font-mono text-[10px] text-[var(--text-secondary)]">{meta}</p>
+      <Handle type="source" position={Position.Right} className="!h-1.5 !w-1.5 !border-0 !bg-[var(--flow-handle)]" />
     </div>
   );
 }
@@ -77,6 +78,9 @@ export function TaskPipelineFlow({
   onSelectNode: (nodeId: string) => void;
   onSelectEdge: (edgeId: string) => void;
 }) {
+  const { resolvedTheme } = useTheme();
+  const isLight = resolvedTheme === "light";
+
   const { nodes, edges } = useMemo(() => {
     const failed = status === "FAILED" || status === "CANCELLED";
     const order = ["PENDING", "DISCOVERING", "ASSIGNED", "IN_PROGRESS", "VERIFYING", "COMPLETED"];
@@ -134,12 +138,7 @@ export function TaskPipelineFlow({
           (timeline?.reputation_events.length ?? 0) > 0
             ? `${timeline?.reputation_events.length} ledger delta(s)`
             : "Immutable update",
-        state:
-          status === "COMPLETED"
-            ? "done"
-            : failed
-              ? "error"
-              : "idle",
+        state: status === "COMPLETED" ? "done" : failed ? "error" : "idle",
       },
     ];
 
@@ -161,14 +160,24 @@ export function TaskPipelineFlow({
 
     const builtEdges: Edge[] = edgeLabels.map((el) => {
       const done = specs.find((s) => s.id === el.source)?.state === "done";
-      const color = done ? "#10b981" : "#323236";
+      const color = done
+        ? isLight ? "#059669" : "#10b981"
+        : isLight ? "#cbd2d9" : "#323236";
       return {
         id: el.id,
         source: el.source,
         target: el.target,
         label: el.label,
-        labelStyle: { fill: "#8b8b93", fontSize: 9, fontFamily: "var(--font-mono)" },
-        labelBgStyle: { fill: "#09090b", stroke: "#222225", strokeWidth: 1 },
+        labelStyle: {
+          fill: isLight ? "#4b5563" : "#8b8b93",
+          fontSize: 9,
+          fontFamily: "var(--font-mono)",
+        },
+        labelBgStyle: {
+          fill: isLight ? "#f6f7f9" : "#09090b",
+          stroke: isLight ? "#e2e5e9" : "#222225",
+          strokeWidth: 1,
+        },
         labelBgPadding: [3, 2],
         labelBgBorderRadius: 3,
         style: { stroke: color, strokeWidth: 1.4 },
@@ -177,10 +186,10 @@ export function TaskPipelineFlow({
     });
 
     return { nodes: builtNodes, edges: builtEdges };
-  }, [status, timeline, selectedId]);
+  }, [status, timeline, selectedId, isLight]);
 
   return (
-    <div className="h-[168px] w-full overflow-hidden rounded-[6px] border border-[var(--border)] bg-[#09090b]">
+    <div className="h-[168px] w-full overflow-hidden rounded-[6px] border border-[var(--border)] bg-[var(--flow-bg)]">
       <ReactFlow
         nodes={nodes}
         edges={edges}
@@ -191,7 +200,12 @@ export function TaskPipelineFlow({
         onNodeClick={(_, node) => onSelectNode(node.id)}
         onEdgeClick={(_, edge) => onSelectEdge(edge.id)}
       >
-        <Background variant={BackgroundVariant.Dots} gap={16} size={1} color="#1c1c1f" />
+        <Background
+          variant={BackgroundVariant.Dots}
+          gap={16}
+          size={1}
+          color={isLight ? "#d4d8de" : "#1c1c1f"}
+        />
         <Controls showInteractive={false} showZoom={false} />
       </ReactFlow>
     </div>

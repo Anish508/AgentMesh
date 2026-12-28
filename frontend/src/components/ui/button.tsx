@@ -11,15 +11,15 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantClasses: Record<ButtonVariant, string> = {
   default:
-    "bg-[#ededef] text-[#09090b] border border-transparent hover:bg-white",
+    "bg-[var(--cta-bg)] text-[var(--cta-text)] border border-transparent hover:bg-[var(--cta-hover)]",
   accent:
-    "bg-[#2563eb] text-white border border-transparent hover:bg-[#1d4ed8]",
+    "bg-[var(--accent)] text-white border border-transparent hover:bg-[var(--accent-hover)]",
   secondary:
     "bg-[var(--surface)] text-[var(--text-primary)] border border-[var(--border)] hover:bg-[var(--surface-elevated)] hover:border-[var(--border-strong)]",
   ghost:
     "bg-transparent text-[var(--text-secondary)] border border-transparent hover:bg-[var(--surface-elevated)] hover:text-[var(--text-primary)]",
   danger:
-    "bg-[var(--danger-soft)] text-[#f87171] border border-[var(--danger-border)] hover:bg-[rgba(239,68,68,0.16)]",
+    "bg-[var(--danger-soft)] text-[var(--danger-text)] border border-[var(--danger-border)] hover:opacity-90",
 };
 
 const sizeClasses: Record<ButtonSize, string> = {

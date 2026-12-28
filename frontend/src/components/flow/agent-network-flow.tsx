@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
+import { useTheme } from "next-themes";
 import {
   Background,
   BackgroundVariant,
@@ -26,34 +27,34 @@ function AgentCardNode({ data }: NodeProps<Node<AgentNodeData>>) {
   const { agent, selected } = data;
   const dotColor =
     agent.availability_status === "suspended"
-      ? "bg-[#ef4444]"
+      ? "bg-[var(--danger)]"
       : agent.availability_status === "available"
-        ? "bg-[#10b981]"
-        : "bg-[#f59e0b]";
+        ? "bg-[var(--success)]"
+        : "bg-[var(--warning)]";
   const activePerms = agent.permissions.filter((p) => !p.revoked_at);
 
   return (
     <div
-      className={`w-[220px] rounded-[6px] border bg-[#111113] px-3 py-2.5 text-left transition-colors ${
+      className={`w-[220px] rounded-[6px] border bg-[var(--surface)] px-3 py-2.5 text-left transition-colors ${
         selected
-          ? "border-[#3b82f6]"
+          ? "border-[var(--accent)]"
           : agent.availability_status === "suspended"
-            ? "border-[#ef4444]/60"
-            : "border-[#2a2a2e] hover:border-[#3f3f46]"
+            ? "border-[var(--danger-border)]"
+            : "border-[var(--border)] hover:border-[var(--border-strong)]"
       }`}
     >
-      <Handle type="target" position={Position.Top} className="!h-1.5 !w-1.5 !border-0 !bg-[#52525b]" />
+      <Handle type="target" position={Position.Top} className="!h-1.5 !w-1.5 !border-0 !bg-[var(--flow-handle)]" />
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
             <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${dotColor}`} />
-            <p className="truncate text-[13px] font-medium text-[#ededef]">{agent.name}</p>
+            <p className="truncate text-[13px] font-medium text-[var(--text-primary)]">{agent.name}</p>
           </div>
-          <p className="mt-0.5 truncate font-mono text-[11px] text-[#8b8b93]">
+          <p className="mt-0.5 truncate font-mono text-[11px] text-[var(--text-secondary)]">
             {agent.active_key_id ?? "key:revoked"}
           </p>
         </div>
-        <span className="tabular-nums shrink-0 rounded-[4px] border border-[#222225] bg-[#18181b] px-1.5 py-0.5 font-mono text-[11px] font-medium text-[#ededef]">
+        <span className="tabular-nums shrink-0 rounded-[4px] border border-[var(--border)] bg-[var(--surface-elevated)] px-1.5 py-0.5 font-mono text-[11px] font-medium text-[var(--text-primary)]">
           {formatScore(agent.reputation_score)}
         </span>
       </div>
@@ -61,31 +62,31 @@ function AgentCardNode({ data }: NodeProps<Node<AgentNodeData>>) {
         {activePerms.slice(0, 2).map((p) => (
           <span
             key={p.permission}
-            className="rounded-[3px] border border-[#222225] bg-[#09090b] px-1.5 py-0.5 font-mono text-[10px] text-[#8b8b93]"
+            className="rounded-[3px] border border-[var(--border)] bg-[var(--bg)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-secondary)]"
           >
             {p.permission}
           </span>
         ))}
         {activePerms.length > 2 && (
-          <span className="rounded-[3px] border border-[#222225] bg-[#09090b] px-1.5 py-0.5 font-mono text-[10px] text-[#8b8b93]">
+          <span className="rounded-[3px] border border-[var(--border)] bg-[var(--bg)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-secondary)]">
             +{activePerms.length - 2}
           </span>
         )}
       </div>
-      <Handle type="source" position={Position.Bottom} className="!h-1.5 !w-1.5 !border-0 !bg-[#52525b]" />
+      <Handle type="source" position={Position.Bottom} className="!h-1.5 !w-1.5 !border-0 !bg-[var(--flow-handle)]" />
     </div>
   );
 }
 
 function HubNode() {
   return (
-    <div className="rounded-[6px] border border-[#3b82f6]/60 bg-[#18181b] px-4 py-2 text-center">
-      <Handle type="target" position={Position.Top} className="!h-1.5 !w-1.5 !border-0 !bg-[#3b82f6]" />
-      <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#ededef]">
+    <div className="rounded-[6px] border border-[var(--accent-border)] bg-[var(--surface-elevated)] px-4 py-2 text-center">
+      <Handle type="target" position={Position.Top} className="!h-1.5 !w-1.5 !border-0 !bg-[var(--accent)]" />
+      <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--text-primary)]">
         AgentMesh Router
       </p>
-      <p className="font-mono text-[10px] text-[#8b8b93]">Ed25519 Verify · Policy Gate</p>
-      <Handle type="source" position={Position.Bottom} className="!h-1.5 !w-1.5 !border-0 !bg-[#3b82f6]" />
+      <p className="font-mono text-[10px] text-[var(--text-secondary)]">Ed25519 Verify · Policy Gate</p>
+      <Handle type="source" position={Position.Bottom} className="!h-1.5 !w-1.5 !border-0 !bg-[var(--accent)]" />
     </div>
   );
 }
@@ -108,6 +109,9 @@ export function AgentNetworkFlow({
   onSelectAgent: (agentId: string | null) => void;
   onSelectEdgeMessages?: (edgeMessages: AgentMessageItem[], label: string) => void;
 }) {
+  const { resolvedTheme } = useTheme();
+  const isLight = resolvedTheme === "light";
+
   const { nodes, edges } = useMemo(() => {
     const builtNodes: Node[] = [
       {
@@ -151,15 +155,25 @@ export function AgentNetworkFlow({
     const builtEdges: Edge[] = Array.from(grouped.entries()).map(([key, edgeMsgs]) => {
       const [source, target] = key.split("->");
       const hasRejected = edgeMsgs.some((m) => !m.signature_verified || Boolean(m.rejected_reason));
-      const color = hasRejected ? "#ef4444" : "#10b981";
+      const color = hasRejected
+        ? isLight ? "#dc2626" : "#ef4444"
+        : isLight ? "#059669" : "#10b981";
       return {
         id: key,
         source,
         target,
         type: "smoothstep",
         label: `${edgeMsgs.length} msg${edgeMsgs.length === 1 ? "" : "s"}`,
-        labelStyle: { fill: "#ededef", fontSize: 10, fontFamily: "var(--font-mono)" },
-        labelBgStyle: { fill: "#111113", stroke: "#222225", strokeWidth: 1 },
+        labelStyle: {
+          fill: isLight ? "#111318" : "#ededef",
+          fontSize: 10,
+          fontFamily: "var(--font-mono)",
+        },
+        labelBgStyle: {
+          fill: isLight ? "#ffffff" : "#111113",
+          stroke: isLight ? "#e2e5e9" : "#222225",
+          strokeWidth: 1,
+        },
         labelBgPadding: [4, 2],
         labelBgBorderRadius: 3,
         style: {
@@ -173,10 +187,10 @@ export function AgentNetworkFlow({
     });
 
     return { nodes: builtNodes, edges: builtEdges };
-  }, [agents, messages, selectedAgentId]);
+  }, [agents, messages, selectedAgentId, isLight]);
 
   return (
-    <div className="h-[460px] w-full overflow-hidden rounded-[6px] border border-[var(--border)] bg-[#09090b]">
+    <div className="h-[460px] w-full overflow-hidden rounded-[6px] border border-[var(--border)] bg-[var(--flow-bg)]">
       <ReactFlow
         nodes={nodes}
         edges={edges}
@@ -196,7 +210,12 @@ export function AgentNetworkFlow({
           onSelectEdgeMessages(msgs, edge.id);
         }}
       >
-        <Background variant={BackgroundVariant.Dots} gap={18} size={1} color="#1c1c1f" />
+        <Background
+          variant={BackgroundVariant.Dots}
+          gap={18}
+          size={1}
+          color={isLight ? "#d4d8de" : "#1c1c1f"}
+        />
         <Controls showInteractive={false} />
       </ReactFlow>
     </div>

@@ -172,10 +172,10 @@ export default function RegistryPage() {
           <div className="rounded-[6px] border border-[var(--warning-border)] bg-[var(--warning-soft)] p-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <p className="text-[13px] font-semibold text-[#fde68a]">
+                <p className="text-[13px] font-semibold text-[var(--warning-text)]">
                   One-time Ed25519 private key for <span className="font-mono">{oneTimeKey.handle}</span>
                 </p>
-                <p className="mt-0.5 text-xs text-[#fcd34d]/85">
+                <p className="mt-0.5 text-xs text-[var(--warning-text)]/90">
                   Save this key outside the platform now. AgentMesh stores only the public key and cannot recover it.
                 </p>
               </div>
@@ -186,7 +186,7 @@ export default function RegistryPage() {
                 </Button>
               </div>
             </div>
-            <pre className="mt-3 overflow-x-auto rounded-[4px] border border-[var(--warning-border)] bg-[var(--bg)] p-2.5 font-mono text-xs text-[#fde68a]">
+            <pre className="mt-3 overflow-x-auto rounded-[4px] border border-[var(--warning-border)] bg-[var(--bg)] p-2.5 font-mono text-xs text-[var(--warning-text)]">
               {oneTimeKey.key}
             </pre>
           </div>
@@ -252,7 +252,7 @@ export default function RegistryPage() {
             ) : (
               <div className="max-h-[640px] overflow-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="sticky top-0 z-10 bg-[#0d0d0f]">
+                  <thead className="sticky top-0 z-10 bg-[var(--table-head)]">
                     <tr className="border-b border-[var(--border)] font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
                       <th className="px-4 py-2">
                         <button
@@ -450,7 +450,7 @@ export default function RegistryPage() {
                     </div>
                     <div className="mt-1.5 h-1 rounded-sm bg-[var(--surface-elevated)]">
                       <div
-                        className="h-1 rounded-sm bg-[#3b82f6]"
+                        className="h-1 rounded-sm bg-[var(--accent)]"
                         style={{ width: `${c.proficiency}%` }}
                       />
                     </div>

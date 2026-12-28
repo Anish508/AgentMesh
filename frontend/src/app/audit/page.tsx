@@ -168,7 +168,7 @@ export default function AuditPage() {
             ) : (
               <div className="max-h-[600px] overflow-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="sticky top-0 z-10 bg-[#0d0d0f]">
+                  <thead className="sticky top-0 z-10 bg-[var(--table-head)]">
                     <tr className="border-b border-[var(--border)] font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
                       <th className="px-4 py-2">Timestamp (UTC)</th>
                       <th className="px-3 py-2">Actor</th>

@@ -350,6 +350,10 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ email, password }),
     }),
+  demoLogin: () =>
+    apiRequest<{ access_token: string; user: AuthUser }>("/api/auth/demo-login", {
+      method: "POST",
+    }),
   me: () => apiRequest<AuthUser>("/api/auth/me"),
   stats: () => apiRequest<NetworkStats>("/api/network/stats"),
   networkState: () =>

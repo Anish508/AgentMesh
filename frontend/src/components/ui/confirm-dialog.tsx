@@ -42,7 +42,7 @@ export function ConfirmDialog({
       role="alertdialog"
       aria-modal="true"
       aria-labelledby="confirm-dialog-title"
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-black/75 p-4"
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-[var(--overlay)] p-4"
     >
       <div className="w-full max-w-md rounded-[6px] border border-[var(--border)] bg-[var(--surface)]">
         <div className="flex items-start gap-3 border-b border-[var(--border-subtle)] px-5 py-4">
@@ -65,7 +65,7 @@ export function ConfirmDialog({
           </div>
         </div>
         {consequence && (
-          <div className="mx-5 mt-4 rounded-[4px] border border-[var(--warning-border)] bg-[var(--warning-soft)] px-3 py-2 text-xs leading-5 text-[#fde68a]">
+          <div className="mx-5 mt-4 rounded-[4px] border border-[var(--warning-border)] bg-[var(--warning-soft)] px-3 py-2 text-xs leading-5 text-[var(--warning-text)]">
             {consequence}
           </div>
         )}

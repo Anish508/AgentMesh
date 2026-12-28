@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { RefreshCw } from "lucide-react";
+import { useTheme } from "next-themes";
 import {
   Bar,
   BarChart,
@@ -54,12 +55,12 @@ function ReputationTooltip({
   if (!active || !payload?.length) return null;
   const d = payload[0].payload;
   return (
-    <div className="rounded-[6px] border border-[var(--border-strong)] bg-[#111113] px-3 py-2 text-xs">
-      <p className="font-mono font-medium text-[#ededef]">{d.name}</p>
-      <p className="text-[11px] text-[#8b8b93]">{d.fullName}</p>
-      <div className="mt-1.5 flex items-center justify-between gap-4 border-t border-[#1e1e22] pt-1.5">
-        <span className="text-[#8b8b93]">Score</span>
-        <span className="tabular-nums font-mono font-medium text-[#ededef]">
+    <div className="rounded-[6px] border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-2 text-xs">
+      <p className="font-mono font-medium text-[var(--text-primary)]">{d.name}</p>
+      <p className="text-[11px] text-[var(--text-secondary)]">{d.fullName}</p>
+      <div className="mt-1.5 flex items-center justify-between gap-4 border-t border-[var(--border-subtle)] pt-1.5">
+        <span className="text-[var(--text-secondary)]">Score</span>
+        <span className="tabular-nums font-mono font-medium text-[var(--text-primary)]">
           {formatScore(d.score)} / 100
         </span>
       </div>
@@ -68,6 +69,8 @@ function ReputationTooltip({
 }
 
 export default function ReputationPage() {
+  const { resolvedTheme } = useTheme();
+  const isLight = resolvedTheme === "light";
   const { canMutate } = useAuth();
   const { notify } = useToast();
   const [stats, setStats] = useState<NetworkStats | null>(null);
@@ -186,22 +189,22 @@ export default function ReputationPage() {
               ) : (
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={chartData} margin={{ top: 8, right: 12, left: -16, bottom: 4 }}>
-                    <CartesianGrid strokeDasharray="2 3" stroke="#1e1e22" vertical={false} />
+                    <CartesianGrid strokeDasharray="2 3" stroke={isLight ? "#e2e5e9" : "#1e1e22"} vertical={false} />
                     <XAxis
                       dataKey="name"
-                      tick={{ fill: "#8b8b93", fontSize: 11, fontFamily: "var(--font-mono)" }}
-                      axisLine={{ stroke: "#222225" }}
+                      tick={{ fill: isLight ? "#4b5563" : "#8b8b93", fontSize: 11, fontFamily: "var(--font-mono)" }}
+                      axisLine={{ stroke: isLight ? "#e2e5e9" : "#222225" }}
                       tickLine={false}
                       interval={0}
                     />
                     <YAxis
                       domain={[0, 100]}
-                      tick={{ fill: "#76767f", fontSize: 11, fontFamily: "var(--font-mono)" }}
+                      tick={{ fill: isLight ? "#6b7280" : "#76767f", fontSize: 11, fontFamily: "var(--font-mono)" }}
                       axisLine={false}
                       tickLine={false}
                     />
                     <Tooltip
-                      cursor={{ fill: "rgba(255,255,255,0.03)" }}
+                      cursor={{ fill: isLight ? "rgba(17,19,24,0.04)" : "rgba(255,255,255,0.03)" }}
                       content={<ReputationTooltip />}
                     />
                     <Bar dataKey="score" radius={[2, 2, 0, 0]} barSize={26}>
@@ -210,12 +213,12 @@ export default function ReputationPage() {
                           key={entry.name}
                           fill={
                             entry.status === "suspended"
-                              ? "#ef4444"
+                              ? isLight ? "#dc2626" : "#ef4444"
                               : entry.score >= 55
-                                ? "#10b981"
+                                ? isLight ? "#059669" : "#10b981"
                                 : entry.score < 50
-                                  ? "#f59e0b"
-                                  : "#3f3f46"
+                                  ? isLight ? "#d97706" : "#f59e0b"
+                                  : isLight ? "#64748b" : "#3f3f46"
                           }
                         />
                       ))}
@@ -339,7 +342,7 @@ export default function ReputationPage() {
             ) : (
               <div className="max-h-[420px] overflow-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="sticky top-0 z-10 bg-[#0d0d0f]">
+                  <thead className="sticky top-0 z-10 bg-[var(--table-head)]">
                     <tr className="border-b border-[var(--border)] font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
                       <th className="px-4 py-2">Agent / ID</th>
                       <th className="px-3 py-2">Event Type</th>
@@ -409,7 +412,7 @@ export default function ReputationPage() {
             ) : (
               <div className="max-h-[420px] overflow-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="sticky top-0 z-10 bg-[#0d0d0f]">
+                  <thead className="sticky top-0 z-10 bg-[var(--table-head)]">
                     <tr className="border-b border-[var(--border)] font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
                       <th className="px-4 py-2">Reviewer → Subject</th>
                       <th className="px-3 py-2">Rating</th>

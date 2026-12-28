@@ -40,7 +40,7 @@ export function CopyButton({
       )}
     >
       {copied ? (
-        <Check className="h-3 w-3 text-[#10b981]" strokeWidth={1.5} />
+        <Check className="h-3 w-3 text-[var(--success)]" strokeWidth={1.5} />
       ) : (
         <Copy className="h-3 w-3" strokeWidth={1.5} />
       )}

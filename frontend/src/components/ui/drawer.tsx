@@ -42,7 +42,7 @@ export function Drawer({
       <button
         type="button"
         aria-label="Close panel"
-        className="flex-1 bg-black/70"
+        className="flex-1 bg-[var(--overlay)]"
         onClick={onClose}
       />
       <div

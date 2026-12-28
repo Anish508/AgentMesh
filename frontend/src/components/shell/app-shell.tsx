@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   Activity,
   Award,
@@ -21,10 +21,11 @@ import {
   X,
 } from "lucide-react";
 import { useAuth } from "@/components/auth/auth-provider";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { BrandMark } from "@/components/ui/brand-mark";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { TopProgressBar } from "@/components/ui/data-loader";
+import { DataLoader, TopProgressBar } from "@/components/ui/data-loader";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useToast } from "@/components/ui/toast";
 import { api } from "@/lib/api";
@@ -45,7 +46,7 @@ const NAV_GROUPS: NavGroup[] = [
   {
     label: "Operations",
     items: [
-      { label: "Overview", href: "/", icon: LayoutDashboard },
+      { label: "Overview", href: "/overview", icon: LayoutDashboard },
       { label: "Task Orchestration", href: "/tasks", icon: Workflow },
       { label: "Agent Network", href: "/network", icon: Network },
     ],
@@ -92,7 +93,8 @@ export function AppShell({
   children: ReactNode;
 }) {
   const pathname = usePathname();
-  const { user, logout, canMutate } = useAuth();
+  const router = useRouter();
+  const { user, loading: authLoading, logout, canMutate } = useAuth();
   const { notify } = useToast();
 
   const [collapsed, setCollapsed] = useState(false);
@@ -111,6 +113,28 @@ export function AppShell({
     }
   }, []);
 
+  useEffect(() => {
+    if (!authLoading && !user) {
+      router.replace("/login");
+    }
+  }, [authLoading, user, router]);
+
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    api
+      .networkState()
+      .then((s) => {
+        if (active) setEmergencyStop(s.emergency_stop);
+      })
+      .catch(() => {
+        if (active) setEmergencyStop(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [pathname, user]);
+
   const toggleCollapsed = () => {
     setCollapsed((prev) => {
       const next = !prev;
@@ -124,20 +148,10 @@ export function AppShell({
     setUserMenuOpen(false);
   };
 
-  useEffect(() => {
-    let active = true;
-    api
-      .networkState()
-      .then((s) => {
-        if (active) setEmergencyStop(s.emergency_stop);
-      })
-      .catch(() => {
-        if (active) setEmergencyStop(null);
-      });
-    return () => {
-      active = false;
-    };
-  }, [pathname]);
+  const handleLogout = () => {
+    logout();
+    router.replace("/login");
+  };
 
   const handleEmergencyStop = async () => {
     setStopBusy(true);
@@ -153,6 +167,16 @@ export function AppShell({
     }
   };
 
+  if (authLoading || !user) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-[var(--bg)]">
+        <DataLoader
+          label={authLoading ? "Verifying operator session…" : "Redirecting to sign in…"}
+        />
+      </main>
+    );
+  }
+
   const renderSidebar = (isMobile = false) => {
     const isNarrow = !isMobile && collapsed;
     return (
@@ -165,7 +189,7 @@ export function AppShell({
           )}
         >
           <Link
-            href="/"
+            href="/overview"
             onClick={() => setMobileOpen(false)}
             className="flex min-w-0 items-center gap-2.5 text-[var(--text-primary)]"
           >
@@ -203,8 +227,7 @@ export function AppShell({
               <div className="space-y-0.5">
                 {group.items.map((item) => {
                   const Icon = item.icon;
-                  const active =
-                    item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+                  const active = pathname.startsWith(item.href);
                   const linkEl = (
                     <Link
                       key={item.href}
@@ -214,7 +237,7 @@ export function AppShell({
                       className={cn(
                         "flex items-center rounded-[5px] text-[13px] transition-colors",
                         isNarrow
-                          ? "h-8 w-8 justify-center mx-auto"
+                          ? "mx-auto h-8 w-8 justify-center"
                           : "h-8 gap-2.5 px-2.5",
                         active
                           ? "bg-[var(--surface-elevated)] font-medium text-[var(--text-primary)]"
@@ -243,67 +266,65 @@ export function AppShell({
         </nav>
 
         {/* User Footer */}
-        {user && (
-          <div className="relative border-t border-[var(--border-subtle)] p-2.5">
-            {isNarrow ? (
-              <div className="flex justify-center">
-                <button
-                  type="button"
-                  onClick={() => setUserMenuOpen((v) => !v)}
-                  title={user.email}
-                  aria-label="Account menu"
-                  className="flex h-8 w-8 items-center justify-center rounded-[5px] border border-[var(--border)] bg-[var(--surface)] font-mono text-[11px] font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)]"
-                >
-                  {getInitials(user.email)}
-                </button>
-                {userMenuOpen && (
-                  <div className="absolute bottom-12 left-2 z-50 w-52 rounded-[6px] border border-[var(--border-strong)] bg-[var(--surface)] p-2.5">
-                    <p className="truncate text-xs font-medium text-[var(--text-primary)]">
-                      {user.email}
-                    </p>
-                    <p className="mt-0.5 font-mono text-[11px] uppercase text-[var(--text-secondary)]">
-                      {user.role}
-                    </p>
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      className="mt-2.5 w-full justify-start"
-                      onClick={logout}
-                    >
-                      <LogOut className="h-3.5 w-3.5" strokeWidth={1.5} />
-                      Sign out
-                    </Button>
-                  </div>
-                )}
-              </div>
-            ) : (
-              <div className="flex items-center justify-between gap-2 px-1">
-                <div className="flex min-w-0 items-center gap-2.5">
-                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] border border-[var(--border)] bg-[var(--surface)] font-mono text-[11px] font-medium text-[var(--text-primary)]">
-                    {getInitials(user.email)}
-                  </div>
-                  <div className="min-w-0 leading-tight">
-                    <p className="truncate text-xs font-medium text-[var(--text-primary)]">
-                      {user.email}
-                    </p>
-                    <p className="font-mono text-[11px] uppercase text-[var(--text-secondary)]">
-                      {user.role}
-                    </p>
-                  </div>
+        <div className="relative border-t border-[var(--border-subtle)] p-2.5">
+          {isNarrow ? (
+            <div className="flex justify-center">
+              <button
+                type="button"
+                onClick={() => setUserMenuOpen((v) => !v)}
+                title={user.email}
+                aria-label="Account menu"
+                className="flex h-8 w-8 items-center justify-center rounded-[5px] border border-[var(--border)] bg-[var(--surface)] font-mono text-[11px] font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)]"
+              >
+                {getInitials(user.email)}
+              </button>
+              {userMenuOpen && (
+                <div className="absolute bottom-12 left-2 z-50 w-52 rounded-[6px] border border-[var(--border-strong)] bg-[var(--surface)] p-2.5">
+                  <p className="truncate text-xs font-medium text-[var(--text-primary)]">
+                    {user.email}
+                  </p>
+                  <p className="mt-0.5 font-mono text-[11px] uppercase text-[var(--text-secondary)]">
+                    {user.role}
+                  </p>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    className="mt-2.5 w-full justify-start"
+                    onClick={handleLogout}
+                  >
+                    <LogOut className="h-3.5 w-3.5" strokeWidth={1.5} />
+                    Sign out
+                  </Button>
                 </div>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={logout}
-                  title="Sign out"
-                  aria-label="Sign out"
-                >
-                  <LogOut className="h-3.5 w-3.5" strokeWidth={1.5} />
-                </Button>
+              )}
+            </div>
+          ) : (
+            <div className="flex items-center justify-between gap-2 px-1">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] border border-[var(--border)] bg-[var(--surface)] font-mono text-[11px] font-medium text-[var(--text-primary)]">
+                  {getInitials(user.email)}
+                </div>
+                <div className="min-w-0 leading-tight">
+                  <p className="truncate text-xs font-medium text-[var(--text-primary)]">
+                    {user.email}
+                  </p>
+                  <p className="font-mono text-[11px] uppercase text-[var(--text-secondary)]">
+                    {user.role}
+                  </p>
+                </div>
               </div>
-            )}
-          </div>
-        )}
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={handleLogout}
+                title="Sign out"
+                aria-label="Sign out"
+              >
+                <LogOut className="h-3.5 w-3.5" strokeWidth={1.5} />
+              </Button>
+            </div>
+          )}
+        </div>
       </div>
     );
   };
@@ -327,7 +348,7 @@ export function AppShell({
           <button
             type="button"
             aria-label="Close navigation"
-            className="flex-1 bg-black/70"
+            className="flex-1 bg-[var(--overlay)]"
             onClick={() => setMobileOpen(false)}
           />
         </div>
@@ -365,7 +386,7 @@ export function AppShell({
 
             <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-[13px]">
               <Link
-                href="/"
+                href="/overview"
                 className="hidden text-[var(--text-secondary)] hover:text-[var(--text-primary)] sm:inline"
               >
                 AgentMesh
@@ -377,7 +398,7 @@ export function AppShell({
 
           <div className="flex shrink-0 items-center gap-2">
             {sseLive && (
-              <span className="hidden items-center gap-1.5 rounded-[4px] border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2 py-0.5 font-mono text-[11px] text-[#60a5fa] sm:inline-flex">
+              <span className="hidden items-center gap-1.5 rounded-[4px] border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2 py-0.5 font-mono text-[11px] text-[var(--accent-text)] sm:inline-flex">
                 <Activity className="h-3 w-3 animate-pulse" strokeWidth={1.5} />
                 SSE Live
               </span>
@@ -386,9 +407,9 @@ export function AppShell({
             {emergencyStop === true ? (
               <Link
                 href="/settings"
-                className="inline-flex items-center gap-1.5 rounded-[4px] border border-[var(--danger-border)] bg-[var(--danger-soft)] px-2 py-0.5 font-mono text-[11px] text-[#f87171]"
+                className="inline-flex items-center gap-1.5 rounded-[4px] border border-[var(--danger-border)] bg-[var(--danger-soft)] px-2 py-0.5 font-mono text-[11px] text-[var(--danger-text)]"
               >
-                <span className="h-1.5 w-1.5 rounded-full bg-[#ef4444]" />
+                <span className="h-1.5 w-1.5 rounded-full bg-[var(--danger)]" />
                 Stopped
               </Link>
             ) : emergencyStop === false ? (
@@ -396,10 +417,12 @@ export function AppShell({
                 href="/settings"
                 className="hidden items-center gap-1.5 px-1.5 font-mono text-[11px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] md:inline-flex"
               >
-                <span className="h-1.5 w-1.5 rounded-full bg-[#10b981]" />
+                <span className="h-1.5 w-1.5 rounded-full bg-[var(--success)]" />
                 Operational
               </Link>
             ) : null}
+
+            <ThemeToggle />
 
             {actions}
 

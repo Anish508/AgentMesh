@@ -65,7 +65,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             <div
               key={item.id}
               className={cn(
-                "pointer-events-auto flex items-start gap-2.5 rounded-[6px] border bg-[var(--surface-elevated)] px-3.5 py-2.5 text-[13px]",
+                "pointer-events-auto flex items-start gap-2.5 rounded-[6px] border bg-[var(--surface)] px-3.5 py-2.5 text-[13px]",
                 item.tone === "success"
                   ? "border-[var(--success-border)]"
                   : item.tone === "error"
@@ -78,10 +78,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 className={cn(
                   "mt-0.5 h-4 w-4 shrink-0",
                   item.tone === "success"
-                    ? "text-[#10b981]"
+                    ? "text-[var(--success)]"
                     : item.tone === "error"
-                      ? "text-[#ef4444]"
-                      : "text-[#3b82f6]"
+                      ? "text-[var(--danger)]"
+                      : "text-[var(--accent)]"
                 )}
               />
               <div className="min-w-0 flex-1">

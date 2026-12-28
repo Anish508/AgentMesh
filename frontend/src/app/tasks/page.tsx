@@ -455,7 +455,7 @@ export default function TasksPage() {
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-medium text-[var(--text-primary)]">{c.name}</span>
                       <div className="flex items-center gap-2.5">
-                        <span className="tabular-nums font-mono text-xs font-semibold text-[#60a5fa]">
+                        <span className="tabular-nums font-mono text-xs font-semibold text-[var(--accent-text)]">
                           {formatScore(c.discovery_score)}
                         </span>
                         <StatusDot
@@ -592,7 +592,7 @@ export default function TasksPage() {
                   </div>
                   <div className="overflow-x-auto rounded-[5px] border border-[var(--border)]">
                     <table className="w-full text-left text-xs">
-                      <thead className="bg-[#0d0d0f]">
+                      <thead className="bg-[var(--table-head)]">
                         <tr className="border-b border-[var(--border)] font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
                           <th className="px-4 py-2">SKU</th>
                           <th className="px-3 py-2 text-right">Gap (days)</th>
@@ -659,12 +659,12 @@ export default function TasksPage() {
                       <div key={chk.check_name} className="flex items-start gap-2.5 px-4 py-2.5">
                         {chk.ok ? (
                           <CheckCircle2
-                            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#10b981]"
+                            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--success)]"
                             strokeWidth={1.5}
                           />
                         ) : (
                           <XCircle
-                            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#ef4444]"
+                            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--danger)]"
                             strokeWidth={1.5}
                           />
                         )}
@@ -743,7 +743,7 @@ export default function TasksPage() {
             ) : (
               <div className="max-h-[480px] overflow-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="sticky top-0 z-10 bg-[#0d0d0f]">
+                  <thead className="sticky top-0 z-10 bg-[var(--table-head)]">
                     <tr className="border-b border-[var(--border)] font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
                       <th className="px-4 py-2">Task / ID</th>
                       <th className="px-3 py-2">Domain</th>

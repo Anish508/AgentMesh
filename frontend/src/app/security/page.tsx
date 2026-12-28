@@ -185,7 +185,7 @@ export default function SecurityPage() {
                   </p>
                   <p className="text-[11px] text-[var(--text-secondary)]">
                     Victim delta:{" "}
-                    <span className="tabular-nums font-mono text-[#34d399]">
+                    <span className="tabular-nums font-mono text-[var(--success-text)]">
                       {impResult.reputation_impact.victim_delta}
                     </span>
                   </p>
@@ -236,13 +236,13 @@ export default function SecurityPage() {
                     </div>
                     <div className="p-1.5">
                       <p className="font-mono text-[10px] uppercase text-[var(--text-muted)]">Accepted</p>
-                      <p className="tabular-nums font-mono font-semibold text-[#34d399]">
+                      <p className="tabular-nums font-mono font-semibold text-[var(--success-text)]">
                         {fakeResult.accepted_reviews}
                       </p>
                     </div>
                     <div className="p-1.5">
                       <p className="font-mono text-[10px] uppercase text-[var(--text-muted)]">Rejected</p>
-                      <p className="tabular-nums font-mono font-semibold text-[#f87171]">
+                      <p className="tabular-nums font-mono font-semibold text-[var(--danger-text)]">
                         {fakeResult.rejected_reviews}
                       </p>
                     </div>
@@ -291,7 +291,7 @@ export default function SecurityPage() {
                 <div className="space-y-2 rounded-[5px] border border-[var(--border)] bg-[var(--bg)] p-3">
                   <div className="flex items-center justify-between">
                     <StatusDot tone="danger" label={badResult.verification_status} />
-                    <span className="tabular-nums font-mono text-[11px] text-[#f87171]">
+                    <span className="tabular-nums font-mono text-[11px] text-[var(--danger-text)]">
                       {badResult.reputation_before} → {badResult.reputation_after} (
                       {badResult.reputation_delta})
                     </span>
@@ -300,18 +300,18 @@ export default function SecurityPage() {
                     {badResult.failed_checks.map((chk) => (
                       <div
                         key={chk.check_name}
-                        className="flex items-center gap-1.5 font-mono text-[11px] text-[#fca5a5]"
+                        className="flex items-center gap-1.5 font-mono text-[11px] text-[var(--danger-text)]"
                       >
-                        <XCircle className="h-3.5 w-3.5 shrink-0 text-[#ef4444]" strokeWidth={1.5} />
+                        <XCircle className="h-3.5 w-3.5 shrink-0 text-[var(--danger)]" strokeWidth={1.5} />
                         <span className="truncate">{chk.check_name}</span>
                       </div>
                     ))}
                     {badResult.passed_checks.map((chk) => (
                       <div
                         key={chk.check_name}
-                        className="flex items-center gap-1.5 font-mono text-[11px] text-[#34d399]"
+                        className="flex items-center gap-1.5 font-mono text-[11px] text-[var(--success-text)]"
                       >
-                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#10b981]" strokeWidth={1.5} />
+                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[var(--success)]" strokeWidth={1.5} />
                         <span className="truncate">{chk.check_name}</span>
                       </div>
                     ))}
@@ -358,7 +358,7 @@ export default function SecurityPage() {
             ) : (
               <div className="max-h-[540px] overflow-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="sticky top-0 z-10 bg-[#0d0d0f]">
+                  <thead className="sticky top-0 z-10 bg-[var(--table-head)]">
                     <tr className="border-b border-[var(--border)] font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
                       <th className="px-4 py-2">Event Type</th>
                       <th className="px-3 py-2">Severity</th>

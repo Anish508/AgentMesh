@@ -17,7 +17,12 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { DataLoader, TableSkeleton } from "@/components/ui/data-loader";
 import { EmptyState, ErrorBanner } from "@/components/ui/empty-state";
 import { useToast } from "@/components/ui/toast";
-import { api, type LLMStatusResponse, type LLMUsageItem } from "@/lib/api";
+import {
+  api,
+  type HealthResponse,
+  type LLMStatusResponse,
+  type LLMUsageItem,
+} from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
 
 export default function SettingsPage() {
@@ -25,6 +30,7 @@ export default function SettingsPage() {
   const { notify } = useToast();
   const [emergencyStop, setEmergencyStop] = useState(false);
   const [reason, setReason] = useState("Operator emergency halt requested");
+  const [health, setHealth] = useState<HealthResponse | null>(null);
   const [llmStatus, setLlmStatus] = useState<LLMStatusResponse | null>(null);
   const [usage, setUsage] = useState<LLMUsageItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -36,12 +42,14 @@ export default function SettingsPage() {
     setLoading(true);
     setError(null);
     try {
-      const [ns, ls, lu] = await Promise.all([
+      const [ns, h, ls, lu] = await Promise.all([
         api.networkState(),
+        api.health(),
         api.llmStatus(),
         api.llmUsage(),
       ]);
       setEmergencyStop(ns.emergency_stop);
+      setHealth(h);
       setLlmStatus(ls);
       setUsage(lu);
     } catch (err) {
@@ -74,13 +82,19 @@ export default function SettingsPage() {
     }
   };
 
+  const serviceTone = (ok: boolean | undefined): "success" | "danger" | "neutral" => {
+    if (ok === true) return "success";
+    if (ok === false) return "danger";
+    return "neutral";
+  };
+
   const providers = llmStatus ? Object.values(llmStatus.providers) : [];
   const routingEntries = llmStatus ? Object.entries(llmStatus.routing) : [];
 
   return (
     <AppShell
       title="Settings & Control"
-      subtitle="Global kill switch, LLM provider routing matrix, and real token/cache telemetry"
+      subtitle="Global kill switch, infrastructure diagnostics, LLM provider routing, and cache telemetry"
       loading={loading}
       actions={
         <Button variant="secondary" size="sm" onClick={() => void load()} disabled={loading}>
@@ -131,6 +145,92 @@ export default function SettingsPage() {
                 Resume Network
               </Button>
             )}
+          </CardContent>
+        </Card>
+
+        {/* Infrastructure Health (relocated from Overview for operator diagnostics) */}
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between gap-2">
+            <div>
+              <CardTitle>Infrastructure Health</CardTitle>
+              <CardDescription>Live readiness probes from FastAPI</CardDescription>
+            </div>
+            <StatusDot
+              tone={!health ? "neutral" : health.status === "ok" ? "success" : "warning"}
+              label={!health ? "Checking" : health.status === "ok" ? "Healthy" : "Degraded"}
+            />
+          </CardHeader>
+          <CardContent className="p-0">
+            <div className="grid divide-y divide-[var(--border-subtle)] md:grid-cols-3 md:divide-x md:divide-y-0">
+              <div className="flex items-center justify-between gap-3 px-4 py-3 text-xs">
+                <div className="min-w-0">
+                  <p className="font-medium text-[var(--text-primary)]">Neon PostgreSQL</p>
+                  <p className="truncate font-mono text-[11px] text-[var(--text-muted)]">
+                    {health?.services.postgres.database ?? health?.services.postgres.host ?? "—"}
+                  </p>
+                </div>
+                <StatusDot
+                  tone={serviceTone(health?.services.postgres.ok)}
+                  label={
+                    health?.services.postgres.ok
+                      ? "Connected"
+                      : health?.services.postgres.status ?? "—"
+                  }
+                />
+              </div>
+              <div className="flex items-center justify-between gap-3 px-4 py-3 text-xs">
+                <div className="min-w-0">
+                  <p className="font-medium text-[var(--text-primary)]">Object Storage</p>
+                  <p className="truncate font-mono text-[11px] text-[var(--text-muted)]">
+                    bucket:{health?.services.object_storage.bucket ?? "—"}
+                  </p>
+                </div>
+                <StatusDot
+                  tone={serviceTone(health?.services.object_storage.ok)}
+                  label={
+                    health?.services.object_storage.ok
+                      ? "Connected"
+                      : health?.services.object_storage.status ?? "—"
+                  }
+                />
+              </div>
+              <div className="flex items-center justify-between gap-3 px-4 py-3 text-xs">
+                <div className="min-w-0">
+                  <p className="font-medium text-[var(--text-primary)]">Redis Cache</p>
+                  <p className="truncate font-mono text-[11px] text-[var(--text-muted)]">
+                    {health?.services.redis.host ?? "—"} · appuser ACL
+                  </p>
+                </div>
+                <StatusDot
+                  tone={serviceTone(health?.services.redis.ok)}
+                  label={
+                    health?.services.redis.ok
+                      ? "Connected"
+                      : health?.services.redis.status ?? "—"
+                  }
+                />
+              </div>
+            </div>
+
+            <div className="border-t border-[var(--border)] bg-[var(--bg)]/50 px-4 py-3">
+              <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                Configured Model Routing
+              </p>
+              <dl className="mt-2 grid gap-2 font-mono text-[11px] sm:grid-cols-2">
+                <div className="flex items-center justify-between gap-2">
+                  <dt className="text-[var(--text-secondary)]">Groq (classify / verify)</dt>
+                  <dd className="truncate text-[var(--text-primary)]">
+                    {health?.services.llm_providers.groq.model ?? "—"}
+                  </dd>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <dt className="text-[var(--text-secondary)]">Gemini (research / risk)</dt>
+                  <dd className="truncate text-[var(--text-primary)]">
+                    {health?.services.llm_providers.gemini.model ?? "—"}
+                  </dd>
+                </div>
+              </dl>
+            </div>
           </CardContent>
         </Card>
 
@@ -191,7 +291,7 @@ export default function SettingsPage() {
                 <TableSkeleton rows={4} cols={2} />
               ) : (
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#0d0d0f]">
+                  <thead className="bg-[var(--table-head)]">
                     <tr className="border-b border-[var(--border)] font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
                       <th className="px-4 py-2">Operation</th>
                       <th className="px-4 py-2 text-right">Primary Provider</th>
@@ -227,7 +327,7 @@ export default function SettingsPage() {
             ) : (
               <div className="max-h-[480px] overflow-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="sticky top-0 z-10 bg-[#0d0d0f]">
+                  <thead className="sticky top-0 z-10 bg-[var(--table-head)]">
                     <tr className="border-b border-[var(--border)] font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
                       <th className="px-4 py-2">Operation</th>
                       <th className="px-3 py-2">Provider / Model</th>

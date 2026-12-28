@@ -46,8 +46,8 @@ export function DataLoader({
       )}
     >
       <div className="relative h-4 w-4 shrink-0">
-        <div className="absolute inset-0 rounded-full border-[1.5px] border-[#27272a]" />
-        <div className="absolute inset-0 animate-spin rounded-full border-[1.5px] border-transparent border-t-[#ededef]" />
+        <div className="absolute inset-0 rounded-full border-[1.5px] border-[var(--spinner-track)]" />
+        <div className="absolute inset-0 animate-spin rounded-full border-[1.5px] border-transparent border-t-[var(--text-primary)]" />
       </div>
       <div className={cn("flex items-center gap-2", !compact && "flex-col gap-1")}>
         <span className="font-medium text-[var(--text-primary)]">{label}</span>

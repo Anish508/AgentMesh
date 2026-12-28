@@ -5,20 +5,20 @@ export type BadgeVariant = "neutral" | "success" | "warning" | "danger" | "accen
 
 const variantStyles: Record<BadgeVariant, string> = {
   neutral: "border-[var(--border)] bg-[var(--surface-elevated)] text-[var(--text-secondary)]",
-  success: "border-[var(--success-border)] bg-[var(--success-soft)] text-[#34d399]",
-  warning: "border-[var(--warning-border)] bg-[var(--warning-soft)] text-[#fbbf24]",
-  danger: "border-[var(--danger-border)] bg-[var(--danger-soft)] text-[#f87171]",
-  accent: "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[#60a5fa]",
+  success: "border-[var(--success-border)] bg-[var(--success-soft)] text-[var(--success-text)]",
+  warning: "border-[var(--warning-border)] bg-[var(--warning-soft)] text-[var(--warning-text)]",
+  danger: "border-[var(--danger-border)] bg-[var(--danger-soft)] text-[var(--danger-text)]",
+  accent: "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-text)]",
   teal: "border-[var(--border-strong)] bg-[var(--surface-elevated)] text-[var(--text-primary)]",
 };
 
 const dotStyles: Record<BadgeVariant, string> = {
-  neutral: "bg-[#71717a]",
-  success: "bg-[#10b981]",
-  warning: "bg-[#f59e0b]",
-  danger: "bg-[#ef4444]",
-  accent: "bg-[#3b82f6]",
-  teal: "bg-[#ededef]",
+  neutral: "bg-[var(--text-muted)]",
+  success: "bg-[var(--success)]",
+  warning: "bg-[var(--warning)]",
+  danger: "bg-[var(--danger)]",
+  accent: "bg-[var(--accent)]",
+  teal: "bg-[var(--text-primary)]",
 };
 
 export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
@@ -56,11 +56,11 @@ export function StatusDot({
   label: string;
 }) {
   const color = {
-    success: "bg-[#10b981]",
-    warning: "bg-[#f59e0b]",
-    danger: "bg-[#ef4444]",
-    accent: "bg-[#3b82f6]",
-    neutral: "bg-[#52525b]",
+    success: "bg-[var(--success)]",
+    warning: "bg-[var(--warning)]",
+    danger: "bg-[var(--danger)]",
+    accent: "bg-[var(--accent)]",
+    neutral: "bg-[var(--text-muted)]",
   }[tone];
 
   return (
