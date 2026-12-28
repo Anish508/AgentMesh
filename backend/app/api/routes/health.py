@@ -1,5 +1,6 @@
 """Live health and readiness endpoints checking Postgres, Object Storage, and Redis."""
 
+import os
 from datetime import UTC, datetime
 from typing import Any
 
@@ -44,10 +45,12 @@ async def readiness() -> dict[str, Any]:
         "default_provider": settings.default_llm_provider,
     }
 
+    is_vercel = bool(os.environ.get("VERCEL"))
+    vercel_env = os.environ.get("VERCEL_ENV")
     return {
         "status": "ok" if all_ok else "degraded",
-        "environment": settings.app_env,
-        "runtime": "vercel-python" if settings.app_env == "production" else "local",
+        "environment": vercel_env or settings.app_env,
+        "runtime": "vercel-python" if is_vercel else "local",
         "timestamp": datetime.now(UTC).isoformat(),
         "services": {
             "postgres": db_status,

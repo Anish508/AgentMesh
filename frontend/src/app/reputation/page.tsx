@@ -123,7 +123,7 @@ export default function ReputationPage() {
   const agentName = (id: string) => agents.find((a) => a.id === id)?.handle ?? shortId(id);
 
   const chartData: ChartEntry[] = (stats?.agent_reputation_breakdown ?? []).map((a) => ({
-    name: a.handle.length > 16 ? `${a.handle.slice(0, 14)}…` : a.handle,
+    name: a.handle,
     fullName: a.name,
     score: a.reputation_score,
     status: a.status,
@@ -178,7 +178,10 @@ export default function ReputationPage() {
                 baseline 50.0 · verified +5.0 · failed -5.0 · bad work -10.0
               </CardDescription>
             </CardHeader>
-            <CardContent className="h-64 pt-4">
+            <CardContent
+              className="pt-4"
+              style={{ height: chartData.length > 0 ? Math.max(256, chartData.length * 32 + 32) : 256 }}
+            >
               {loading && !stats ? (
                 <DataLoader label="Loading reputation scores…" className="h-full py-0" />
               ) : chartData.length === 0 ? (
@@ -188,18 +191,28 @@ export default function ReputationPage() {
                 />
               ) : (
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={chartData} margin={{ top: 8, right: 12, left: -16, bottom: 4 }}>
-                    <CartesianGrid strokeDasharray="2 3" stroke={isLight ? "#e2e5e9" : "#1e1e22"} vertical={false} />
+                  <BarChart
+                    data={chartData}
+                    layout="vertical"
+                    margin={{ top: 4, right: 20, left: 10, bottom: 4 }}
+                  >
+                    <CartesianGrid
+                      strokeDasharray="2 3"
+                      stroke={isLight ? "#e2e5e9" : "#1e1e22"}
+                      horizontal={false}
+                    />
                     <XAxis
-                      dataKey="name"
-                      tick={{ fill: isLight ? "#4b5563" : "#8b8b93", fontSize: 11, fontFamily: "var(--font-mono)" }}
+                      type="number"
+                      domain={[0, 100]}
+                      tick={{ fill: isLight ? "#6b7280" : "#76767f", fontSize: 12, fontFamily: "var(--font-mono)" }}
                       axisLine={{ stroke: isLight ? "#e2e5e9" : "#222225" }}
                       tickLine={false}
-                      interval={0}
                     />
                     <YAxis
-                      domain={[0, 100]}
-                      tick={{ fill: isLight ? "#6b7280" : "#76767f", fontSize: 11, fontFamily: "var(--font-mono)" }}
+                      type="category"
+                      dataKey="name"
+                      width={176}
+                      tick={{ fill: isLight ? "#374151" : "#a1a1aa", fontSize: 12, fontFamily: "var(--font-mono)" }}
                       axisLine={false}
                       tickLine={false}
                     />
@@ -207,7 +220,7 @@ export default function ReputationPage() {
                       cursor={{ fill: isLight ? "rgba(17,19,24,0.04)" : "rgba(255,255,255,0.03)" }}
                       content={<ReputationTooltip />}
                     />
-                    <Bar dataKey="score" radius={[2, 2, 0, 0]} barSize={26}>
+                    <Bar dataKey="score" radius={[0, 3, 3, 0]} barSize={16}>
                       {chartData.map((entry) => (
                         <Cell
                           key={entry.name}

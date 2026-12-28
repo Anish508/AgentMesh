@@ -146,6 +146,56 @@ class RedisService:
             )
             return False
 
+    async def enqueue_job(self, queue_name: str, payload: dict[str, Any]) -> bool:
+        """Push a JSON job envelope onto an ACL-safe list under ``app:*`` (FIFO via LPUSH/RPOP)."""
+        client = self._get_client()
+        if client is None:
+            return False
+        key = self.app_key("queue", queue_name)
+        try:
+            await client.lpush(key, json.dumps(payload, default=str))
+            return True
+        except (RedisError, TypeError, OSError) as exc:
+            logger.warning(
+                "Redis enqueue_job failed",
+                extra={"structured": {"queue": queue_name, "error": type(exc).__name__}},
+            )
+            return False
+
+    async def dequeue_job(self, queue_name: str) -> dict[str, Any] | None:
+        """Pop the oldest job envelope from an ACL-safe list under ``app:*``."""
+        client = self._get_client()
+        if client is None:
+            return None
+        key = self.app_key("queue", queue_name)
+        try:
+            raw = await client.rpop(key)
+            if raw is None:
+                return None
+            data = json.loads(raw)
+            return data if isinstance(data, dict) else None
+        except (RedisError, json.JSONDecodeError, OSError) as exc:
+            logger.warning(
+                "Redis dequeue_job failed",
+                extra={"structured": {"queue": queue_name, "error": type(exc).__name__}},
+            )
+            return None
+
+    async def queue_length(self, queue_name: str) -> int | None:
+        """Return current Redis list length, or None if Redis is unavailable."""
+        client = self._get_client()
+        if client is None:
+            return None
+        key = self.app_key("queue", queue_name)
+        try:
+            return int(await client.llen(key))
+        except (RedisError, OSError) as exc:
+            logger.warning(
+                "Redis queue_length failed",
+                extra={"structured": {"queue": queue_name, "error": type(exc).__name__}},
+            )
+            return None
+
     async def get_emergency_stop(self) -> bool | None:
         """Read cached emergency-stop flag; None means caller must query PostgreSQL."""
         client = self._get_client()

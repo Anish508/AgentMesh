@@ -72,10 +72,11 @@ export function MeshScene() {
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
-    camera.position.set(0, 0.25, 6.2);
+    const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
+    camera.position.set(0, 0.15, 7.2);
 
     const root = new THREE.Group();
+    root.position.y = 0.22;
     scene.add(root);
 
     // Restrained palette synced to active theme
@@ -261,10 +262,10 @@ export function MeshScene() {
     resizeObserver.observe(container);
 
     let frameId = 0;
-    const clock = new THREE.Clock();
+    const startTime = performance.now();
 
     const drawFrame = () => {
-      const t = clock.getElapsedTime();
+      const t = (performance.now() - startTime) / 1000;
 
       if (!prefersReduced) {
         const autoYaw = t * 0.11;
@@ -322,7 +323,7 @@ export function MeshScene() {
 
       {/* Subtle architectural corner header */}
       <div className="pointer-events-none absolute top-3.5 left-4 right-4 flex items-center justify-between font-mono text-[11px] text-[var(--text-secondary)]">
-        <span className="uppercase tracking-wider">Ed25519 Mesh</span>
+        <span className="uppercase tracking-wider">Agent Trust Mesh</span>
         <span className="text-[var(--text-muted)]">move pointer to tilt</span>
       </div>
 

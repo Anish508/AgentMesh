@@ -87,7 +87,7 @@ export function AttackFlowDiagram({
   const nodes: Node[] = config.nodes.map((n, i) => ({
     id: `${kind}-${i}`,
     type: "step",
-    position: { x: i * 185, y: 18 },
+    position: { x: i * 265, y: 20 },
     data: n,
     draggable: false,
   }));
@@ -121,13 +121,13 @@ export function AttackFlowDiagram({
   ];
 
   return (
-    <div className="h-[104px] w-full overflow-hidden rounded-[5px] border border-[var(--border)] bg-[var(--flow-bg)]">
+    <div className="h-[116px] w-full overflow-hidden rounded-[5px] border border-[var(--border)] bg-[var(--flow-bg)]">
       <ReactFlow
         nodes={nodes}
         edges={edges}
         nodeTypes={nodeTypes}
         fitView
-        fitViewOptions={{ padding: 0.25 }}
+        fitViewOptions={{ padding: 0.16 }}
         nodesConnectable={false}
         panOnDrag={false}
         zoomOnScroll={false}

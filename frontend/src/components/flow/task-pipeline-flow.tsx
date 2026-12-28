@@ -145,7 +145,7 @@ export function TaskPipelineFlow({
     const builtNodes: Node[] = specs.map((s, i) => ({
       id: s.id,
       type: "pipeline",
-      position: { x: i * 210, y: 40 },
+      position: { x: i * 290, y: 40 },
       data: { label: s.label, meta: s.meta, state: s.state, selected: selectedId === s.id },
       draggable: false,
     }));
@@ -189,13 +189,13 @@ export function TaskPipelineFlow({
   }, [status, timeline, selectedId, isLight]);
 
   return (
-    <div className="h-[168px] w-full overflow-hidden rounded-[6px] border border-[var(--border)] bg-[var(--flow-bg)]">
+    <div className="h-[184px] w-full overflow-hidden rounded-[6px] border border-[var(--border)] bg-[var(--flow-bg)]">
       <ReactFlow
         nodes={nodes}
         edges={edges}
         nodeTypes={nodeTypes}
         fitView
-        fitViewOptions={{ padding: 0.2 }}
+        fitViewOptions={{ padding: 0.14 }}
         nodesConnectable={false}
         onNodeClick={(_, node) => onSelectNode(node.id)}
         onEdgeClick={(_, edge) => onSelectEdge(edge.id)}

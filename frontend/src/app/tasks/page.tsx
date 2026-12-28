@@ -1,7 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { CheckCircle2, Play, RefreshCw, Search, Square, X, XCircle } from "lucide-react";
+import {
+  CheckCircle2,
+  ExternalLink,
+  Play,
+  RefreshCw,
+  Search,
+  Square,
+  Trash2,
+  Upload,
+  X,
+  XCircle,
+} from "lucide-react";
 import { useAuth } from "@/components/auth/auth-provider";
 import { TaskPipelineFlow } from "@/components/flow/task-pipeline-flow";
 import { AppShell } from "@/components/shell/app-shell";
@@ -23,7 +34,9 @@ import { useToast } from "@/components/ui/toast";
 import {
   api,
   streamTaskRun,
+  type DatasetItem,
   type DiscoveryCandidate,
+  type QueueStatus,
   type TaskExecutionTimeline,
   type TaskRecord,
 } from "@/lib/api";
@@ -46,13 +59,29 @@ const EDGE_MESSAGE_MAP: Record<string, string[]> = {
 export default function TasksPage() {
   const { canMutate } = useAuth();
   const { notify } = useToast();
+
+  // Task & orchestration state
   const [tasks, setTasks] = useState<TaskRecord[]>([]);
   const [loadingTasks, setLoadingTasks] = useState(true);
   const [loadingTimeline, setLoadingTimeline] = useState(false);
-  const [title, setTitle] = useState("Analyse hypothetical supplier disruption");
-  const [description, setDescription] = useState(
-    "Analyse the potential impact of a hypothetical 18-day manufacturing supplier disruption at Kuroda Precision Micro, quantify affected SKUs and revenue at risk, and recommend mitigations."
-  );
+  const [title, setTitle] = useState("");
+  const [domain, setDomain] = useState("general");
+  const [description, setDescription] = useState("");
+  const [selectedDatasetId, setSelectedDatasetId] = useState<string>("");
+
+  // Dynamic dataset ingestion & Redis queue state
+  const [datasets, setDatasets] = useState<DatasetItem[]>([]);
+  const [queueInfo, setQueueInfo] = useState<QueueStatus | null>(null);
+  const [dataTab, setDataTab] = useState<"upload" | "paste">("upload");
+  const [uploadFile, setUploadFile] = useState<File | null>(null);
+  const [dsName, setDsName] = useState("");
+  const [dsDomain, setDsDomain] = useState("general");
+  const [pasteFormat, setPasteFormat] = useState<"csv" | "json" | "text">("csv");
+  const [pasteContent, setPasteContent] = useState("");
+  const [ingesting, setIngesting] = useState(false);
+  const [draining, setDraining] = useState(false);
+
+  // Discovery, stream & replay state
   const [discoveryResults, setDiscoveryResults] = useState<DiscoveryCandidate[]>([]);
   const [discoveryCacheHit, setDiscoveryCacheHit] = useState(false);
   const [streamEvents, setStreamEvents] = useState<StreamEntry[]>([]);
@@ -69,9 +98,16 @@ export default function TasksPage() {
   const loadTasks = useCallback(async () => {
     setLoadingTasks(true);
     try {
-      setTasks(await api.listTasks());
+      const [taskList, dsList, q] = await Promise.all([
+        api.listTasks(),
+        api.listDatasets(),
+        api.queueStatus(),
+      ]);
+      setTasks(taskList);
+      setDatasets(dsList);
+      setQueueInfo(q);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load tasks.");
+      setError(err instanceof Error ? err.message : "Failed to load orchestration workspace.");
     } finally {
       setLoadingTasks(false);
     }
@@ -80,6 +116,117 @@ export default function TasksPage() {
   useEffect(() => {
     void loadTasks();
   }, [loadTasks]);
+
+  // Auto-poll datasets while any background ingestion job is QUEUED or PROCESSING
+  useEffect(() => {
+    const hasPending = datasets.some((d) => d.status === "QUEUED" || d.status === "PROCESSING");
+    if (!hasPending) return;
+    const timer = window.setInterval(() => {
+      void Promise.all([api.listDatasets(), api.queueStatus()])
+        .then(([dsList, q]) => {
+          setDatasets(dsList);
+          setQueueInfo(q);
+        })
+        .catch(() => {
+          // Silent transient poll failure
+        });
+    }, 2000);
+    return () => window.clearInterval(timer);
+  }, [datasets]);
+
+  const readyDatasets = datasets.filter((d) => d.status === "READY");
+
+  const handleUploadSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!uploadFile) {
+      setError("Choose a CSV, TSV, JSON, TXT, or Markdown file to upload.");
+      return;
+    }
+    setError(null);
+    setIngesting(true);
+    try {
+      const created = await api.uploadDataset(uploadFile, dsName, dsDomain);
+      notify(
+        "success",
+        "Dataset queued",
+        `${created.name} uploaded to Neon Object Storage and queued for background parsing.`
+      );
+      setUploadFile(null);
+      setDsName("");
+      setSelectedDatasetId(created.id);
+      await loadTasks();
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Upload failed.";
+      setError(msg);
+      notify("error", "Upload failed", msg);
+    } finally {
+      setIngesting(false);
+    }
+  };
+
+  const handleInlineSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!dsName.trim() || !pasteContent.trim()) return;
+    setError(null);
+    setIngesting(true);
+    try {
+      const created = await api.addInlineDataset({
+        name: dsName.trim(),
+        domain: dsDomain.trim() || "general",
+        format: pasteFormat,
+        content: pasteContent,
+      });
+      notify(
+        "success",
+        "Inline data queued",
+        `${created.name} stored in Neon Object Storage and queued for processing.`
+      );
+      setDsName("");
+      setPasteContent("");
+      setSelectedDatasetId(created.id);
+      await loadTasks();
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Failed to ingest pasted data.";
+      setError(msg);
+      notify("error", "Ingestion failed", msg);
+    } finally {
+      setIngesting(false);
+    }
+  };
+
+  const handleDrainQueue = async () => {
+    setDraining(true);
+    setError(null);
+    try {
+      const res = await api.processQueue();
+      notify("info", "Queue processed", `Processed ${res.processed_count} background job(s).`);
+      await loadTasks();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Queue processing failed.");
+    } finally {
+      setDraining(false);
+    }
+  };
+
+  const handleViewRaw = async (datasetId: string) => {
+    try {
+      const res = await api.getDatasetUrl(datasetId);
+      window.open(res.url, "_blank", "noopener,noreferrer");
+    } catch (err) {
+      notify("error", "Could not sign URL", err instanceof Error ? err.message : "Error");
+    }
+  };
+
+  const handleDeleteDataset = async (ds: DatasetItem) => {
+    try {
+      await api.deleteDataset(ds.id);
+      if (selectedDatasetId === ds.id) setSelectedDatasetId("");
+      notify("success", "Dataset deleted", ds.name);
+      await loadTasks();
+    } catch (err) {
+      notify("error", "Delete failed", err instanceof Error ? err.message : "Error");
+    }
+  };
 
   const handleDiscover = async () => {
     setError(null);
@@ -110,6 +257,7 @@ export default function TasksPage() {
 
   const handleRunTask = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!title.trim() || !description.trim()) return;
     setError(null);
     setStreamEvents([]);
     setTimeline(null);
@@ -119,9 +267,10 @@ export default function TasksPage() {
     setLiveStatus("PENDING");
     try {
       const task = await api.createTask({
-        title,
-        description,
-        domain: "supply-chain",
+        title: title.trim(),
+        description: description.trim(),
+        domain: domain.trim().toLowerCase() || "general",
+        dataset_id: selectedDatasetId || null,
         required_capabilities: [
           "supplier_research",
           "risk_analysis",
@@ -172,18 +321,28 @@ export default function TasksPage() {
     }
   };
 
-  const taskTone = (status: string): "success" | "danger" | "warning" =>
-    status === "COMPLETED"
-      ? "success"
-      : status === "FAILED" || status === "CANCELLED"
-        ? "danger"
-        : "warning";
+  const statusTone = (status: string): "success" | "danger" | "warning" | "neutral" => {
+    if (status === "COMPLETED" || status === "READY") return "success";
+    if (status === "FAILED" || status === "CANCELLED") return "danger";
+    if (status === "QUEUED" || status === "PROCESSING" || status === "IN_PROGRESS" || status === "VERIFYING") {
+      return "warning";
+    }
+    return "neutral";
+  };
 
   const riskReport = timeline?.outputs.find((o) => o.agent_role === "risk_analysis")
     ?.output_json as
     | {
         overall_severity?: string;
         summary?: string;
+        calculations_explanation?: string;
+        key_metrics?: Array<{
+          metric: string;
+          value: string;
+          unit?: string;
+          evidence_ref?: string;
+          severity?: string;
+        }>;
         total_units_at_risk?: number;
         total_revenue_at_risk_usd?: number;
         total_sla_penalty_usd?: number;
@@ -267,7 +426,7 @@ export default function TasksPage() {
                     />
                   </div>
                   <p className="font-mono text-[12px] text-[var(--text-muted)]">
-                    key: {m.signing_key_id ?? "—"} · {formatTime(m.timestamp)}
+                    key: {m.signing_key_id ?? "—"} · {formatTime(m.timestamp)} UTC
                   </p>
                   <JsonDisclosure label="Signed payload" data={m.payload} />
                 </div>
@@ -278,7 +437,6 @@ export default function TasksPage() {
       );
     }
 
-    // Node detail inspector
     let content: unknown = timeline.task;
     let label = "Stage Detail";
     if (selectedFlowId === "discovery") {
@@ -288,7 +446,7 @@ export default function TasksPage() {
       label = "Research Agent Output";
       content = timeline.outputs.filter((o) => o.agent_role === "research");
     } else if (selectedFlowId === "risk") {
-      label = "Risk Analysis Agent Output";
+      label = "Risk & Impact Analysis Output";
       content = timeline.outputs.filter((o) => o.agent_role === "risk_analysis");
     } else if (selectedFlowId === "verification") {
       label = "Independent Verification Checks";
@@ -326,8 +484,8 @@ export default function TasksPage() {
   return (
     <AppShell
       title="Task Orchestration"
-      subtitle="Autonomous discovery, live SSE-driven LangGraph DAG, and deterministic independent verification"
-      loading={loadingTasks || loadingTimeline || discovering}
+      subtitle="Upload any dataset via Redis background queue, run domain-agnostic 3-agent collaboration, and verify every result"
+      loading={loadingTasks || loadingTimeline || discovering || ingesting || draining}
       sseLive={running}
       actions={
         <Button variant="secondary" size="sm" onClick={() => void loadTasks()} disabled={loadingTasks}>
@@ -348,9 +506,9 @@ export default function TasksPage() {
                 Click any stage node for structured output &amp; checks, or click an edge for signed message envelopes
               </CardDescription>
             </div>
-            <StatusDot tone={taskTone(activeStatus)} label={activeStatus} />
+            <StatusDot tone={statusTone(activeStatus)} label={activeStatus} />
           </CardHeader>
-          <CardContent className="space-y-3 p-3">
+          <CardContent className="space-y-3 p-3.5">
             <TaskPipelineFlow
               status={activeStatus}
               timeline={timeline}
@@ -372,38 +530,302 @@ export default function TasksPage() {
           </CardContent>
         </Card>
 
-        {/* Submit + Discovery Row */}
+        {/* Dynamic User Data Sources + Background Queue */}
+        <div className="grid gap-4 xl:grid-cols-[1fr_1.2fr]">
+          <Card>
+            <CardHeader className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <CardTitle>Add Data Source</CardTitle>
+                <CardDescription>
+                  Stored in Neon Object Storage; parsed deterministically in background (0 LLM tokens used)
+                </CardDescription>
+              </div>
+              <div className="flex gap-1">
+                <Button
+                  size="sm"
+                  variant={dataTab === "upload" ? "default" : "secondary"}
+                  onClick={() => setDataTab("upload")}
+                >
+                  Upload File
+                </Button>
+                <Button
+                  size="sm"
+                  variant={dataTab === "paste" ? "default" : "secondary"}
+                  onClick={() => setDataTab("paste")}
+                >
+                  Paste Data
+                </Button>
+              </div>
+            </CardHeader>
+            <CardContent>
+              {dataTab === "upload" ? (
+                <form onSubmit={handleUploadSubmit} className="space-y-3 text-[13.5px]">
+                  <div className="grid gap-2.5 sm:grid-cols-2">
+                    <div className="space-y-1">
+                      <label htmlFor="ds-upload-name" className="font-mono text-[12px] uppercase tracking-wider text-[var(--text-secondary)]">
+                        Label (optional)
+                      </label>
+                      <input
+                        id="ds-upload-name"
+                        value={dsName}
+                        onChange={(e) => setDsName(e.target.value)}
+                        placeholder="e.g. Q4 incident logs"
+                        className="h-9 w-full rounded-[5px] border border-[var(--border)] bg-[var(--bg)] px-2.5 focus:border-[var(--accent-text)] focus:outline-none"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label htmlFor="ds-upload-domain" className="font-mono text-[12px] uppercase tracking-wider text-[var(--text-secondary)]">
+                        Domain
+                      </label>
+                      <input
+                        id="ds-upload-domain"
+                        value={dsDomain}
+                        onChange={(e) => setDsDomain(e.target.value)}
+                        placeholder="finance, ops, legal…"
+                        className="h-9 w-full rounded-[5px] border border-[var(--border)] bg-[var(--bg)] px-2.5 font-mono focus:border-[var(--accent-text)] focus:outline-none"
+                      />
+                    </div>
+                  </div>
+                  <div className="space-y-1">
+                    <label htmlFor="ds-file" className="font-mono text-[12px] uppercase tracking-wider text-[var(--text-secondary)]">
+                      File (.csv, .tsv, .json, .txt, .md — max 5 MB)
+                    </label>
+                    <input
+                      id="ds-file"
+                      type="file"
+                      accept=".csv,.tsv,.json,.txt,.md"
+                      onChange={(e) => setUploadFile(e.target.files?.[0] ?? null)}
+                      className="block w-full rounded-[5px] border border-[var(--border)] bg-[var(--bg)] px-2.5 py-2 text-[13px] file:mr-3 file:rounded-[4px] file:border-0 file:bg-[var(--surface-elevated)] file:px-2.5 file:py-1 file:text-[12px] file:font-medium file:text-[var(--text-primary)]"
+                    />
+                  </div>
+                  {canMutate && (
+                    <Button type="submit" size="sm" disabled={ingesting || !uploadFile}>
+                      <Upload className="h-3.5 w-3.5" strokeWidth={1.5} />
+                      {ingesting ? "Uploading & Queueing…" : "Upload & Queue Job"}
+                    </Button>
+                  )}
+                </form>
+              ) : (
+                <form onSubmit={handleInlineSubmit} className="space-y-3 text-[13.5px]">
+                  <div className="grid gap-2.5 sm:grid-cols-3">
+                    <div className="space-y-1">
+                      <label htmlFor="ds-paste-name" className="font-mono text-[12px] uppercase tracking-wider text-[var(--text-secondary)]">
+                        Name
+                      </label>
+                      <input
+                        id="ds-paste-name"
+                        required
+                        value={dsName}
+                        onChange={(e) => setDsName(e.target.value)}
+                        placeholder="e.g. Support tickets"
+                        className="h-9 w-full rounded-[5px] border border-[var(--border)] bg-[var(--bg)] px-2.5 focus:border-[var(--accent-text)] focus:outline-none"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label htmlFor="ds-paste-domain" className="font-mono text-[12px] uppercase tracking-wider text-[var(--text-secondary)]">
+                        Domain
+                      </label>
+                      <input
+                        id="ds-paste-domain"
+                        value={dsDomain}
+                        onChange={(e) => setDsDomain(e.target.value)}
+                        placeholder="general"
+                        className="h-9 w-full rounded-[5px] border border-[var(--border)] bg-[var(--bg)] px-2.5 font-mono focus:border-[var(--accent-text)] focus:outline-none"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label htmlFor="ds-paste-format" className="font-mono text-[12px] uppercase tracking-wider text-[var(--text-secondary)]">
+                        Format
+                      </label>
+                      <select
+                        id="ds-paste-format"
+                        value={pasteFormat}
+                        onChange={(e) => setPasteFormat(e.target.value as "csv" | "json" | "text")}
+                        className="h-9 w-full rounded-[5px] border border-[var(--border)] bg-[var(--bg)] px-2 font-mono"
+                      >
+                        <option value="csv">CSV</option>
+                        <option value="json">JSON</option>
+                        <option value="text">Text / Notes</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div className="space-y-1">
+                    <label htmlFor="ds-paste-body" className="font-mono text-[12px] uppercase tracking-wider text-[var(--text-secondary)]">
+                      Records / Content
+                    </label>
+                    <textarea
+                      id="ds-paste-body"
+                      required
+                      rows={4}
+                      value={pasteContent}
+                      onChange={(e) => setPasteContent(e.target.value)}
+                      placeholder="Paste CSV rows, JSON array/object, or plain text notes…"
+                      className="w-full rounded-[5px] border border-[var(--border)] bg-[var(--bg)] px-2.5 py-2 font-mono text-[12.5px] leading-5 focus:border-[var(--accent-text)] focus:outline-none"
+                    />
+                  </div>
+                  {canMutate && (
+                    <Button type="submit" size="sm" disabled={ingesting}>
+                      <Upload className="h-3.5 w-3.5" strokeWidth={1.5} />
+                      {ingesting ? "Saving & Queueing…" : "Store & Process Data"}
+                    </Button>
+                  )}
+                </form>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <CardTitle>Ingestion Queue &amp; Datasets ({datasets.length})</CardTitle>
+                <CardDescription className="font-mono">
+                  {queueInfo
+                    ? `${queueInfo.queue_backend} · queued ${queueInfo.jobs.QUEUED} · processing ${queueInfo.jobs.PROCESSING} · ready ${queueInfo.jobs.COMPLETED}`
+                    : "Redis list queue + PostgreSQL job state"}
+                </CardDescription>
+              </div>
+              {canMutate && (queueInfo?.jobs.QUEUED ?? 0) > 0 && (
+                <Button variant="secondary" size="sm" onClick={() => void handleDrainQueue()} disabled={draining}>
+                  {draining ? "Processing…" : "Process Queue"}
+                </Button>
+              )}
+            </CardHeader>
+            <CardContent className="p-0">
+              {datasets.length === 0 ? (
+                <div className="p-4">
+                  <EmptyState
+                    title="No user datasets uploaded yet"
+                    description="Upload a CSV, JSON, or text file on the left to run token-optimized multi-agent analysis on your own data."
+                  />
+                </div>
+              ) : (
+                <div className="max-h-72 divide-y divide-[var(--border-subtle)] overflow-y-auto">
+                  {datasets.map((ds) => (
+                    <div
+                      key={ds.id}
+                      className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-[13px] hover:bg-[var(--surface-hover)]"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="truncate font-medium text-[var(--text-primary)]">{ds.name}</span>
+                          <StatusDot tone={statusTone(ds.status)} label={ds.status} />
+                          {ds.token_savings_pct > 0 && (
+                            <Badge variant="success">-{ds.token_savings_pct}% tokens</Badge>
+                          )}
+                        </div>
+                        <p className="mt-0.5 truncate font-mono text-[12px] text-[var(--text-muted)]">
+                          {ds.domain} · {ds.row_count} rows/items · {ds.estimated_compact_tokens} tok (from {ds.estimated_raw_tokens})
+                        </p>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        {ds.status === "READY" && (
+                          <Button
+                            size="sm"
+                            variant={selectedDatasetId === ds.id ? "default" : "secondary"}
+                            onClick={() => setSelectedDatasetId(ds.id === selectedDatasetId ? "" : ds.id)}
+                          >
+                            {selectedDatasetId === ds.id ? "Attached" : "Attach"}
+                          </Button>
+                        )}
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          title="Open raw file from Neon Object Storage"
+                          aria-label={`View ${ds.name}`}
+                          onClick={() => void handleViewRaw(ds.id)}
+                        >
+                          <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.5} />
+                        </Button>
+                        {canMutate && (
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            title="Delete dataset"
+                            aria-label={`Delete ${ds.name}`}
+                            onClick={() => void handleDeleteDataset(ds)}
+                          >
+                            <Trash2 className="h-3.5 w-3.5 text-[var(--danger)]" strokeWidth={1.5} />
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Submit Task + Discovery Row */}
         <div className="grid gap-4 xl:grid-cols-[1.15fr_1fr]">
           <Card>
             <CardHeader>
               <CardTitle>Submit Collaborative Task</CardTitle>
               <CardDescription>
-                Executes Research → Risk Analysis → Independent Verification over live SSE
+                Runs Research → Analysis → Verification using your attached dataset (or task prompt only—zero static fallback)
               </CardDescription>
             </CardHeader>
             <CardContent>
               <form onSubmit={handleRunTask} className="space-y-3 text-[13.5px]">
-                <div className="space-y-1">
-                  <label className="font-mono text-[12px] uppercase tracking-wider text-[var(--text-secondary)]">
-                    Task Title
-                  </label>
-                  <input
-                    required
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    className="h-9 w-full rounded-[5px] border border-[var(--border)] bg-[var(--bg)] px-2.5 focus:border-[var(--accent-text)] focus:outline-none"
-                  />
+                <div className="grid gap-2.5 sm:grid-cols-[1.4fr_1fr]">
+                  <div className="space-y-1">
+                    <label htmlFor="task-title" className="font-mono text-[12px] uppercase tracking-wider text-[var(--text-secondary)]">
+                      Task Title
+                    </label>
+                    <input
+                      id="task-title"
+                      required
+                      value={title}
+                      onChange={(e) => setTitle(e.target.value)}
+                      placeholder="e.g. Identify top churn drivers in Q4 tickets"
+                      className="h-9 w-full rounded-[5px] border border-[var(--border)] bg-[var(--bg)] px-2.5 focus:border-[var(--accent-text)] focus:outline-none"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label htmlFor="task-domain" className="font-mono text-[12px] uppercase tracking-wider text-[var(--text-secondary)]">
+                      Domain
+                    </label>
+                    <input
+                      id="task-domain"
+                      value={domain}
+                      onChange={(e) => setDomain(e.target.value)}
+                      placeholder="general"
+                      className="h-9 w-full rounded-[5px] border border-[var(--border)] bg-[var(--bg)] px-2.5 font-mono focus:border-[var(--accent-text)] focus:outline-none"
+                    />
+                  </div>
                 </div>
+
                 <div className="space-y-1">
-                  <label className="font-mono text-[12px] uppercase tracking-wider text-[var(--text-secondary)]">
+                  <label htmlFor="task-dataset" className="font-mono text-[12px] uppercase tracking-wider text-[var(--text-secondary)]">
+                    Attached Data Source
+                  </label>
+                  <select
+                    id="task-dataset"
+                    value={selectedDatasetId}
+                    onChange={(e) => setSelectedDatasetId(e.target.value)}
+                    className="h-9 w-full rounded-[5px] border border-[var(--border)] bg-[var(--bg)] px-2.5 text-[13.5px]"
+                  >
+                    <option value="">None (analyze task prompt only)</option>
+                    {readyDatasets.map((d) => (
+                      <option key={d.id} value={d.id}>
+                        {d.name} ({d.row_count} items · ~{d.estimated_compact_tokens} tok)
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="space-y-1">
+                  <label htmlFor="task-desc" className="font-mono text-[12px] uppercase tracking-wider text-[var(--text-secondary)]">
                     Objective &amp; Constraints
                   </label>
                   <textarea
+                    id="task-desc"
                     required
                     rows={4}
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
-                    className="w-full rounded-[4px] border border-[var(--border)] bg-[var(--bg)] px-2.5 py-2 leading-5 focus:border-[var(--accent-text)] focus:outline-none"
+                    placeholder="Describe what the agents should analyze, quantify, verify, and recommend from your data…"
+                    className="w-full rounded-[5px] border border-[var(--border)] bg-[var(--bg)] px-2.5 py-2 leading-5 focus:border-[var(--accent-text)] focus:outline-none"
                   />
                 </div>
                 <div className="flex flex-wrap gap-2 pt-1">
@@ -438,7 +860,7 @@ export default function TasksPage() {
               </div>
               {discoveryCacheHit && <Badge variant="neutral">cache:hit</Badge>}
             </CardHeader>
-            <CardContent className="max-h-72 space-y-2 overflow-y-auto text-[13.5px]">
+            <CardContent className="max-h-80 space-y-2 overflow-y-auto text-[13.5px]">
               {discovering ? (
                 <DataLoader compact label="Scoring registered agents…" />
               ) : discoveryResults.length === 0 ? (
@@ -455,7 +877,7 @@ export default function TasksPage() {
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-medium text-[var(--text-primary)]">{c.name}</span>
                       <div className="flex items-center gap-2.5">
-                        <span className="tabular-nums font-mono text-[13.5px] font-semibold text-[var(--accent-text)]">
+                        <span className="tabular-nums font-mono text-[13px] font-semibold text-[var(--accent-text)]">
                           {formatScore(c.discovery_score)}
                         </span>
                         <StatusDot
@@ -537,63 +959,50 @@ export default function TasksPage() {
                 <div className="mt-1 flex flex-wrap items-center gap-2 font-mono text-[12px] text-[var(--text-muted)]">
                   <span>{shortId(timeline.task.id, 14)}</span>
                   <CopyButton value={timeline.task.id} />
-                  <span>· dataset: {timeline.task.dataset_object_key ?? "—"}</span>
+                  <span>· source: {timeline.task.dataset_object_key ?? "task-prompt-only"}</span>
                 </div>
               </div>
-              <StatusDot tone={taskTone(timeline.task.status)} label={timeline.task.status} />
+              <StatusDot tone={statusTone(timeline.task.status)} label={timeline.task.status} />
             </CardHeader>
             <CardContent className="space-y-5 text-[13.5px]">
-              {/* Assigned Collaborators */}
-              <div>
-                <p className="mb-2 font-mono text-[12px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
-                  Selected Collaborators
-                </p>
-                <div className="divide-y divide-[var(--border-subtle)] rounded-[5px] border border-[var(--border)] bg-[var(--bg)]">
-                  {timeline.assignments.map((a) => (
-                    <div
-                      key={`${a.agent_id}-${a.role}`}
-                      className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5"
-                    >
-                      <div>
-                        <p className="font-medium text-[var(--text-primary)]">
-                          {a.name ?? a.handle ?? shortId(a.agent_id)}{" "}
-                          <span className="font-mono text-[12px] text-[var(--text-secondary)]">
-                            ({a.role})
-                          </span>
+              {/* Dynamic Key Metrics (any domain!) */}
+              {riskReport && Array.isArray(riskReport.key_metrics) && riskReport.key_metrics.length > 0 && (
+                <div>
+                  <p className="mb-2 font-mono text-[12px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                    Extracted Key Metrics &amp; Risk Summary
+                  </p>
+                  <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                    {riskReport.key_metrics.map((m, i) => (
+                      <div key={`${m.metric}-${i}`} className="rounded-[5px] border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2.5">
+                        <p className="font-mono text-[11.5px] uppercase tracking-wider text-[var(--text-muted)]">
+                          {m.metric}
                         </p>
-                        <p className="mt-0.5 text-[12px] text-[var(--text-secondary)]">
-                          {a.selection_reason}
+                        <p className="tabular-nums mt-1 font-mono text-[17px] font-semibold text-[var(--text-primary)]">
+                          {m.value} {m.unit && <span className="text-[12px] font-normal text-[var(--text-secondary)]">{m.unit}</span>}
                         </p>
                       </div>
-                      <Badge variant="accent">score {formatScore(a.discovery_score)}</Badge>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
-              </div>
+              )}
 
-              {/* Risk SKU Quantification Table */}
-              {riskReport && Array.isArray(riskReport.sku_impacts) && (
+              {/* Optional SKU Quantification Table (only when structured SKU JSON uploaded) */}
+              {riskReport && Array.isArray(riskReport.sku_impacts) && riskReport.sku_impacts.length > 0 && (
                 <div>
                   <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                     <p className="font-mono text-[12px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
-                      Quantified Operational Impact
+                      Deterministic SKU Impact
                     </p>
                     <div className="tabular-nums flex items-center gap-3 font-mono text-[12px] text-[var(--text-secondary)]">
-                      <span>
-                        Units: <strong className="text-[var(--text-primary)]">{riskReport.total_units_at_risk}</strong>
-                      </span>
-                      <span>
-                        Revenue: <strong className="text-[var(--text-primary)]">{formatUsd(riskReport.total_revenue_at_risk_usd)}</strong>
-                      </span>
-                      <span>
-                        SLA: <strong className="text-[var(--text-primary)]">{formatUsd(riskReport.total_sla_penalty_usd)}</strong>
-                      </span>
+                      <span>Units: <strong className="text-[var(--text-primary)]">{riskReport.total_units_at_risk}</strong></span>
+                      <span>Revenue: <strong className="text-[var(--text-primary)]">{formatUsd(riskReport.total_revenue_at_risk_usd)}</strong></span>
+                      <span>SLA: <strong className="text-[var(--text-primary)]">{formatUsd(riskReport.total_sla_penalty_usd)}</strong></span>
                     </div>
                   </div>
                   <div className="overflow-x-auto rounded-[5px] border border-[var(--border)]">
-                    <table className="w-full text-left text-[13.5px]">
+                    <table className="w-full text-left text-[13px]">
                       <thead className="bg-[var(--table-head)]">
-                        <tr className="border-b border-[var(--border)] font-mono text-[12px] uppercase tracking-wider text-[var(--text-muted)]">
+                        <tr className="border-b border-[var(--border)] font-mono text-[11.5px] uppercase tracking-wider text-[var(--text-muted)]">
                           <th className="px-4 py-2">SKU</th>
                           <th className="px-3 py-2 text-right">Gap (days)</th>
                           <th className="px-3 py-2 text-right">Units at Risk</th>
@@ -606,26 +1015,14 @@ export default function TasksPage() {
                         {riskReport.sku_impacts.map((sku) => (
                           <tr key={sku.sku_id} className="hover:bg-[var(--surface-hover)]">
                             <td className="px-4 py-2 font-mono">{sku.sku_id}</td>
-                            <td className="tabular-nums px-3 py-2 text-right font-mono">
-                              {sku.buffer_gap_days}
-                            </td>
-                            <td className="tabular-nums px-3 py-2 text-right font-mono">
-                              {sku.units_at_risk}
-                            </td>
-                            <td className="tabular-nums px-3 py-2 text-right font-mono">
-                              {formatUsd(sku.revenue_at_risk_usd)}
-                            </td>
-                            <td className="tabular-nums px-3 py-2 text-right font-mono">
-                              {formatUsd(sku.sla_penalty_usd)}
-                            </td>
+                            <td className="tabular-nums px-3 py-2 text-right font-mono">{sku.buffer_gap_days}</td>
+                            <td className="tabular-nums px-3 py-2 text-right font-mono">{sku.units_at_risk}</td>
+                            <td className="tabular-nums px-3 py-2 text-right font-mono">{formatUsd(sku.revenue_at_risk_usd)}</td>
+                            <td className="tabular-nums px-3 py-2 text-right font-mono">{formatUsd(sku.sla_penalty_usd)}</td>
                             <td className="px-4 py-2 text-right">
                               <Badge
                                 variant={
-                                  sku.severity === "HIGH"
-                                    ? "danger"
-                                    : sku.severity === "MEDIUM"
-                                      ? "warning"
-                                      : "success"
+                                  sku.severity === "HIGH" ? "danger" : sku.severity === "MEDIUM" ? "warning" : "success"
                                 }
                               >
                                 {sku.severity}
@@ -636,6 +1033,20 @@ export default function TasksPage() {
                       </tbody>
                     </table>
                   </div>
+                </div>
+              )}
+
+              {/* Prioritized Recommendations */}
+              {riskReport && Array.isArray(riskReport.recommendations) && riskReport.recommendations.length > 0 && (
+                <div>
+                  <p className="mb-2 font-mono text-[12px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                    Recommendations
+                  </p>
+                  <ul className="space-y-1.5 rounded-[5px] border border-[var(--border)] bg-[var(--bg)] px-4 py-3 text-[13px] text-[var(--text-secondary)]">
+                    {riskReport.recommendations.map((rec, i) => (
+                      <li key={i} className="leading-5">• {rec}</li>
+                    ))}
+                  </ul>
                 </div>
               )}
 
@@ -688,42 +1099,6 @@ export default function TasksPage() {
                 </div>
               ))}
 
-              {/* Signed Message Exchange */}
-              {timeline.messages.length > 0 && (
-                <div>
-                  <p className="mb-2 font-mono text-[12px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
-                    Verified Inter-Agent Messages ({timeline.messages.length})
-                  </p>
-                  <div className="divide-y divide-[var(--border-subtle)] rounded-[5px] border border-[var(--border)] bg-[var(--bg)]">
-                    {timeline.messages.map((m) => (
-                      <div
-                        key={m.message_id}
-                        className="flex flex-wrap items-center justify-between gap-2 px-4 py-2"
-                      >
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono font-medium text-[var(--text-primary)]">
-                            {m.message_type}
-                          </span>
-                          <CopyButton value={m.message_id} />
-                          <span className="font-mono text-[12px] text-[var(--text-muted)]">
-                            {m.signing_key_id}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-3">
-                          <StatusDot
-                            tone={m.signature_verified ? "success" : "danger"}
-                            label={m.signature_verified ? "Ed25519 Verified" : "Rejected"}
-                          />
-                          <span className="tabular-nums font-mono text-[12px] text-[var(--text-muted)]">
-                            {formatTime(m.timestamp)}
-                          </span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
               <JsonDisclosure label="Full execution replay JSON" data={timeline} />
             </CardContent>
           </Card>
@@ -745,11 +1120,11 @@ export default function TasksPage() {
                 <table className="w-full text-left text-[13.5px]">
                   <thead className="sticky top-0 z-10 bg-[var(--table-head)]">
                     <tr className="border-b border-[var(--border)] font-mono text-[12px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
-                      <th className="px-4 py-2">Task / ID</th>
-                      <th className="px-3 py-2">Domain</th>
-                      <th className="px-3 py-2">Status</th>
-                      <th className="px-3 py-2">Created (UTC)</th>
-                      <th className="px-4 py-2 text-right">Actions</th>
+                      <th className="px-4 py-2.5">Task / ID</th>
+                      <th className="px-3 py-2.5">Domain</th>
+                      <th className="px-3 py-2.5">Status</th>
+                      <th className="px-3 py-2.5">Created (UTC)</th>
+                      <th className="px-4 py-2.5 text-right">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--border-subtle)]">
@@ -758,7 +1133,7 @@ export default function TasksPage() {
                         <td colSpan={5} className="p-4">
                           <EmptyState
                             title="No tasks submitted yet"
-                            description="Launch the synthetic supplier disruption analysis above to start a 3-agent run."
+                            description="Upload your own dataset (or enter a prompt) above to launch a verified 3-agent run."
                           />
                         </td>
                       </tr>
@@ -776,7 +1151,7 @@ export default function TasksPage() {
                             {t.domain}
                           </td>
                           <td className="px-3 py-2.5">
-                            <StatusDot tone={taskTone(t.status)} label={t.status} />
+                            <StatusDot tone={statusTone(t.status)} label={t.status} />
                           </td>
                           <td className="tabular-nums px-3 py-2.5 font-mono text-[12px] text-[var(--text-muted)]">
                             {formatDateTime(t.created_at)}

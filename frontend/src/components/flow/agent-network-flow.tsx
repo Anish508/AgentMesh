@@ -196,7 +196,7 @@ export function AgentNetworkFlow({
         edges={edges}
         nodeTypes={nodeTypes}
         fitView
-        fitViewOptions={{ padding: 0.2 }}
+        fitViewOptions={{ padding: 0.28 }}
         onNodeClick={(_, node) => {
           if (node.id === "__hub__") {
             onSelectAgent(null);
@@ -216,7 +216,7 @@ export function AgentNetworkFlow({
           size={1}
           color={isLight ? "#d4d8de" : "#1c1c1f"}
         />
-        <Controls showInteractive={false} />
+        <Controls position="top-right" showInteractive={false} />
       </ReactFlow>
     </div>
   );

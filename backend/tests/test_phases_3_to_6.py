@@ -78,26 +78,70 @@ class FakeProvider(LLMProvider):
             raise self.fail_with
 
         dataset = load_local_synthetic_dataset()
+        payload: dict[str, Any]
         if schema.__name__ == "ResearchOutput":
-            payload: dict[str, Any] = {
-                "summary": "Tier-2 Kuroda Precision Micro 18-day HVAC outage impacts 3 robotics SKUs.",
-                "affected_entities": ["Kuroda Precision Micro", "Solis Actuator Systems", "VDM-ARM-500"],
-                "dependencies": ["SUP-T1-001 -> SUP-T2-004 (CMP-SEN-701)"],
-                "findings": [
+            # Dynamically cite task_prompt when running prompt-only, or REC-* when SKU dataset present
+            if "VALID_REFS:task_prompt" in user_prompt:
+                payload = {
+                    "summary": "Dynamic analysis grounded solely in the submitted task prompt.",
+                    "affected_entities": ["Submitted task"],
+                    "dependencies": ["prompt-only context"],
+                    "findings": [
+                        {
+                            "finding": "Task evaluated directly without static fixture substitution.",
+                            "evidence_ref": "task_prompt",
+                            "confidence": 0.85,
+                        }
+                    ],
+                    "evidence_refs": ["task_prompt"],
+                    "confidence_indicators": {"grounding": 0.85},
+                    "uncertainties": ["No external dataset uploaded for cross-checking."],
+                }
+            else:
+                payload = {
+                    "summary": "Tier-2 Kuroda Precision Micro 18-day HVAC outage impacts 3 robotics SKUs.",
+                    "affected_entities": ["Kuroda Precision Micro", "Solis Actuator Systems", "VDM-ARM-500"],
+                    "dependencies": ["SUP-T1-001 -> SUP-T2-004 (CMP-SEN-701)"],
+                    "findings": [
+                        {
+                            "finding": "Single-source sensor CMP-SEN-701 faces an 18-day disruption.",
+                            "evidence_ref": "REC-EVT-001",
+                            "confidence": 0.9,
+                        },
+                        {
+                            "finding": "VDM-ARM-500 holds only 6 days of inventory buffer.",
+                            "evidence_ref": "REC-SKU-001",
+                            "confidence": 0.95,
+                        },
+                    ],
+                    "evidence_refs": [
+                        "REC-EVT-001",
+                        "REC-SUP-001",
+                        "REC-SKU-001",
+                        "REC-SKU-002",
+                        "REC-SKU-003",
+                    ],
+                    "confidence_indicators": {"disruption_duration": 0.88},
+                    "uncertainties": list(dataset["uncertainties"]),
+                }
+        elif schema.__name__ == "_GeneralAnalysis":
+            payload = {
+                "overall_severity": "MEDIUM",
+                "summary": "Prompt-only evaluation completed.",
+                "calculations_explanation": "Qualitative review based on provided task context.",
+                "key_metrics": [
                     {
-                        "finding": "Single-source sensor CMP-SEN-701 faces an 18-day disruption.",
-                        "evidence_ref": "REC-EVT-001",
-                        "confidence": 0.9,
-                    },
-                    {
-                        "finding": "VDM-ARM-500 holds only 6 days of inventory buffer.",
-                        "evidence_ref": "REC-SKU-001",
-                        "confidence": 0.95,
-                    },
+                        "metric": "Input scope",
+                        "value": "prompt-only",
+                        "unit": "",
+                        "evidence_ref": "task_prompt",
+                        "severity": "INFO",
+                    }
                 ],
-                "evidence_refs": ["REC-EVT-001", "REC-SUP-001", "REC-SKU-001", "REC-SKU-002", "REC-SKU-003"],
-                "confidence_indicators": {"disruption_duration": 0.88},
-                "uncertainties": list(dataset["uncertainties"]),
+                "recommendations": [
+                    "Upload a structured CSV or JSON dataset for deterministic stats.",
+                    "Re-run verification after attaching source evidence.",
+                ],
             }
         elif schema.__name__ == "_RiskNarrative":
             payload = {

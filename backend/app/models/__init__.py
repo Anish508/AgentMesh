@@ -1,6 +1,7 @@
 """Export all ORM models so Alembic autogenerate discovers every table."""
 
 from app.models.agent import Agent, AgentCapability, AgentKey, AgentPermission
+from app.models.dataset import BackgroundJob, Dataset
 from app.models.system import LLMUsageLog, NetworkState, User
 from app.models.task import (
     AgentMessage,
@@ -18,6 +19,8 @@ __all__ = [
     "AgentPermission",
     "AgentMessage",
     "AuditLog",
+    "BackgroundJob",
+    "Dataset",
     "LLMUsageLog",
     "NetworkState",
     "ReputationEvent",

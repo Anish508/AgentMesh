@@ -47,28 +47,34 @@ class ObjectStorageService:
     def bucket(self) -> str:
         return get_settings().effective_storage_bucket
 
-    async def put_json(self, key: str, payload: dict[str, Any] | list[Any]) -> dict[str, Any]:
-        """Serialize JSON and upload to Object Storage; returns key and SHA-256."""
+    async def put_bytes(
+        self,
+        key: str,
+        body: bytes,
+        content_type: str = "application/octet-stream",
+        metadata: dict[str, str] | None = None,
+    ) -> dict[str, Any]:
+        """Upload raw bytes to Neon Object Storage and return key and SHA-256."""
         client = self._get_client()
         if client is None:
             raise RuntimeError("Neon Object Storage is not configured.")
-        body = json.dumps(payload, indent=2, default=str).encode("utf-8")
         digest = hashlib.sha256(body).hexdigest()
+        meta = {"sha256": digest, **(metadata or {})}
 
         def _upload() -> None:
             client.put_object(
                 Bucket=self.bucket,
                 Key=key,
                 Body=body,
-                ContentType="application/json",
-                Metadata={"sha256": digest},
+                ContentType=content_type,
+                Metadata=meta,
             )
 
         await asyncio.to_thread(_upload)
         return {"bucket": self.bucket, "key": key, "sha256": digest, "bytes": len(body)}
 
-    async def get_json(self, key: str) -> Any:
-        """Download and parse a JSON object by key."""
+    async def get_bytes(self, key: str) -> bytes:
+        """Download raw bytes from Neon Object Storage by key."""
         client = self._get_client()
         if client is None:
             raise RuntimeError("Neon Object Storage is not configured.")
@@ -77,7 +83,33 @@ class ObjectStorageService:
             response = client.get_object(Bucket=self.bucket, Key=key)
             return response["Body"].read()
 
-        raw = await asyncio.to_thread(_download)
+        return await asyncio.to_thread(_download)
+
+    async def create_presigned_get_url(self, key: str, expires_in: int = 900) -> str:
+        """Generate a short-lived SigV4 presigned GET URL for viewing/downloading an object."""
+        client = self._get_client()
+        if client is None:
+            raise RuntimeError("Neon Object Storage is not configured.")
+
+        def _sign() -> str:
+            return str(
+                client.generate_presigned_url(
+                    "get_object",
+                    Params={"Bucket": self.bucket, "Key": key},
+                    ExpiresIn=max(60, min(expires_in, 3600)),
+                )
+            )
+
+        return await asyncio.to_thread(_sign)
+
+    async def put_json(self, key: str, payload: dict[str, Any] | list[Any]) -> dict[str, Any]:
+        """Serialize JSON and upload to Object Storage; returns key and SHA-256."""
+        body = json.dumps(payload, indent=2, default=str).encode("utf-8")
+        return await self.put_bytes(key, body, content_type="application/json")
+
+    async def get_json(self, key: str) -> Any:
+        """Download and parse a JSON object by key."""
+        raw = await self.get_bytes(key)
         return json.loads(raw.decode("utf-8"))
 
     async def delete_object(self, key: str) -> None:

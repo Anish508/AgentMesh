@@ -31,7 +31,14 @@ DEFAULT_OPERATION_ROUTING: dict[str, str] = {
 }
 
 CACHEABLE_OPERATIONS: frozenset[str] = frozenset(
-    {"task_classification", "capability_extraction", "task_decomposition"}
+    {
+        "task_classification",
+        "capability_extraction",
+        "task_decomposition",
+        "verification_assistance",
+        "research_synthesis",
+        "risk_analysis",
+    }
 )
 
 

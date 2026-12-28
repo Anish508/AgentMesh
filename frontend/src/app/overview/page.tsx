@@ -163,9 +163,9 @@ export default function OverviewPage() {
   ];
 
   const chartData: ChartEntry[] = (stats?.agent_reputation_breakdown ?? [])
-    .slice(0, 10)
+    .slice(0, 12)
     .map((a) => ({
-      name: a.handle.length > 16 ? `${a.handle.slice(0, 14)}…` : a.handle,
+      name: a.handle,
       fullName: a.name,
       score: a.reputation_score,
       status: a.status,
@@ -233,7 +233,10 @@ export default function OverviewPage() {
               <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.5} />
             </Link>
           </CardHeader>
-          <CardContent className="h-64 pt-4">
+          <CardContent
+            className="pt-4"
+            style={{ height: chartData.length > 0 ? Math.max(240, chartData.length * 36 + 36) : 256 }}
+          >
             {loading && !stats ? (
               <DataLoader label="Loading trust distribution…" className="h-full py-0" />
             ) : chartData.length === 0 ? (
@@ -247,28 +250,34 @@ export default function OverviewPage() {
               />
             ) : (
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={chartData} margin={{ top: 8, right: 12, left: -16, bottom: 4 }}>
+                <BarChart
+                  data={chartData}
+                  layout="vertical"
+                  margin={{ top: 4, right: 20, left: 12, bottom: 4 }}
+                >
                   <CartesianGrid
                     strokeDasharray="2 3"
                     stroke={isLight ? "#e2e5e9" : "#1e1e22"}
-                    vertical={false}
+                    horizontal={false}
                   />
                   <XAxis
-                    dataKey="name"
+                    type="number"
+                    domain={[0, 100]}
                     tick={{
-                      fill: isLight ? "#4b5563" : "#8b8b93",
-                      fontSize: 11,
+                      fill: isLight ? "#6b7280" : "#76767f",
+                      fontSize: 12,
                       fontFamily: "var(--font-mono)",
                     }}
                     axisLine={{ stroke: isLight ? "#e2e5e9" : "#222225" }}
                     tickLine={false}
-                    interval={0}
                   />
                   <YAxis
-                    domain={[0, 100]}
+                    type="category"
+                    dataKey="name"
+                    width={176}
                     tick={{
-                      fill: isLight ? "#6b7280" : "#76767f",
-                      fontSize: 11,
+                      fill: isLight ? "#374151" : "#a1a1aa",
+                      fontSize: 12,
                       fontFamily: "var(--font-mono)",
                     }}
                     axisLine={false}
@@ -280,7 +289,7 @@ export default function OverviewPage() {
                     }}
                     content={<TrustTooltip />}
                   />
-                  <Bar dataKey="score" radius={[2, 2, 0, 0]} barSize={28}>
+                  <Bar dataKey="score" radius={[0, 3, 3, 0]} barSize={18}>
                     {chartData.map((entry) => (
                       <Cell
                         key={entry.name}

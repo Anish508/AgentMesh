@@ -91,7 +91,7 @@ export default function LoginPage() {
             className="mb-4 inline-flex items-center gap-1.5 text-[13px] text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
           >
             <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.5} />
-            Back to overview
+            Back to home
           </Link>
 
           <div className="rounded-[6px] border border-[var(--border)] bg-[var(--surface)] p-7">

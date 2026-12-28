@@ -215,7 +215,10 @@ export function AppShell({
         {/* Grouped Navigation */}
         <nav
           aria-label="Main navigation"
-          className={cn("flex-1 space-y-5 overflow-y-auto py-4", isNarrow ? "px-2" : "px-2.5")}
+          className={cn(
+            "flex-1 space-y-5 py-4",
+            isNarrow ? "overflow-visible px-2" : "overflow-y-auto px-2.5"
+          )}
         >
           {NAV_GROUPS.map((group) => (
             <div key={group.label}>
@@ -234,6 +237,7 @@ export function AppShell({
                       href={item.href}
                       onClick={() => setMobileOpen(false)}
                       aria-current={active ? "page" : undefined}
+                      aria-label={isNarrow ? item.label : undefined}
                       className={cn(
                         "flex items-center rounded-[5px] text-[14px] transition-colors",
                         isNarrow
@@ -304,7 +308,7 @@ export function AppShell({
                 <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] border border-[var(--border)] bg-[var(--surface)] font-mono text-[11px] font-medium text-[var(--text-primary)]">
                   {getInitials(user.email)}
                 </div>
-                <div className="min-w-0 leading-tight">
+                <div className="min-w-0 leading-tight" title={user.email}>
                   <p className="truncate text-xs font-medium text-[var(--text-primary)]">
                     {user.email}
                   </p>
@@ -416,9 +420,10 @@ export function AppShell({
               <Link
                 href="/settings"
                 className="hidden items-center gap-1.5 px-1.5 font-mono text-[11px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] md:inline-flex"
+                title="Emergency stop is inactive"
               >
                 <span className="h-1.5 w-1.5 rounded-full bg-[var(--success)]" />
-                Operational
+                Active
               </Link>
             ) : null}
 

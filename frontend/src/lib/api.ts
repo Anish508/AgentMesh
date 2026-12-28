@@ -316,6 +316,50 @@ export interface LLMStatusResponse {
   >;
 }
 
+export interface DatasetItem {
+  id: string;
+  name: string;
+  filename: string;
+  content_type: string;
+  domain: string;
+  source_type: string;
+  raw_object_key: string;
+  processed_object_key: string | null;
+  sha256: string;
+  byte_size: number;
+  row_count: number;
+  chunk_count: number;
+  estimated_raw_tokens: number;
+  estimated_compact_tokens: number;
+  token_savings_pct: number;
+  schema_summary: Record<string, unknown>;
+  status: string;
+  error_message: string | null;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+  latest_job: {
+    id: string;
+    status: string;
+    attempts: number;
+    queue_backend: string;
+    error_message: string | null;
+    completed_at: string | null;
+  } | null;
+}
+
+export interface QueueStatus {
+  queue_name: string;
+  queue_backend: string;
+  redis_depth: number | null;
+  jobs: {
+    QUEUED: number;
+    PROCESSING: number;
+    COMPLETED: number;
+    FAILED: number;
+  };
+}
+
 async function apiRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
   const token = getStoredToken();
   const headers = new Headers(init.headers);
@@ -417,6 +461,7 @@ export const api = {
     title: string;
     description: string;
     domain?: string;
+    dataset_id?: string | null;
     required_capabilities?: string[];
     required_permissions?: string[];
   }) =>
@@ -424,6 +469,59 @@ export const api = {
       method: "POST",
       body: JSON.stringify(payload),
     }),
+  listDatasets: () => apiRequest<DatasetItem[]>("/api/datasets"),
+  uploadDataset: async (file: File, name: string, domain: string): Promise<DatasetItem> => {
+    const token = getStoredToken();
+    const form = new FormData();
+    form.append("file", file);
+    if (name.trim()) form.append("name", name.trim());
+    form.append("domain", domain.trim() || "general");
+    const response = await fetch(`${API_BASE_URL}/api/datasets/upload`, {
+      method: "POST",
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      body: form,
+      cache: "no-store",
+    });
+    if (!response.ok) {
+      let detail = `HTTP ${response.status}`;
+      try {
+        const body = (await response.json()) as { detail?: string };
+        if (body.detail) detail = body.detail;
+      } catch {
+        // Fallback status message
+      }
+      throw new Error(detail);
+    }
+    return (await response.json()) as DatasetItem;
+  },
+  addInlineDataset: (payload: {
+    name: string;
+    domain: string;
+    format: "text" | "csv" | "tsv" | "json";
+    content: string;
+  }) =>
+    apiRequest<DatasetItem>("/api/datasets/inline", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  getDatasetUrl: (datasetId: string) =>
+    apiRequest<{
+      dataset_id: string;
+      bucket: string;
+      key: string;
+      expires_in_seconds: number;
+      url: string;
+    }>(`/api/datasets/${datasetId}/url`),
+  deleteDataset: (datasetId: string) =>
+    apiRequest<{ deleted: boolean; id: string }>(`/api/datasets/${datasetId}`, {
+      method: "DELETE",
+    }),
+  queueStatus: () => apiRequest<QueueStatus>("/api/datasets/queue/status"),
+  processQueue: () =>
+    apiRequest<{ processed_count: number; results: Array<Record<string, unknown>> }>(
+      "/api/datasets/queue/process",
+      { method: "POST" }
+    ),
   getTaskExecution: (taskId: string) =>
     apiRequest<TaskExecutionTimeline>(`/api/tasks/${taskId}/execution`),
   cancelTask: (taskId: string, reason: string) =>

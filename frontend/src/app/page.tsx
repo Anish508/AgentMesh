@@ -152,9 +152,9 @@ export default function LandingPage() {
               <div className="tabular-nums mt-10 grid max-w-lg grid-cols-3 gap-6 border-t border-[var(--border-subtle)] pt-6">
                 <div>
                   <p className="font-mono text-[22px] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
-                    Ed25519
+                    Verified ID
                   </p>
-                  <p className="mt-0.5 text-[13px] text-[var(--text-secondary)]">Signed envelopes</p>
+                  <p className="mt-0.5 text-[13px] text-[var(--text-secondary)]">Every request checked</p>
                 </div>
                 <div>
                   <p className="font-mono text-[22px] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">

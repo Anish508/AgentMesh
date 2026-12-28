@@ -25,6 +25,7 @@ from app.core.config import get_settings
 from app.core.crypto import canonical_message_bytes, derive_system_keypair, sign_message_bytes
 from app.db.base import utc_now
 from app.models.agent import Agent
+from app.models.dataset import Dataset
 from app.models.enums import ActorType, MessageType, TaskStatus, VerificationStatus
 from app.models.task import AgentMessage, Task, TaskAssignment, TaskOutput, VerificationResult
 from app.models.trust import AuditLog, ReputationEvent
@@ -39,10 +40,14 @@ from app.schemas.orchestration import (
 from app.services.agent_service import invalidate_agent_cache
 from app.services.audit_service import record_audit_log
 from app.services.control_service import is_emergency_stop_active
-from app.services.dataset_service import load_synthetic_dataset
+from app.services.dataset_processor import (
+    build_compact_task_context,
+    build_prompt_only_context,
+)
 from app.services.discovery_service import select_best_agent_for_role
 from app.services.llm.router import LLMRouter, get_llm_router
 from app.services.message_service import verify_and_record_message
+from app.services.redis_service import get_redis_service
 from app.services.storage_service import get_storage_service
 from app.services.trust_service import apply_reputation_event
 
@@ -53,6 +58,10 @@ class MeshGraphState(TypedDict, total=False):
     status: str
     dataset: dict[str, Any]
     dataset_source: str
+    context_text: str
+    valid_refs: list[str]
+    numeric_stats: dict[str, Any]
+    token_budget: dict[str, int]
     research_agent_id: str
     research_handle: str
     risk_agent_id: str
@@ -159,6 +168,20 @@ async def create_task(
         except Exception:  # noqa: BLE001 - deterministic fallback capability set if classifier offline
             caps = ["supplier_research", "risk_analysis", "independent_verification"]
 
+    dataset_ref: str | None = None
+    if payload.dataset_id is not None:
+        ds = (
+            await db.execute(select(Dataset).where(Dataset.id == payload.dataset_id))
+        ).scalar_one_or_none()
+        if ds is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Selected dataset not found.")
+        if ds.status != "READY":
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=f"Dataset is still {ds.status}. Wait until background processing completes.",
+            )
+        dataset_ref = f"dataset:{ds.id}"
+
     task = Task(
         title=payload.title,
         description=payload.description,
@@ -166,6 +189,7 @@ async def create_task(
         status=TaskStatus.PENDING.value,
         required_capabilities=caps,
         required_permissions=[p.strip().lower() for p in payload.required_permissions],
+        dataset_object_key=dataset_ref,
         idempotency_key=payload.idempotency_key,
         timeout_seconds=payload.timeout_seconds,
         max_retries=payload.max_retries,
@@ -291,7 +315,35 @@ def build_collaboration_graph(
                     )
                 )
 
-        dataset, source = await load_synthetic_dataset(task.dataset_object_key)
+        # Load dynamic user dataset (Neon Object Storage / Redis cache) or prompt-only context.
+        # Zero static synthetic fixtures are ever substituted for user tasks.
+        raw_ref = task.dataset_object_key or ""
+        if raw_ref.startswith("dataset:"):
+            ds_uuid = UUID(raw_ref.split(":", 1)[1])
+            ds_row = (await db.execute(select(Dataset).where(Dataset.id == ds_uuid))).scalar_one_or_none()
+            if ds_row is None or not ds_row.processed_object_key:
+                return {
+                    "status": TaskStatus.FAILED.value,
+                    "error": "Attached dataset is missing or not yet processed.",
+                }
+            redis = get_redis_service()
+            processed = await redis.get_json(redis.cache_key("dataset", str(ds_row.id)))
+            if not isinstance(processed, dict):
+                processed = await get_storage_service().get_json(ds_row.processed_object_key)
+                await redis.set_json(redis.cache_key("dataset", str(ds_row.id)), processed, ttl_seconds=1800)
+            built = build_compact_task_context(processed, query=state["task_description"])
+            dataset = built["sku_dataset"] if built["is_sku_dataset"] and built["sku_dataset"] else processed
+            source = f"neon-storage:{ds_row.raw_object_key}"
+        else:
+            built = build_prompt_only_context(state["task_description"])
+            dataset = {}
+            source = "task-prompt-only"
+
+        token_budget = {
+            "raw_tokens_estimate": int(built["raw_tokens_estimate"]),
+            "compact_tokens_estimate": int(built["compact_tokens_estimate"]),
+        }
+
         task.status = TaskStatus.ASSIGNED.value
         task.dataset_object_key = source
         task.updated_at = utc_now()
@@ -303,7 +355,11 @@ def build_collaboration_graph(
             entity_type="task",
             entity_id=str(task_id),
             task_id=task_id,
-            details={r: {"handle": c.handle, "score": c.discovery_score} for r, c in role_specs},
+            details={
+                "agents": {r: {"handle": c.handle, "score": c.discovery_score} for r, c in role_specs},
+                "dataset_source": source,
+                "token_budget": token_budget,
+            },
         )
         await db.commit()
 
@@ -311,6 +367,10 @@ def build_collaboration_graph(
             "status": TaskStatus.ASSIGNED.value,
             "dataset": dataset,
             "dataset_source": source,
+            "context_text": built["context_text"],
+            "valid_refs": built["valid_refs"],
+            "numeric_stats": built["numeric_stats"],
+            "token_budget": token_budget,
             "research_agent_id": str(research_cand.agent_id),
             "research_handle": research_cand.handle,
             "risk_agent_id": str(risk_cand.agent_id),
@@ -332,6 +392,7 @@ def build_collaboration_graph(
                         for r, c in role_specs
                     ],
                     "dataset_source": source,
+                    "token_budget": token_budget,
                 }
             ],
         }
@@ -352,6 +413,8 @@ def build_collaboration_graph(
             router=router,
             task_description=state["task_description"],
             dataset=state["dataset"],
+            context_text=state.get("context_text"),
+            valid_refs=state.get("valid_refs"),
             db=db,
             agent_id=r_id,
             task_id=task_id,
@@ -404,6 +467,8 @@ def build_collaboration_graph(
             task_description=state["task_description"],
             dataset=state["dataset"],
             research=research_obj,
+            numeric_stats=state.get("numeric_stats"),
+            valid_refs=state.get("valid_refs"),
             db=db,
             agent_id=risk_id,
             task_id=task_id,
@@ -468,6 +533,8 @@ def build_collaboration_graph(
             dataset=state["dataset"],
             research=research_obj,
             risk=risk_obj,
+            valid_refs_override=state.get("valid_refs"),
+            numeric_stats=state.get("numeric_stats"),
             db=db,
             agent_id=v_id,
             task_id=task_id,
@@ -535,6 +602,7 @@ def build_collaboration_graph(
         final_report = {
             "task_id": str(task_id),
             "dataset_source": state.get("dataset_source"),
+            "token_budget": state.get("token_budget"),
             "verification_status": verification.status,
             "deterministic_score": verification.deterministic_score,
             "research": state["research_output"],

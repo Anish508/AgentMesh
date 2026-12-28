@@ -10,6 +10,7 @@ from app.api.routes.agents import router as agents_router
 from app.api.routes.attacks import router as attacks_router
 from app.api.routes.auth import router as auth_router
 from app.api.routes.control import router as control_router
+from app.api.routes.datasets import router as datasets_router
 from app.api.routes.discovery import router as discovery_router
 from app.api.routes.health import router as health_router
 from app.api.routes.llm import router as llm_router
@@ -55,6 +56,7 @@ def create_app() -> FastAPI:
     app.include_router(agents_router)
     app.include_router(messages_router)
     app.include_router(discovery_router)
+    app.include_router(datasets_router)
     app.include_router(tasks_router)
     app.include_router(reputation_router)
     app.include_router(attacks_router)

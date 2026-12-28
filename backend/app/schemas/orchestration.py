@@ -86,13 +86,22 @@ class RiskSKUImpact(BaseModel):
     severity: str
 
 
+class KeyMetric(BaseModel):
+    metric: str
+    value: str
+    unit: str = ""
+    evidence_ref: str = ""
+    severity: str = "INFO"
+
+
 class RiskAnalysisOutput(BaseModel):
     overall_severity: str
     summary: str
-    sku_impacts: list[RiskSKUImpact]
-    total_units_at_risk: int
-    total_revenue_at_risk_usd: float
-    total_sla_penalty_usd: float
+    sku_impacts: list[RiskSKUImpact] = Field(default_factory=list)
+    key_metrics: list[KeyMetric] = Field(default_factory=list)
+    total_units_at_risk: int = 0
+    total_revenue_at_risk_usd: float = 0.0
+    total_sla_penalty_usd: float = 0.0
     calculations_explanation: str
     supporting_evidence: list[str]
     recommendations: list[str]
@@ -119,7 +128,8 @@ class VerificationOutput(BaseModel):
 class TaskCreateRequest(BaseModel):
     title: str = Field(..., min_length=4, max_length=200)
     description: str = Field(..., min_length=10, max_length=4000)
-    domain: str = Field(default="supply-chain", max_length=80)
+    domain: str = Field(default="general", max_length=80)
+    dataset_id: UUID | None = Field(default=None)
     required_capabilities: list[str] = Field(default_factory=list, max_length=20)
     required_permissions: list[str] = Field(default_factory=lambda: ["read_datasets"], max_length=20)
     idempotency_key: str | None = Field(default=None, max_length=128)
