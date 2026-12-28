@@ -22,7 +22,7 @@ export function JsonDisclosure({
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
-          className="flex items-center gap-1.5 font-mono text-[11px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+          className="flex items-center gap-1.5 font-mono text-[12px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
           aria-expanded={open}
         >
           {open ? (
@@ -35,7 +35,7 @@ export function JsonDisclosure({
         {open && <CopyButton value={formatted} label="Copy" />}
       </div>
       {open && (
-        <pre className="max-h-72 overflow-auto border-t border-[var(--border-subtle)] px-3 py-2.5 font-mono text-xs leading-5 text-[var(--text-secondary)]">
+        <pre className="max-h-72 overflow-auto border-t border-[var(--border-subtle)] px-3 py-2.5 font-mono text-[12.5px] leading-5 text-[var(--text-secondary)]">
           {formatted}
         </pre>
       )}

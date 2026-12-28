@@ -20,6 +20,8 @@ interface PreviewNodeData extends Record<string, unknown> {
   detail: string;
   keyTag: string;
   tone: "neutral" | "accent" | "success";
+  hasTarget: boolean;
+  hasSource: boolean;
 }
 
 function PreviewNode({ data }: NodeProps<Node<PreviewNodeData>>) {
@@ -38,30 +40,36 @@ function PreviewNode({ data }: NodeProps<Node<PreviewNodeData>>) {
         : "border-[var(--border)]";
 
   return (
-    <div className={`w-[200px] rounded-[6px] border bg-[var(--surface)] px-3.5 py-3 ${borderColor}`}>
-      <Handle
-        type="target"
-        position={Position.Left}
-        className="!h-1.5 !w-1.5 !border-0 !bg-[var(--flow-handle)]"
-      />
+    <div className={`w-[280px] rounded-[8px] border bg-[var(--surface)] px-5 py-4 ${borderColor}`}>
+      {data.hasTarget && (
+        <Handle
+          type="target"
+          position={Position.Left}
+          className="!h-2 !w-2 !border-0 !bg-[var(--flow-handle)]"
+        />
+      )}
       <div className="flex items-center justify-between gap-2">
-        <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+        <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
           {data.step}
         </span>
-        <span className={`h-1.5 w-1.5 rounded-full ${dotColor}`} />
+        <span className={`h-2 w-2 rounded-full ${dotColor}`} />
       </div>
-      <p className="mt-1.5 text-[13px] font-semibold tracking-[-0.01em] text-[var(--text-primary)]">
+      <p className="mt-2 text-[16px] font-semibold tracking-[-0.015em] text-[var(--text-primary)]">
         {data.title}
       </p>
-      <p className="mt-0.5 text-[11px] leading-4 text-[var(--text-secondary)]">{data.detail}</p>
-      <p className="mt-2 border-t border-[var(--border-subtle)] pt-1.5 font-mono text-[10px] text-[var(--text-muted)]">
+      <p className="mt-1.5 text-[13.5px] leading-5 text-[var(--text-secondary)]">
+        {data.detail}
+      </p>
+      <p className="mt-3.5 border-t border-[var(--border-subtle)] pt-2.5 font-mono text-[11.5px] text-[var(--text-muted)]">
         {data.keyTag}
       </p>
-      <Handle
-        type="source"
-        position={Position.Right}
-        className="!h-1.5 !w-1.5 !border-0 !bg-[var(--flow-handle)]"
-      />
+      {data.hasSource && (
+        <Handle
+          type="source"
+          position={Position.Right}
+          className="!h-2 !w-2 !border-0 !bg-[var(--flow-handle)]"
+        />
+      )}
     </div>
   );
 }
@@ -74,14 +82,14 @@ export function LandingFlowPreview() {
 
   const edgeColor = isLight ? "#059669" : "#10b981";
   const labelBg = isLight ? "#ffffff" : "#111113";
-  const labelBorder = isLight ? "#e2e5e9" : "#222225";
+  const labelBorder = isLight ? "#cbd2d9" : "#2a2a2f";
   const labelColor = isLight ? "#111318" : "#ededef";
 
   const nodes: Node[] = [
     {
       id: "research",
       type: "preview",
-      position: { x: 0, y: 24 },
+      position: { x: 0, y: 20 },
       draggable: false,
       data: {
         step: "01 · Agent",
@@ -89,12 +97,14 @@ export function LandingFlowPreview() {
         detail: "Gathers evidence and cites structured source records.",
         keyTag: "key:ed25519 · rep 50.0+",
         tone: "neutral",
+        hasTarget: false,
+        hasSource: true,
       },
     },
     {
       id: "risk",
       type: "preview",
-      position: { x: 268, y: 24 },
+      position: { x: 460, y: 20 },
       draggable: false,
       data: {
         step: "02 · Agent",
@@ -102,12 +112,14 @@ export function LandingFlowPreview() {
         detail: "Computes affected SKUs, revenue exposure, and mitigations.",
         keyTag: "key:ed25519 · math-checked",
         tone: "accent",
+        hasTarget: true,
+        hasSource: true,
       },
     },
     {
       id: "verification",
       type: "preview",
-      position: { x: 536, y: 24 },
+      position: { x: 920, y: 20 },
       draggable: false,
       data: {
         step: "03 · Verifier",
@@ -115,6 +127,8 @@ export function LandingFlowPreview() {
         detail: "Audits formulas and citations before updating the ledger.",
         keyTag: "deterministic rules + ledger",
         tone: "success",
+        hasTarget: true,
+        hasSource: false,
       },
     },
   ];
@@ -124,31 +138,43 @@ export function LandingFlowPreview() {
       id: "e-res-risk",
       source: "research",
       target: "risk",
-      label: "signed TASK_RESULT",
-      labelStyle: { fill: labelColor, fontSize: 10, fontFamily: "var(--font-mono)" },
+      type: "straight",
+      label: "TASK_RESULT",
+      labelStyle: {
+        fill: labelColor,
+        fontSize: 11,
+        fontWeight: 500,
+        fontFamily: "var(--font-mono)",
+      },
       labelBgStyle: { fill: labelBg, stroke: labelBorder, strokeWidth: 1 },
-      labelBgPadding: [5, 3],
-      labelBgBorderRadius: 3,
-      style: { stroke: edgeColor, strokeWidth: 1.4 },
-      markerEnd: { type: MarkerType.ArrowClosed, color: edgeColor, width: 13, height: 13 },
+      labelBgPadding: [8, 4],
+      labelBgBorderRadius: 4,
+      style: { stroke: edgeColor, strokeWidth: 1.6 },
+      markerEnd: { type: MarkerType.ArrowClosed, color: edgeColor, width: 15, height: 15 },
     },
     {
       id: "e-risk-ver",
       source: "risk",
       target: "verification",
-      label: "signed VERIFY_REQ",
-      labelStyle: { fill: labelColor, fontSize: 10, fontFamily: "var(--font-mono)" },
+      type: "straight",
+      label: "VERIFY_REQ",
+      labelStyle: {
+        fill: labelColor,
+        fontSize: 11,
+        fontWeight: 500,
+        fontFamily: "var(--font-mono)",
+      },
       labelBgStyle: { fill: labelBg, stroke: labelBorder, strokeWidth: 1 },
-      labelBgPadding: [5, 3],
-      labelBgBorderRadius: 3,
-      style: { stroke: edgeColor, strokeWidth: 1.4 },
-      markerEnd: { type: MarkerType.ArrowClosed, color: edgeColor, width: 13, height: 13 },
+      labelBgPadding: [8, 4],
+      labelBgBorderRadius: 4,
+      style: { stroke: edgeColor, strokeWidth: 1.6 },
+      markerEnd: { type: MarkerType.ArrowClosed, color: edgeColor, width: 15, height: 15 },
     },
   ];
 
   return (
     <div
-      className="h-[210px] w-full overflow-hidden rounded-[6px] border border-[var(--border)] bg-[var(--flow-bg)]"
+      className="h-[248px] w-full overflow-hidden rounded-[8px] border border-[var(--border)] bg-[var(--flow-bg)]"
       role="region"
       aria-label="Three-agent signed workflow diagram"
     >
@@ -157,19 +183,20 @@ export function LandingFlowPreview() {
         edges={edges}
         nodeTypes={nodeTypes}
         fitView
-        fitViewOptions={{ padding: 0.2 }}
+        fitViewOptions={{ padding: 0.16, maxZoom: 1.05 }}
         nodesConnectable={false}
         elementsSelectable={false}
         panOnDrag={false}
         zoomOnScroll={false}
         zoomOnPinch={false}
         zoomOnDoubleClick={false}
+        preventScrolling={false}
       >
         <Background
           variant={BackgroundVariant.Dots}
-          gap={16}
+          gap={20}
           size={1}
-          color={isLight ? "#d4d8de" : "#1c1c1f"}
+          color={isLight ? "#d4d8de" : "#1f1f23"}
         />
       </ReactFlow>
     </div>

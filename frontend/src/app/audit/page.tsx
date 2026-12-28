@@ -128,7 +128,7 @@ export default function AuditPage() {
                 setPage(1);
               }}
               placeholder="Filter action, actor, entity, task ID…"
-              className="h-8 w-full rounded-[4px] border border-[var(--border)] bg-[var(--surface)] pr-3 pl-8 text-xs placeholder:text-[var(--text-muted)] focus:border-[var(--accent-text)] focus:outline-none"
+              className="h-9 w-full rounded-[5px] border border-[var(--border)] bg-[var(--surface)] pr-3 pl-8 text-[13.5px] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-text)] focus:outline-none"
             />
           </div>
           <div className="flex flex-wrap gap-1">
@@ -143,7 +143,7 @@ export default function AuditPage() {
               </Button>
             ))}
           </div>
-          <span className="tabular-nums ml-auto font-mono text-xs text-[var(--text-muted)]">
+          <span className="tabular-nums ml-auto font-mono text-[13.5px] text-[var(--text-muted)]">
             {filtered.length} records
           </span>
         </div>
@@ -167,9 +167,9 @@ export default function AuditPage() {
               </div>
             ) : (
               <div className="max-h-[600px] overflow-auto">
-                <table className="w-full text-left text-xs">
+                <table className="w-full text-left text-[13.5px]">
                   <thead className="sticky top-0 z-10 bg-[var(--table-head)]">
-                    <tr className="border-b border-[var(--border)] font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                    <tr className="border-b border-[var(--border)] font-mono text-[12px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
                       <th className="px-4 py-2">Timestamp (UTC)</th>
                       <th className="px-3 py-2">Actor</th>
                       <th className="px-3 py-2">Action</th>
@@ -180,7 +180,7 @@ export default function AuditPage() {
                   <tbody className="divide-y divide-[var(--border-subtle)]">
                     {slice.map((log) => (
                       <tr key={log.id} className="align-top hover:bg-[var(--surface-hover)]">
-                        <td className="tabular-nums px-4 py-2.5 font-mono text-[11px] whitespace-nowrap text-[var(--text-muted)]">
+                        <td className="tabular-nums px-4 py-2.5 font-mono text-[12px] whitespace-nowrap text-[var(--text-muted)]">
                           {formatDateTime(log.created_at)}
                         </td>
                         <td className="px-3 py-2.5">
@@ -195,14 +195,14 @@ export default function AuditPage() {
                           >
                             {log.actor_type}
                           </Badge>
-                          <p className="mt-1 font-mono text-[11px] text-[var(--text-muted)]">
+                          <p className="mt-1 font-mono text-[12px] text-[var(--text-muted)]">
                             {log.actor_id ?? "—"}
                           </p>
                         </td>
                         <td className="px-3 py-2.5 font-mono font-medium whitespace-nowrap text-[var(--text-primary)]">
                           {log.action}
                         </td>
-                        <td className="px-3 py-2.5 font-mono text-[11px] text-[var(--text-secondary)]">
+                        <td className="px-3 py-2.5 font-mono text-[12px] text-[var(--text-secondary)]">
                           <p>{log.entity_type}</p>
                           {log.task_id && (
                             <div className="mt-1 flex items-center gap-1.5 text-[var(--text-muted)]">
@@ -234,7 +234,7 @@ export default function AuditPage() {
               <ChevronLeft className="h-3.5 w-3.5" strokeWidth={1.5} />
               Previous
             </Button>
-            <span className="tabular-nums font-mono text-xs text-[var(--text-secondary)]">
+            <span className="tabular-nums font-mono text-[13.5px] text-[var(--text-secondary)]">
               {page} / {totalPages}
             </span>
             <Button

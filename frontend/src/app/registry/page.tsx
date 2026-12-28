@@ -175,7 +175,7 @@ export default function RegistryPage() {
                 <p className="text-[13px] font-semibold text-[var(--warning-text)]">
                   One-time Ed25519 private key for <span className="font-mono">{oneTimeKey.handle}</span>
                 </p>
-                <p className="mt-0.5 text-xs text-[var(--warning-text)]/90">
+                <p className="mt-0.5 text-[13.5px] text-[var(--warning-text)]/90">
                   Save this key outside the platform now. AgentMesh stores only the public key and cannot recover it.
                 </p>
               </div>
@@ -186,7 +186,7 @@ export default function RegistryPage() {
                 </Button>
               </div>
             </div>
-            <pre className="mt-3 overflow-x-auto rounded-[4px] border border-[var(--warning-border)] bg-[var(--bg)] p-2.5 font-mono text-xs text-[var(--warning-text)]">
+            <pre className="mt-3 overflow-x-auto rounded-[4px] border border-[var(--warning-border)] bg-[var(--bg)] p-2.5 font-mono text-[13.5px] text-[var(--warning-text)]">
               {oneTimeKey.key}
             </pre>
           </div>
@@ -203,14 +203,14 @@ export default function RegistryPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search name, handle, ID, capability…"
-              className="h-8 w-full rounded-[4px] border border-[var(--border)] bg-[var(--surface)] pr-3 pl-8 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-text)] focus:outline-none"
+              className="h-9 w-full rounded-[5px] border border-[var(--border)] bg-[var(--surface)] pr-3 pl-8 text-[13.5px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-text)] focus:outline-none"
             />
           </div>
           <select
             aria-label="Filter by domain"
             value={domainFilter}
             onChange={(e) => setDomainFilter(e.target.value)}
-            className="h-8 rounded-[4px] border border-[var(--border)] bg-[var(--surface)] px-2.5 text-xs text-[var(--text-primary)]"
+            className="h-9 rounded-[5px] border border-[var(--border)] bg-[var(--surface)] px-2.5 text-[13.5px] text-[var(--text-primary)]"
           >
             {domains.map((d) => (
               <option key={d} value={d}>
@@ -222,7 +222,7 @@ export default function RegistryPage() {
             aria-label="Filter by status"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="h-8 rounded-[4px] border border-[var(--border)] bg-[var(--surface)] px-2.5 text-xs text-[var(--text-primary)]"
+            className="h-9 rounded-[5px] border border-[var(--border)] bg-[var(--surface)] px-2.5 text-[13.5px] text-[var(--text-primary)]"
           >
             <option value="all">All statuses</option>
             <option value="available">Available</option>
@@ -230,7 +230,7 @@ export default function RegistryPage() {
             <option value="offline">Offline</option>
             <option value="suspended">Suspended</option>
           </select>
-          <span className="tabular-nums ml-auto font-mono text-xs text-[var(--text-muted)]">
+          <span className="tabular-nums ml-auto font-mono text-[13.5px] text-[var(--text-muted)]">
             {filtered.length} / {agents.length} shown
           </span>
         </div>
@@ -251,9 +251,9 @@ export default function RegistryPage() {
               </div>
             ) : (
               <div className="max-h-[640px] overflow-auto">
-                <table className="w-full text-left text-xs">
+                <table className="w-full text-left text-[13.5px]">
                   <thead className="sticky top-0 z-10 bg-[var(--table-head)]">
-                    <tr className="border-b border-[var(--border)] font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                    <tr className="border-b border-[var(--border)] font-mono text-[12px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
                       <th className="px-4 py-2">
                         <button
                           type="button"
@@ -309,12 +309,12 @@ export default function RegistryPage() {
                             {ag.is_system && <Badge variant="neutral">core</Badge>}
                             {ag.is_test_account && <Badge variant="neutral">sim</Badge>}
                           </div>
-                          <p className="mt-0.5 font-mono text-[11px] text-[var(--text-muted)]">
+                          <p className="mt-0.5 font-mono text-[12px] text-[var(--text-muted)]">
                             {ag.handle} · {ag.owner}
                           </p>
                         </td>
                         <td className="px-3 py-2.5">
-                          <div className="flex items-center gap-1.5 font-mono text-[11px] text-[var(--text-secondary)]">
+                          <div className="flex items-center gap-1.5 font-mono text-[12px] text-[var(--text-secondary)]">
                             <span>{shortId(ag.id, 10)}</span>
                             <CopyButton value={ag.id} />
                           </div>
@@ -336,7 +336,7 @@ export default function RegistryPage() {
                         </td>
                         <td className="px-3 py-2.5">
                           {ag.active_key_id ? (
-                            <div className="flex items-center gap-1.5 font-mono text-[11px] text-[var(--text-secondary)]">
+                            <div className="flex items-center gap-1.5 font-mono text-[12px] text-[var(--text-secondary)]">
                               <span>{ag.active_key_id}</span>
                               <CopyButton value={ag.active_key_id} />
                             </div>
@@ -376,7 +376,7 @@ export default function RegistryPage() {
         subtitle={selected ? `${selected.handle} · ${selected.id}` : undefined}
       >
         {selected && (
-          <div className="space-y-5 text-xs">
+          <div className="space-y-5 text-[13.5px]">
             <div className="grid grid-cols-3 divide-x divide-[var(--border)] rounded-[6px] border border-[var(--border)] bg-[var(--bg)]">
               <div className="p-3">
                 <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
@@ -401,14 +401,14 @@ export default function RegistryPage() {
                 <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
                   Registered
                 </p>
-                <p className="mt-1.5 font-mono text-[11px] text-[var(--text-secondary)]">
+                <p className="mt-1.5 font-mono text-[12px] text-[var(--text-secondary)]">
                   {formatDateTime(selected.created_at)}
                 </p>
               </div>
             </div>
 
             <div className="flex items-center justify-between rounded-[4px] border border-[var(--border)] bg-[var(--bg)] px-3 py-2">
-              <span className="truncate font-mono text-[11px] text-[var(--text-secondary)]">
+              <span className="truncate font-mono text-[12px] text-[var(--text-secondary)]">
                 agent_id: {selected.id}
               </span>
               <CopyButton value={selected.id} label="Copy ID" />
@@ -420,18 +420,18 @@ export default function RegistryPage() {
 
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                <p className="font-mono text-[12px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
                   Ed25519 Public Key
                 </p>
                 {selected.public_key && <CopyButton value={selected.public_key} label="Copy" />}
               </div>
-              <pre className="break-all rounded-[4px] border border-[var(--border)] bg-[var(--bg)] p-2.5 font-mono text-[11px] text-[var(--text-secondary)]">
+              <pre className="break-all rounded-[4px] border border-[var(--border)] bg-[var(--bg)] p-2.5 font-mono text-[12px] text-[var(--text-secondary)]">
                 {selected.public_key ?? "No active public key (identity revoked)."}
               </pre>
             </div>
 
             <div className="space-y-2">
-              <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+              <p className="font-mono text-[12px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
                 Declared Capabilities
               </p>
               <div className="space-y-2">
@@ -444,7 +444,7 @@ export default function RegistryPage() {
                       <span className="font-mono font-medium text-[var(--text-primary)]">
                         {c.capability}
                       </span>
-                      <span className="tabular-nums font-mono text-[11px] text-[var(--text-muted)]">
+                      <span className="tabular-nums font-mono text-[12px] text-[var(--text-muted)]">
                         {c.proficiency}/100
                       </span>
                     </div>
@@ -455,7 +455,7 @@ export default function RegistryPage() {
                       />
                     </div>
                     {c.description && (
-                      <p className="mt-1 text-[11px] text-[var(--text-muted)]">{c.description}</p>
+                      <p className="mt-1 text-[12px] text-[var(--text-muted)]">{c.description}</p>
                     )}
                   </div>
                 ))}
@@ -463,7 +463,7 @@ export default function RegistryPage() {
             </div>
 
             <div className="space-y-2">
-              <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+              <p className="font-mono text-[12px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
                 Permissions
               </p>
               <div className="divide-y divide-[var(--border-subtle)] rounded-[4px] border border-[var(--border)] bg-[var(--bg)]">
@@ -474,7 +474,7 @@ export default function RegistryPage() {
                     <div key={p.permission} className="flex items-center justify-between gap-2 px-3 py-2">
                       <div>
                         <p className="font-mono text-[var(--text-primary)]">{p.permission}</p>
-                        <p className="font-mono text-[11px] text-[var(--text-muted)]">
+                        <p className="font-mono text-[12px] text-[var(--text-muted)]">
                           scope:{p.scope}
                         </p>
                       </div>
@@ -577,9 +577,9 @@ export default function RegistryPage() {
         subtitle="Generates a fresh Ed25519 identity pair (private key returned once)"
         widthClass="max-w-md"
       >
-        <form onSubmit={handleRegister} className="space-y-3.5 text-xs">
+        <form onSubmit={handleRegister} className="space-y-3.5 text-[13.5px]">
           <div className="space-y-1">
-            <label className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">
+            <label className="font-mono text-[12px] uppercase tracking-wider text-[var(--text-secondary)]">
               Handle
             </label>
             <input
@@ -587,11 +587,11 @@ export default function RegistryPage() {
               value={handle}
               onChange={(e) => setHandle(e.target.value)}
               placeholder="logistics-analyst"
-              className="h-8 w-full rounded-[4px] border border-[var(--border)] bg-[var(--bg)] px-2.5 font-mono focus:border-[var(--accent-text)] focus:outline-none"
+              className="h-9 w-full rounded-[5px] border border-[var(--border)] bg-[var(--bg)] px-2.5 font-mono focus:border-[var(--accent-text)] focus:outline-none"
             />
           </div>
           <div className="space-y-1">
-            <label className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">
+            <label className="font-mono text-[12px] uppercase tracking-wider text-[var(--text-secondary)]">
               Display Name
             </label>
             <input
@@ -599,12 +599,12 @@ export default function RegistryPage() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Logistics Analyst Agent"
-              className="h-8 w-full rounded-[4px] border border-[var(--border)] bg-[var(--bg)] px-2.5 focus:border-[var(--accent-text)] focus:outline-none"
+              className="h-9 w-full rounded-[5px] border border-[var(--border)] bg-[var(--bg)] px-2.5 focus:border-[var(--accent-text)] focus:outline-none"
             />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
-              <label className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">
+              <label className="font-mono text-[12px] uppercase tracking-wider text-[var(--text-secondary)]">
                 Owner
               </label>
               <input
@@ -612,23 +612,23 @@ export default function RegistryPage() {
                 value={owner}
                 onChange={(e) => setOwner(e.target.value)}
                 placeholder="Operations Team"
-                className="h-8 w-full rounded-[4px] border border-[var(--border)] bg-[var(--bg)] px-2.5 focus:border-[var(--accent-text)] focus:outline-none"
+                className="h-9 w-full rounded-[5px] border border-[var(--border)] bg-[var(--bg)] px-2.5 focus:border-[var(--accent-text)] focus:outline-none"
               />
             </div>
             <div className="space-y-1">
-              <label className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">
+              <label className="font-mono text-[12px] uppercase tracking-wider text-[var(--text-secondary)]">
                 Domain
               </label>
               <input
                 required
                 value={domain}
                 onChange={(e) => setDomain(e.target.value)}
-                className="h-8 w-full rounded-[4px] border border-[var(--border)] bg-[var(--bg)] px-2.5 font-mono focus:border-[var(--accent-text)] focus:outline-none"
+                className="h-9 w-full rounded-[5px] border border-[var(--border)] bg-[var(--bg)] px-2.5 font-mono focus:border-[var(--accent-text)] focus:outline-none"
               />
             </div>
           </div>
           <div className="space-y-1">
-            <label className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">
+            <label className="font-mono text-[12px] uppercase tracking-wider text-[var(--text-secondary)]">
               Description
             </label>
             <textarea
@@ -640,24 +640,24 @@ export default function RegistryPage() {
             />
           </div>
           <div className="space-y-1">
-            <label className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">
+            <label className="font-mono text-[12px] uppercase tracking-wider text-[var(--text-secondary)]">
               Capabilities (comma-separated)
             </label>
             <input
               required
               value={caps}
               onChange={(e) => setCaps(e.target.value)}
-              className="h-8 w-full rounded-[4px] border border-[var(--border)] bg-[var(--bg)] px-2.5 font-mono focus:border-[var(--accent-text)] focus:outline-none"
+              className="h-9 w-full rounded-[5px] border border-[var(--border)] bg-[var(--bg)] px-2.5 font-mono focus:border-[var(--accent-text)] focus:outline-none"
             />
           </div>
           <div className="space-y-1">
-            <label className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">
+            <label className="font-mono text-[12px] uppercase tracking-wider text-[var(--text-secondary)]">
               Permissions (comma-separated)
             </label>
             <input
               value={perms}
               onChange={(e) => setPerms(e.target.value)}
-              className="h-8 w-full rounded-[4px] border border-[var(--border)] bg-[var(--bg)] px-2.5 font-mono focus:border-[var(--accent-text)] focus:outline-none"
+              className="h-9 w-full rounded-[5px] border border-[var(--border)] bg-[var(--bg)] px-2.5 font-mono focus:border-[var(--accent-text)] focus:outline-none"
             />
           </div>
           <div className="flex justify-end gap-2 border-t border-[var(--border)] pt-4">

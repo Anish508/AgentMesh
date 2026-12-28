@@ -205,7 +205,7 @@ export default function TasksPage() {
     if (!selectedFlowId || !selectedFlowKind) return null;
     if (!timeline) {
       return (
-        <div className="flex items-center justify-between rounded-[5px] border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2.5 text-xs text-[var(--text-secondary)]">
+        <div className="flex items-center justify-between rounded-[5px] border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2.5 text-[13.5px] text-[var(--text-secondary)]">
           <span>
             Selected <span className="font-mono text-[var(--text-primary)]">{selectedFlowId}</span> — launch a run or inspect a completed task to load structured stage data.
           </span>
@@ -231,9 +231,9 @@ export default function TasksPage() {
       );
       const msgs = matching.length > 0 ? matching : timeline.messages;
       return (
-        <div className="space-y-2.5 rounded-[5px] border border-[var(--border)] bg-[var(--bg)] p-3.5 text-xs">
+        <div className="space-y-2.5 rounded-[5px] border border-[var(--border)] bg-[var(--bg)] p-3.5 text-[13.5px]">
           <div className="flex items-center justify-between gap-2">
-            <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--text-primary)]">
+            <p className="font-mono text-[12px] font-medium uppercase tracking-wider text-[var(--text-primary)]">
               Edge Envelope Inspector · {selectedFlowId}
             </p>
             <Button
@@ -266,7 +266,7 @@ export default function TasksPage() {
                       label={m.signature_verified && !m.rejected_reason ? "Ed25519 Verified" : "Rejected"}
                     />
                   </div>
-                  <p className="font-mono text-[11px] text-[var(--text-muted)]">
+                  <p className="font-mono text-[12px] text-[var(--text-muted)]">
                     key: {m.signing_key_id ?? "—"} · {formatTime(m.timestamp)}
                   </p>
                   <JsonDisclosure label="Signed payload" data={m.payload} />
@@ -301,9 +301,9 @@ export default function TasksPage() {
     }
 
     return (
-      <div className="space-y-2 rounded-[5px] border border-[var(--border)] bg-[var(--bg)] p-3.5 text-xs">
+      <div className="space-y-2 rounded-[5px] border border-[var(--border)] bg-[var(--bg)] p-3.5 text-[13.5px]">
         <div className="flex items-center justify-between">
-          <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--text-primary)]">
+          <p className="font-mono text-[12px] font-medium uppercase tracking-wider text-[var(--text-primary)]">
             {label}
           </p>
           <Button
@@ -382,20 +382,20 @@ export default function TasksPage() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <form onSubmit={handleRunTask} className="space-y-3 text-xs">
+              <form onSubmit={handleRunTask} className="space-y-3 text-[13.5px]">
                 <div className="space-y-1">
-                  <label className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">
+                  <label className="font-mono text-[12px] uppercase tracking-wider text-[var(--text-secondary)]">
                     Task Title
                   </label>
                   <input
                     required
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
-                    className="h-8 w-full rounded-[4px] border border-[var(--border)] bg-[var(--bg)] px-2.5 focus:border-[var(--accent-text)] focus:outline-none"
+                    className="h-9 w-full rounded-[5px] border border-[var(--border)] bg-[var(--bg)] px-2.5 focus:border-[var(--accent-text)] focus:outline-none"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">
+                  <label className="font-mono text-[12px] uppercase tracking-wider text-[var(--text-secondary)]">
                     Objective &amp; Constraints
                   </label>
                   <textarea
@@ -438,7 +438,7 @@ export default function TasksPage() {
               </div>
               {discoveryCacheHit && <Badge variant="neutral">cache:hit</Badge>}
             </CardHeader>
-            <CardContent className="max-h-72 space-y-2 overflow-y-auto text-xs">
+            <CardContent className="max-h-72 space-y-2 overflow-y-auto text-[13.5px]">
               {discovering ? (
                 <DataLoader compact label="Scoring registered agents…" />
               ) : discoveryResults.length === 0 ? (
@@ -455,7 +455,7 @@ export default function TasksPage() {
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-medium text-[var(--text-primary)]">{c.name}</span>
                       <div className="flex items-center gap-2.5">
-                        <span className="tabular-nums font-mono text-xs font-semibold text-[var(--accent-text)]">
+                        <span className="tabular-nums font-mono text-[13.5px] font-semibold text-[var(--accent-text)]">
                           {formatScore(c.discovery_score)}
                         </span>
                         <StatusDot
@@ -464,13 +464,13 @@ export default function TasksPage() {
                         />
                       </div>
                     </div>
-                    <div className="mt-1.5 grid grid-cols-4 gap-2 font-mono text-[11px] text-[var(--text-muted)]">
+                    <div className="mt-1.5 grid grid-cols-4 gap-2 font-mono text-[12px] text-[var(--text-muted)]">
                       <span>cap {Math.round(c.capability_match_score)}</span>
                       <span>rep {Math.round(c.reputation_component)}</span>
                       <span>avl {Math.round(c.availability_component)}</span>
                       <span>prm {Math.round(c.permission_component)}</span>
                     </div>
-                    <p className="mt-1.5 text-[11px] leading-4 text-[var(--text-secondary)]">
+                    <p className="mt-1.5 text-[12px] leading-4 text-[var(--text-secondary)]">
                       {c.selection_reason}
                     </p>
                   </div>
@@ -489,7 +489,7 @@ export default function TasksPage() {
             </CardHeader>
             <CardContent className="divide-y divide-[var(--border-subtle)] p-0">
               {streamEvents.map((ev, idx) => (
-                <div key={idx} className="space-y-1.5 px-4 py-2.5 text-xs">
+                <div key={idx} className="space-y-1.5 px-4 py-2.5 text-[13.5px]">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <Badge
@@ -505,11 +505,11 @@ export default function TasksPage() {
                       >
                         {ev.event}
                       </Badge>
-                      <span className="font-mono text-[11px] text-[var(--text-secondary)]">
+                      <span className="font-mono text-[12px] text-[var(--text-secondary)]">
                         {String(ev.data.node ?? ev.data.role ?? ev.data.status ?? "")}
                       </span>
                     </div>
-                    <span className="tabular-nums font-mono text-[11px] text-[var(--text-muted)]">
+                    <span className="tabular-nums font-mono text-[12px] text-[var(--text-muted)]">
                       {ev.at} UTC
                     </span>
                   </div>
@@ -534,7 +534,7 @@ export default function TasksPage() {
             <CardHeader className="flex flex-wrap items-center justify-between gap-2">
               <div className="min-w-0">
                 <CardTitle>Execution Replay — {timeline.task.title}</CardTitle>
-                <div className="mt-1 flex flex-wrap items-center gap-2 font-mono text-[11px] text-[var(--text-muted)]">
+                <div className="mt-1 flex flex-wrap items-center gap-2 font-mono text-[12px] text-[var(--text-muted)]">
                   <span>{shortId(timeline.task.id, 14)}</span>
                   <CopyButton value={timeline.task.id} />
                   <span>· dataset: {timeline.task.dataset_object_key ?? "—"}</span>
@@ -542,10 +542,10 @@ export default function TasksPage() {
               </div>
               <StatusDot tone={taskTone(timeline.task.status)} label={timeline.task.status} />
             </CardHeader>
-            <CardContent className="space-y-5 text-xs">
+            <CardContent className="space-y-5 text-[13.5px]">
               {/* Assigned Collaborators */}
               <div>
-                <p className="mb-2 font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                <p className="mb-2 font-mono text-[12px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
                   Selected Collaborators
                 </p>
                 <div className="divide-y divide-[var(--border-subtle)] rounded-[5px] border border-[var(--border)] bg-[var(--bg)]">
@@ -557,11 +557,11 @@ export default function TasksPage() {
                       <div>
                         <p className="font-medium text-[var(--text-primary)]">
                           {a.name ?? a.handle ?? shortId(a.agent_id)}{" "}
-                          <span className="font-mono text-[11px] text-[var(--text-secondary)]">
+                          <span className="font-mono text-[12px] text-[var(--text-secondary)]">
                             ({a.role})
                           </span>
                         </p>
-                        <p className="mt-0.5 text-[11px] text-[var(--text-secondary)]">
+                        <p className="mt-0.5 text-[12px] text-[var(--text-secondary)]">
                           {a.selection_reason}
                         </p>
                       </div>
@@ -575,10 +575,10 @@ export default function TasksPage() {
               {riskReport && Array.isArray(riskReport.sku_impacts) && (
                 <div>
                   <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                    <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                    <p className="font-mono text-[12px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
                       Quantified Operational Impact
                     </p>
-                    <div className="tabular-nums flex items-center gap-3 font-mono text-[11px] text-[var(--text-secondary)]">
+                    <div className="tabular-nums flex items-center gap-3 font-mono text-[12px] text-[var(--text-secondary)]">
                       <span>
                         Units: <strong className="text-[var(--text-primary)]">{riskReport.total_units_at_risk}</strong>
                       </span>
@@ -591,9 +591,9 @@ export default function TasksPage() {
                     </div>
                   </div>
                   <div className="overflow-x-auto rounded-[5px] border border-[var(--border)]">
-                    <table className="w-full text-left text-xs">
+                    <table className="w-full text-left text-[13.5px]">
                       <thead className="bg-[var(--table-head)]">
-                        <tr className="border-b border-[var(--border)] font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                        <tr className="border-b border-[var(--border)] font-mono text-[12px] uppercase tracking-wider text-[var(--text-muted)]">
                           <th className="px-4 py-2">SKU</th>
                           <th className="px-3 py-2 text-right">Gap (days)</th>
                           <th className="px-3 py-2 text-right">Units at Risk</th>
@@ -643,7 +643,7 @@ export default function TasksPage() {
               {timeline.verifications.map((ver) => (
                 <div key={ver.id}>
                   <div className="mb-2 flex items-center justify-between">
-                    <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                    <p className="font-mono text-[12px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
                       Independent Deterministic Verification
                     </p>
                     <StatusDot
@@ -672,8 +672,8 @@ export default function TasksPage() {
                           <p className="font-mono font-medium text-[var(--text-primary)]">
                             {chk.check_name}
                           </p>
-                          <p className="text-[11px] text-[var(--text-secondary)]">{chk.detail}</p>
-                          <p className="mt-0.5 font-mono text-[11px] text-[var(--text-muted)]">
+                          <p className="text-[12px] text-[var(--text-secondary)]">{chk.detail}</p>
+                          <p className="mt-0.5 font-mono text-[12px] text-[var(--text-muted)]">
                             actual: {chk.actual}
                           </p>
                         </div>
@@ -681,7 +681,7 @@ export default function TasksPage() {
                     ))}
                   </div>
                   {ver.llm_notes && (
-                    <p className="mt-2 rounded-[4px] border border-[var(--border)] bg-[var(--surface-elevated)] px-3 py-2 text-[11px] text-[var(--text-secondary)]">
+                    <p className="mt-2 rounded-[4px] border border-[var(--border)] bg-[var(--surface-elevated)] px-3 py-2 text-[12px] text-[var(--text-secondary)]">
                       Secondary Groq note: {ver.llm_notes}
                     </p>
                   )}
@@ -691,7 +691,7 @@ export default function TasksPage() {
               {/* Signed Message Exchange */}
               {timeline.messages.length > 0 && (
                 <div>
-                  <p className="mb-2 font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                  <p className="mb-2 font-mono text-[12px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
                     Verified Inter-Agent Messages ({timeline.messages.length})
                   </p>
                   <div className="divide-y divide-[var(--border-subtle)] rounded-[5px] border border-[var(--border)] bg-[var(--bg)]">
@@ -705,7 +705,7 @@ export default function TasksPage() {
                             {m.message_type}
                           </span>
                           <CopyButton value={m.message_id} />
-                          <span className="font-mono text-[11px] text-[var(--text-muted)]">
+                          <span className="font-mono text-[12px] text-[var(--text-muted)]">
                             {m.signing_key_id}
                           </span>
                         </div>
@@ -714,7 +714,7 @@ export default function TasksPage() {
                             tone={m.signature_verified ? "success" : "danger"}
                             label={m.signature_verified ? "Ed25519 Verified" : "Rejected"}
                           />
-                          <span className="tabular-nums font-mono text-[11px] text-[var(--text-muted)]">
+                          <span className="tabular-nums font-mono text-[12px] text-[var(--text-muted)]">
                             {formatTime(m.timestamp)}
                           </span>
                         </div>
@@ -742,9 +742,9 @@ export default function TasksPage() {
               <TableSkeleton rows={4} cols={5} />
             ) : (
               <div className="max-h-[480px] overflow-auto">
-                <table className="w-full text-left text-xs">
+                <table className="w-full text-left text-[13.5px]">
                   <thead className="sticky top-0 z-10 bg-[var(--table-head)]">
-                    <tr className="border-b border-[var(--border)] font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                    <tr className="border-b border-[var(--border)] font-mono text-[12px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
                       <th className="px-4 py-2">Task / ID</th>
                       <th className="px-3 py-2">Domain</th>
                       <th className="px-3 py-2">Status</th>
@@ -767,7 +767,7 @@ export default function TasksPage() {
                         <tr key={t.id} className="hover:bg-[var(--surface-hover)]">
                           <td className="px-4 py-2.5">
                             <p className="font-medium text-[var(--text-primary)]">{t.title}</p>
-                            <div className="mt-0.5 flex items-center gap-1.5 font-mono text-[11px] text-[var(--text-muted)]">
+                            <div className="mt-0.5 flex items-center gap-1.5 font-mono text-[12px] text-[var(--text-muted)]">
                               <span>{shortId(t.id, 12)}</span>
                               <CopyButton value={t.id} />
                             </div>
@@ -778,7 +778,7 @@ export default function TasksPage() {
                           <td className="px-3 py-2.5">
                             <StatusDot tone={taskTone(t.status)} label={t.status} />
                           </td>
-                          <td className="tabular-nums px-3 py-2.5 font-mono text-[11px] text-[var(--text-muted)]">
+                          <td className="tabular-nums px-3 py-2.5 font-mono text-[12px] text-[var(--text-muted)]">
                             {formatDateTime(t.created_at)}
                           </td>
                           <td className="px-4 py-2.5 text-right">

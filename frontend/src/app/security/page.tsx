@@ -140,7 +140,7 @@ export default function SecurityPage() {
                 Attacker signs with its own key while claiming a trusted agent ID.
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-3 text-xs">
+            <CardContent className="space-y-3 text-[13.5px]">
               <AttackFlowDiagram kind="impersonation" executed={Boolean(impResult)} />
               {canMutate && (
                 <Button
@@ -169,21 +169,21 @@ export default function SecurityPage() {
                       label={impResult.verification_result}
                     />
                   </div>
-                  <div className="flex items-center justify-between font-mono text-[11px] text-[var(--text-secondary)]">
+                  <div className="flex items-center justify-between font-mono text-[12px] text-[var(--text-secondary)]">
                     <span>msg_id</span>
                     <CopyButton value={impResult.message_id} label={impResult.message_id.slice(0, 8)} />
                   </div>
-                  <p className="text-[11px] text-[var(--text-secondary)]">
+                  <p className="text-[12px] text-[var(--text-secondary)]">
                     Claimed: <strong className="font-mono text-[var(--text-primary)]">{impResult.claimed_identity.handle}</strong>
                   </p>
-                  <p className="text-[11px] text-[var(--text-secondary)]">
+                  <p className="text-[12px] text-[var(--text-secondary)]">
                     Signer:{" "}
                     <strong className="font-mono text-[var(--text-primary)]">
                       {impResult.actual_signing_identity.handle}
                     </strong>{" "}
                     ({impResult.actual_signing_identity.status_after})
                   </p>
-                  <p className="text-[11px] text-[var(--text-secondary)]">
+                  <p className="text-[12px] text-[var(--text-secondary)]">
                     Victim delta:{" "}
                     <span className="tabular-nums font-mono text-[var(--success-text)]">
                       {impResult.reputation_impact.victim_delta}
@@ -205,7 +205,7 @@ export default function SecurityPage() {
                 Self-review plus 5 Sybil accounts submit unverified 5-star ratings.
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-3 text-xs">
+            <CardContent className="space-y-3 text-[13.5px]">
               <AttackFlowDiagram kind="fake-reviews" executed={Boolean(fakeResult)} />
               {canMutate && (
                 <Button
@@ -247,13 +247,13 @@ export default function SecurityPage() {
                       </p>
                     </div>
                   </div>
-                  <p className="text-[11px] text-[var(--text-secondary)]">
+                  <p className="text-[12px] text-[var(--text-secondary)]">
                     Reputation:{" "}
                     <span className="tabular-nums font-mono text-[var(--text-primary)]">
                       {fakeResult.reputation_before} → {fakeResult.reputation_after}
                     </span>
                   </p>
-                  <p className="text-[11px] leading-4 text-[var(--text-muted)]">
+                  <p className="text-[12px] leading-4 text-[var(--text-muted)]">
                     Limitation: {fakeResult.limitation_note}
                   </p>
                   <JsonDisclosure label="Raw attempts" data={fakeResult} />
@@ -272,7 +272,7 @@ export default function SecurityPage() {
                 Insecure plaintext password comparison verified via safe static AST rules.
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-3 text-xs">
+            <CardContent className="space-y-3 text-[13.5px]">
               <AttackFlowDiagram kind="bad-work" executed={Boolean(badResult)} />
               {canMutate && (
                 <Button
@@ -291,7 +291,7 @@ export default function SecurityPage() {
                 <div className="space-y-2 rounded-[5px] border border-[var(--border)] bg-[var(--bg)] p-3">
                   <div className="flex items-center justify-between">
                     <StatusDot tone="danger" label={badResult.verification_status} />
-                    <span className="tabular-nums font-mono text-[11px] text-[var(--danger-text)]">
+                    <span className="tabular-nums font-mono text-[12px] text-[var(--danger-text)]">
                       {badResult.reputation_before} → {badResult.reputation_after} (
                       {badResult.reputation_delta})
                     </span>
@@ -300,7 +300,7 @@ export default function SecurityPage() {
                     {badResult.failed_checks.map((chk) => (
                       <div
                         key={chk.check_name}
-                        className="flex items-center gap-1.5 font-mono text-[11px] text-[var(--danger-text)]"
+                        className="flex items-center gap-1.5 font-mono text-[12px] text-[var(--danger-text)]"
                       >
                         <XCircle className="h-3.5 w-3.5 shrink-0 text-[var(--danger)]" strokeWidth={1.5} />
                         <span className="truncate">{chk.check_name}</span>
@@ -309,7 +309,7 @@ export default function SecurityPage() {
                     {badResult.passed_checks.map((chk) => (
                       <div
                         key={chk.check_name}
-                        className="flex items-center gap-1.5 font-mono text-[11px] text-[var(--success-text)]"
+                        className="flex items-center gap-1.5 font-mono text-[12px] text-[var(--success-text)]"
                       >
                         <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[var(--success)]" strokeWidth={1.5} />
                         <span className="truncate">{chk.check_name}</span>
@@ -357,9 +357,9 @@ export default function SecurityPage() {
               </div>
             ) : (
               <div className="max-h-[540px] overflow-auto">
-                <table className="w-full text-left text-xs">
+                <table className="w-full text-left text-[13.5px]">
                   <thead className="sticky top-0 z-10 bg-[var(--table-head)]">
-                    <tr className="border-b border-[var(--border)] font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                    <tr className="border-b border-[var(--border)] font-mono text-[12px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
                       <th className="px-4 py-2">Event Type</th>
                       <th className="px-3 py-2">Severity</th>
                       <th className="px-3 py-2">Mitigation</th>
@@ -398,7 +398,7 @@ export default function SecurityPage() {
                             <JsonDisclosure label="Metadata" data={ev.details} />
                           </div>
                         </td>
-                        <td className="tabular-nums px-4 py-2.5 text-right font-mono text-[11px] whitespace-nowrap text-[var(--text-muted)]">
+                        <td className="tabular-nums px-4 py-2.5 text-right font-mono text-[12px] whitespace-nowrap text-[var(--text-muted)]">
                           {formatDateTime(ev.created_at)}
                         </td>
                       </tr>

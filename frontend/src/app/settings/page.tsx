@@ -120,16 +120,16 @@ export default function SettingsPage() {
               label={emergencyStop ? "STOP ACTIVE" : "OPERATIONAL"}
             />
           </CardHeader>
-          <CardContent className="flex flex-wrap items-end gap-3 text-xs">
+          <CardContent className="flex flex-wrap items-end gap-3 text-[13.5px]">
             {!emergencyStop && (
               <div className="min-w-[260px] max-w-md flex-1 space-y-1">
-                <label className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">
+                <label className="font-mono text-[12px] uppercase tracking-wider text-[var(--text-secondary)]">
                   Intervention Reason
                 </label>
                 <input
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
-                  className="h-8 w-full rounded-[4px] border border-[var(--border)] bg-[var(--bg)] px-2.5 focus:border-[var(--accent-text)] focus:outline-none"
+                  className="h-9 w-full rounded-[5px] border border-[var(--border)] bg-[var(--bg)] px-2.5 focus:border-[var(--accent-text)] focus:outline-none"
                 />
               </div>
             )}
@@ -162,10 +162,10 @@ export default function SettingsPage() {
           </CardHeader>
           <CardContent className="p-0">
             <div className="grid divide-y divide-[var(--border-subtle)] md:grid-cols-3 md:divide-x md:divide-y-0">
-              <div className="flex items-center justify-between gap-3 px-4 py-3 text-xs">
+              <div className="flex items-center justify-between gap-3 px-4 py-3 text-[13.5px]">
                 <div className="min-w-0">
                   <p className="font-medium text-[var(--text-primary)]">Neon PostgreSQL</p>
-                  <p className="truncate font-mono text-[11px] text-[var(--text-muted)]">
+                  <p className="truncate font-mono text-[12px] text-[var(--text-muted)]">
                     {health?.services.postgres.database ?? health?.services.postgres.host ?? "—"}
                   </p>
                 </div>
@@ -178,10 +178,10 @@ export default function SettingsPage() {
                   }
                 />
               </div>
-              <div className="flex items-center justify-between gap-3 px-4 py-3 text-xs">
+              <div className="flex items-center justify-between gap-3 px-4 py-3 text-[13.5px]">
                 <div className="min-w-0">
                   <p className="font-medium text-[var(--text-primary)]">Object Storage</p>
-                  <p className="truncate font-mono text-[11px] text-[var(--text-muted)]">
+                  <p className="truncate font-mono text-[12px] text-[var(--text-muted)]">
                     bucket:{health?.services.object_storage.bucket ?? "—"}
                   </p>
                 </div>
@@ -194,10 +194,10 @@ export default function SettingsPage() {
                   }
                 />
               </div>
-              <div className="flex items-center justify-between gap-3 px-4 py-3 text-xs">
+              <div className="flex items-center justify-between gap-3 px-4 py-3 text-[13.5px]">
                 <div className="min-w-0">
                   <p className="font-medium text-[var(--text-primary)]">Redis Cache</p>
-                  <p className="truncate font-mono text-[11px] text-[var(--text-muted)]">
+                  <p className="truncate font-mono text-[12px] text-[var(--text-muted)]">
                     {health?.services.redis.host ?? "—"} · appuser ACL
                   </p>
                 </div>
@@ -213,10 +213,10 @@ export default function SettingsPage() {
             </div>
 
             <div className="border-t border-[var(--border)] bg-[var(--bg)]/50 px-4 py-3">
-              <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+              <p className="font-mono text-[12px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
                 Configured Model Routing
               </p>
-              <dl className="mt-2 grid gap-2 font-mono text-[11px] sm:grid-cols-2">
+              <dl className="mt-2 grid gap-2 font-mono text-[12px] sm:grid-cols-2">
                 <div className="flex items-center justify-between gap-2">
                   <dt className="text-[var(--text-secondary)]">Groq (classify / verify)</dt>
                   <dd className="truncate text-[var(--text-primary)]">
@@ -258,13 +258,13 @@ export default function SettingsPage() {
                   {providers.map((p) => (
                     <div
                       key={p.provider}
-                      className="flex items-center justify-between gap-3 px-4 py-3 text-xs"
+                      className="flex items-center justify-between gap-3 px-4 py-3 text-[13.5px]"
                     >
                       <div className="min-w-0">
                         <p className="font-medium capitalize text-[var(--text-primary)]">
                           {p.provider}
                         </p>
-                        <p className="truncate font-mono text-[11px] text-[var(--text-muted)]">
+                        <p className="truncate font-mono text-[12px] text-[var(--text-muted)]">
                           {p.model}
                         </p>
                       </div>
@@ -290,9 +290,9 @@ export default function SettingsPage() {
               {loading && routingEntries.length === 0 ? (
                 <TableSkeleton rows={4} cols={2} />
               ) : (
-                <table className="w-full text-left text-xs">
+                <table className="w-full text-left text-[13.5px]">
                   <thead className="bg-[var(--table-head)]">
-                    <tr className="border-b border-[var(--border)] font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                    <tr className="border-b border-[var(--border)] font-mono text-[12px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
                       <th className="px-4 py-2">Operation</th>
                       <th className="px-4 py-2 text-right">Primary Provider</th>
                     </tr>
@@ -326,9 +326,9 @@ export default function SettingsPage() {
               <TableSkeleton rows={5} cols={6} />
             ) : (
               <div className="max-h-[480px] overflow-auto">
-                <table className="w-full text-left text-xs">
+                <table className="w-full text-left text-[13.5px]">
                   <thead className="sticky top-0 z-10 bg-[var(--table-head)]">
-                    <tr className="border-b border-[var(--border)] font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                    <tr className="border-b border-[var(--border)] font-mono text-[12px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
                       <th className="px-4 py-2">Operation</th>
                       <th className="px-3 py-2">Provider / Model</th>
                       <th className="px-3 py-2 text-right">Tokens (in / out)</th>
@@ -353,7 +353,7 @@ export default function SettingsPage() {
                           <td className="px-4 py-2.5 font-mono text-[var(--text-primary)]">
                             {u.operation}
                           </td>
-                          <td className="px-3 py-2.5 font-mono text-[11px] text-[var(--text-secondary)]">
+                          <td className="px-3 py-2.5 font-mono text-[12px] text-[var(--text-secondary)]">
                             {u.provider} / {u.model}
                           </td>
                           <td className="tabular-nums px-3 py-2.5 text-right font-mono">
@@ -371,7 +371,7 @@ export default function SettingsPage() {
                               <StatusDot tone="success" label="OK" />
                             )}
                           </td>
-                          <td className="tabular-nums px-4 py-2.5 text-right font-mono text-[11px] whitespace-nowrap text-[var(--text-muted)]">
+                          <td className="tabular-nums px-4 py-2.5 text-right font-mono text-[12px] whitespace-nowrap text-[var(--text-muted)]">
                             {formatDateTime(u.created_at)}
                           </td>
                         </tr>

@@ -87,7 +87,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               <div className="min-w-0 flex-1">
                 <p className="font-medium text-[var(--text-primary)]">{item.title}</p>
                 {item.description && (
-                  <p className="mt-0.5 text-xs leading-4 text-[var(--text-secondary)]">
+                  <p className="mt-0.5 text-[13px] leading-5 text-[var(--text-secondary)]">
                     {item.description}
                   </p>
                 )}

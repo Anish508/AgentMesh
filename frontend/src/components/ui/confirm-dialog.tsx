@@ -55,17 +55,17 @@ export function ConfirmDialog({
           <div>
             <h3
               id="confirm-dialog-title"
-              className="text-[15px] font-semibold tracking-tight text-[var(--text-primary)]"
+              className="text-[16px] font-semibold tracking-tight text-[var(--text-primary)]"
             >
               {title}
             </h3>
-            <p className="mt-1 text-[13px] leading-5 text-[var(--text-secondary)]">
+            <p className="mt-1 text-[14px] leading-5 text-[var(--text-secondary)]">
               {description}
             </p>
           </div>
         </div>
         {consequence && (
-          <div className="mx-5 mt-4 rounded-[4px] border border-[var(--warning-border)] bg-[var(--warning-soft)] px-3 py-2 text-xs leading-5 text-[var(--warning-text)]">
+          <div className="mx-5 mt-4 rounded-[4px] border border-[var(--warning-border)] bg-[var(--warning-soft)] px-3 py-2.5 text-[13px] leading-5 text-[var(--warning-text)]">
             {consequence}
           </div>
         )}

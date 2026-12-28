@@ -193,9 +193,9 @@ export function AppShell({
             onClick={() => setMobileOpen(false)}
             className="flex min-w-0 items-center gap-2.5 text-[var(--text-primary)]"
           >
-            <BrandMark className="h-4 w-4 shrink-0" />
+            <BrandMark className="h-[18px] w-[18px] shrink-0" />
             {!isNarrow && (
-              <span className="truncate text-[14px] font-semibold tracking-[-0.02em]">
+              <span className="truncate text-[15px] font-semibold tracking-[-0.02em]">
                 AgentMesh
               </span>
             )}
@@ -220,7 +220,7 @@ export function AppShell({
           {NAV_GROUPS.map((group) => (
             <div key={group.label}>
               {!isNarrow && (
-                <p className="mb-1.5 px-2.5 font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                <p className="mb-1.5 px-2.5 font-mono text-[11.5px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
                   {group.label}
                 </p>
               )}
@@ -235,10 +235,10 @@ export function AppShell({
                       onClick={() => setMobileOpen(false)}
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "flex items-center rounded-[5px] text-[13px] transition-colors",
+                        "flex items-center rounded-[5px] text-[14px] transition-colors",
                         isNarrow
-                          ? "mx-auto h-8 w-8 justify-center"
-                          : "h-8 gap-2.5 px-2.5",
+                          ? "mx-auto h-9 w-9 justify-center"
+                          : "h-9 gap-2.5 px-2.5",
                         active
                           ? "bg-[var(--surface-elevated)] font-medium text-[var(--text-primary)]"
                           : "text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
@@ -356,7 +356,7 @@ export function AppShell({
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Sticky 48px Top Utility Bar */}
-        <header className="sticky top-0 z-30 flex h-12 shrink-0 items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg)]/95 px-4 backdrop-blur-sm">
+        <header className="sticky top-0 z-30 flex h-[52px] shrink-0 items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg)]/95 px-4 backdrop-blur-sm sm:px-6">
           <div className="flex min-w-0 items-center gap-2">
             <Button
               variant="ghost"
@@ -384,7 +384,7 @@ export function AppShell({
 
             <span className="hidden h-4 w-px bg-[var(--border)] sm:inline-block" />
 
-            <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-[13px]">
+            <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-[14px]">
               <Link
                 href="/overview"
                 className="hidden text-[var(--text-secondary)] hover:text-[var(--text-primary)] sm:inline"
@@ -444,17 +444,17 @@ export function AppShell({
 
         {/* Page Context Heading */}
         {subtitle && (
-          <div className="border-b border-[var(--border-subtle)] bg-[var(--bg)] px-4 py-3 sm:px-6">
+          <div className="border-b border-[var(--border-subtle)] bg-[var(--bg)] px-5 py-4 sm:px-6">
             <div className="mx-auto max-w-[1440px]">
-              <h1 className="text-[18px] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
+              <h1 className="text-[22px] font-semibold tracking-[-0.025em] text-[var(--text-primary)]">
                 {title}
               </h1>
-              <p className="mt-0.5 text-[13px] text-[var(--text-secondary)]">{subtitle}</p>
+              <p className="mt-1 text-[14px] text-[var(--text-secondary)]">{subtitle}</p>
             </div>
           </div>
         )}
 
-        <main className="mx-auto w-full max-w-[1440px] flex-1 p-4 sm:p-6">{children}</main>
+        <main className="mx-auto w-full max-w-[1440px] flex-1 p-5 sm:p-6">{children}</main>
       </div>
 
       <ConfirmDialog

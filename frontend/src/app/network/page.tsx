@@ -77,7 +77,7 @@ export default function NetworkPage() {
       loading={loading}
       actions={
         <>
-          <label className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
+          <label className="flex items-center gap-2 text-[13.5px] text-[var(--text-secondary)]">
             <input
               type="checkbox"
               checked={showTestNodes}
@@ -171,7 +171,7 @@ export default function NetworkPage() {
                 </Button>
               )}
             </CardHeader>
-            <CardContent className="space-y-4 text-xs">
+            <CardContent className="space-y-4 text-[13.5px]">
               {selectedEdge ? (
                 <div className="max-h-[396px] space-y-2.5 overflow-y-auto pr-1">
                   {selectedEdge.messages.map((m) => {
@@ -190,12 +190,12 @@ export default function NetworkPage() {
                             label={ok ? "Verified" : "Rejected"}
                           />
                         </div>
-                        <div className="flex items-center justify-between gap-2 font-mono text-[11px] text-[var(--text-muted)]">
+                        <div className="flex items-center justify-between gap-2 font-mono text-[12px] text-[var(--text-muted)]">
                           <span className="truncate">key: {m.signing_key_id ?? "—"}</span>
                           <span className="tabular-nums shrink-0">{formatTime(m.timestamp)}</span>
                         </div>
                         {m.rejected_reason && (
-                          <p className="rounded-[4px] border border-[var(--danger-border)] bg-[var(--danger-soft)] px-2 py-1 text-[11px] text-[var(--danger-text)]">
+                          <p className="rounded-[4px] border border-[var(--danger-border)] bg-[var(--danger-soft)] px-2 py-1 text-[12px] text-[var(--danger-text)]">
                             {m.rejected_reason}
                           </p>
                         )}
@@ -212,7 +212,7 @@ export default function NetworkPage() {
                         {selectedAgent.name}
                       </p>
                       <div className="mt-1 flex items-center gap-1.5">
-                        <span className="truncate font-mono text-[11px] text-[var(--text-muted)]">
+                        <span className="truncate font-mono text-[12px] text-[var(--text-muted)]">
                           {shortId(selectedAgent.id, 16)}
                         </span>
                         <CopyButton value={selectedAgent.id} />
@@ -243,14 +243,14 @@ export default function NetworkPage() {
                       <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
                         Domain
                       </p>
-                      <p className="mt-1 truncate font-mono text-xs text-[var(--text-primary)]">
+                      <p className="mt-1 truncate font-mono text-[13.5px] text-[var(--text-primary)]">
                         {selectedAgent.domain}
                       </p>
                     </div>
                   </div>
 
                   <div>
-                    <p className="mb-1.5 font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                    <p className="mb-1.5 font-mono text-[12px] uppercase tracking-wider text-[var(--text-muted)]">
                       Capabilities
                     </p>
                     <div className="flex flex-wrap gap-1">
@@ -263,11 +263,11 @@ export default function NetworkPage() {
                   </div>
 
                   <div>
-                    <p className="mb-1.5 font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                    <p className="mb-1.5 font-mono text-[12px] uppercase tracking-wider text-[var(--text-muted)]">
                       Ed25519 Key ID
                     </p>
                     <div className="flex items-center justify-between gap-2 rounded-[4px] border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5">
-                      <span className="truncate font-mono text-[11px] text-[var(--text-secondary)]">
+                      <span className="truncate font-mono text-[12px] text-[var(--text-secondary)]">
                         {selectedAgent.active_key_id ?? "No active key"}
                       </span>
                       {selectedAgent.active_key_id && (
@@ -333,9 +333,9 @@ export default function NetworkPage() {
               <TableSkeleton rows={5} cols={6} />
             ) : (
               <div className="max-h-[520px] overflow-auto">
-                <table className="w-full text-left text-xs">
+                <table className="w-full text-left text-[13.5px]">
                   <thead className="sticky top-0 z-10 bg-[var(--table-head)]">
-                    <tr className="border-b border-[var(--border)] font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                    <tr className="border-b border-[var(--border)] font-mono text-[12px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
                       <th className="px-4 py-2">Type / Message ID</th>
                       <th className="px-3 py-2">Sender</th>
                       <th className="px-3 py-2">Receiver</th>
@@ -380,7 +380,7 @@ export default function NetworkPage() {
                             <td className="px-3 py-2.5 font-mono text-[var(--text-secondary)]">
                               {receiver?.handle ?? "mesh-hub"}
                             </td>
-                            <td className="px-3 py-2.5 font-mono text-[11px] text-[var(--text-muted)]">
+                            <td className="px-3 py-2.5 font-mono text-[12px] text-[var(--text-muted)]">
                               <div className="flex items-center gap-1.5">
                                 <span>{m.signing_key_id ?? "—"}</span>
                                 {m.signing_key_id && <CopyButton value={m.signing_key_id} />}
@@ -392,12 +392,12 @@ export default function NetworkPage() {
                                 label={ok ? "Verified" : "Rejected"}
                               />
                               {m.rejected_reason && (
-                                <p className="mt-1 max-w-[200px] text-[11px] text-[var(--danger-text)]">
+                                <p className="mt-1 max-w-[200px] text-[12px] text-[var(--danger-text)]">
                                   {m.rejected_reason}
                                 </p>
                               )}
                             </td>
-                            <td className="tabular-nums px-4 py-2.5 text-right font-mono text-[11px] whitespace-nowrap text-[var(--text-muted)]">
+                            <td className="tabular-nums px-4 py-2.5 text-right font-mono text-[12px] whitespace-nowrap text-[var(--text-muted)]">
                               {formatTime(m.timestamp)}
                             </td>
                           </tr>

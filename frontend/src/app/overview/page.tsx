@@ -200,17 +200,17 @@ export default function OverviewPage() {
           >
             {metrics.map((m) => (
               <div key={m.label} className="px-4 py-3">
-                <p className="font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--text-secondary)]">
+                <p className="font-mono text-[11.5px] font-medium uppercase tracking-wider text-[var(--text-secondary)]">
                   {m.label}
                 </p>
                 <p
-                  className={`tabular-nums mt-1.5 font-mono text-[24px] leading-7 font-semibold tracking-[-0.02em] ${
+                  className={`tabular-nums mt-1.5 font-mono text-[26px] leading-8 font-semibold tracking-[-0.025em] ${
                     m.tone ?? "text-[var(--text-primary)]"
                   }`}
                 >
                   {m.value ?? "—"}
                 </p>
-                <p className="mt-1 text-[11px] text-[var(--text-muted)]">{m.meta}</p>
+                <p className="mt-1 text-[12px] text-[var(--text-muted)]">{m.meta}</p>
               </div>
             ))}
           </section>
@@ -227,7 +227,7 @@ export default function OverviewPage() {
             </div>
             <Link
               href="/reputation"
-              className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              className="inline-flex shrink-0 items-center gap-1 text-[13px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             >
               Ledger
               <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.5} />
@@ -310,7 +310,7 @@ export default function OverviewPage() {
               </div>
               <Link
                 href="/security"
-                className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                className="inline-flex shrink-0 items-center gap-1 text-[13px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               >
                 Security Center
                 <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.5} />
@@ -332,9 +332,9 @@ export default function OverviewPage() {
                 </div>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
+                  <table className="w-full text-left text-[13.5px]">
                     <thead className="sticky top-0 z-10 bg-[var(--table-head)]">
-                      <tr className="border-b border-[var(--border)] font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                      <tr className="border-b border-[var(--border)] font-mono text-[11.5px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
                         <th className="px-4 py-2">Event</th>
                         <th className="px-3 py-2">Severity</th>
                         <th className="px-3 py-2">Summary</th>
@@ -361,7 +361,7 @@ export default function OverviewPage() {
                           <td className="max-w-xs truncate px-3 py-2.5 text-[var(--text-secondary)]">
                             {ev.summary}
                           </td>
-                          <td className="tabular-nums px-4 py-2.5 text-right font-mono text-[11px] whitespace-nowrap text-[var(--text-muted)]">
+                          <td className="tabular-nums px-4 py-2.5 text-right font-mono text-[12px] whitespace-nowrap text-[var(--text-muted)]">
                             {formatRelative(ev.created_at)}
                           </td>
                         </tr>
@@ -381,7 +381,7 @@ export default function OverviewPage() {
               </div>
               <Link
                 href="/audit"
-                className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                className="inline-flex shrink-0 items-center gap-1 text-[13px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               >
                 Full log
                 <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.5} />
@@ -402,17 +402,17 @@ export default function OverviewPage() {
                   {audits.map((log) => (
                     <div
                       key={log.id}
-                      className="flex items-center justify-between gap-3 px-4 py-2.5 text-xs hover:bg-[var(--surface-hover)]"
+                      className="flex items-center justify-between gap-3 px-5 py-3 text-[13.5px] hover:bg-[var(--surface-hover)]"
                     >
                       <div className="min-w-0">
                         <p className="truncate font-mono font-medium text-[var(--text-primary)]">
                           {log.action}
                         </p>
-                        <p className="truncate font-mono text-[11px] text-[var(--text-muted)]">
+                        <p className="truncate font-mono text-[12px] text-[var(--text-muted)]">
                           {log.actor_type} · {log.actor_id ?? "system"} · {log.entity_type}
                         </p>
                       </div>
-                      <span className="tabular-nums shrink-0 font-mono text-[11px] text-[var(--text-muted)]">
+                      <span className="tabular-nums shrink-0 font-mono text-[12px] text-[var(--text-muted)]">
                         {formatTime(log.created_at)}
                       </span>
                     </div>

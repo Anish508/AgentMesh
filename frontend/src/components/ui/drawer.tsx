@@ -53,9 +53,9 @@ export function Drawer({
       >
         <div className="flex items-start justify-between gap-4 border-b border-[var(--border)] px-5 py-3.5">
           <div className="min-w-0">
-            <h2 className="truncate text-[15px] font-semibold text-[var(--text-primary)]">{title}</h2>
+            <h2 className="truncate text-[17px] font-semibold text-[var(--text-primary)]">{title}</h2>
             {subtitle && (
-              <p className="mt-0.5 truncate font-mono text-xs text-[var(--text-secondary)]">
+              <p className="mt-0.5 truncate font-mono text-[13px] text-[var(--text-secondary)]">
                 {subtitle}
               </p>
             )}

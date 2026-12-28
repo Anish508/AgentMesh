@@ -36,7 +36,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-[4px] border px-1.5 py-0.5 font-mono text-[11px] font-medium leading-4 whitespace-nowrap",
+        "inline-flex items-center gap-1.5 rounded-[4px] border px-2 py-0.5 font-mono text-[12px] font-medium leading-4 whitespace-nowrap",
         variantStyles[variant],
         className
       )}
@@ -64,7 +64,7 @@ export function StatusDot({
   }[tone];
 
   return (
-    <span className="inline-flex items-center gap-2 text-xs text-[var(--text-secondary)]">
+    <span className="inline-flex items-center gap-2 text-[13px] text-[var(--text-secondary)]">
       <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", color)} />
       <span>{label}</span>
     </span>
