@@ -252,9 +252,6 @@ export default function LandingPage() {
                     </p>
                   </div>
                 </div>
-                <p className="mt-2.5 truncate font-mono text-[11.5px] text-[var(--text-muted)]">
-                  key_id: ed25519:a4f9c2... · delta: +5.0 · ledger_idempotent: true
-                </p>
               </div>
             </div>
           </div>

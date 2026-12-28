@@ -322,9 +322,8 @@ export function MeshScene() {
       )}
 
       {/* Minimal corner label */}
-      <div className="pointer-events-none absolute top-3 right-4 left-4 flex items-center justify-between text-[12px] text-[var(--text-secondary)]">
+      <div className="pointer-events-none absolute top-3 right-4 left-4 flex items-center text-[12px] text-[var(--text-secondary)]">
         <span className="font-medium">Agent trust mesh</span>
-        <span className="text-[var(--text-muted)]">Move pointer to tilt</span>
       </div>
 
       {/* Semantic legend */}
