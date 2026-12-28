@@ -34,13 +34,20 @@ async def network_state_endpoint(
     db: AsyncSession = Depends(get_db),
     _current_user: User = Depends(get_current_user),
 ) -> dict:
+    redis = get_redis_service()
+    ckey = redis.cache_key("control", "network_state")
+    cached = await redis.get_json(ckey)
+    if isinstance(cached, dict) and "emergency_stop" in cached:
+        return cached
     state = await get_network_state(db)
-    return {
+    payload = {
         "emergency_stop": state.emergency_stop,
         "emergency_reason": state.emergency_reason,
         "updated_by": state.updated_by,
-        "updated_at": state.updated_at,
+        "updated_at": state.updated_at.isoformat() if state.updated_at else None,
     }
+    await redis.set_json(ckey, payload, ttl_seconds=30)
+    return payload
 
 
 @router.post("/network/emergency-stop")
@@ -71,31 +78,48 @@ async def network_stats_endpoint(
     if isinstance(cached, dict):
         return {**cached, "cache_hit": True}
 
-    agents = list((await db.execute(select(Agent))).scalars().all())
-    non_test = [a for a in agents if not a.is_test_account]
-    total_agents = len(agents)
-    active_agents = sum(1 for a in agents if a.availability_status == AvailabilityStatus.AVAILABLE.value)
+    # Scalar-only projection skips selectin eager-loads on capabilities/permissions/keys
+    agent_rows = (
+        await db.execute(
+            select(
+                Agent.handle,
+                Agent.name,
+                Agent.reputation_score,
+                Agent.availability_status,
+                Agent.is_test_account,
+            )
+        )
+    ).all()
+    total_agents = len(agent_rows)
+    non_test = [a for a in agent_rows if not a.is_test_account]
+    active_agents = sum(1 for a in agent_rows if a.availability_status == AvailabilityStatus.AVAILABLE.value)
     avg_rep = (
         round(
-            sum(float(a.reputation_score) for a in (non_test or agents)) / max(1, len(non_test or agents)),
+            sum(float(a.reputation_score) for a in (non_test or agent_rows))
+            / max(1, len(non_test or agent_rows)),
             2,
         )
-        if agents
+        if agent_rows
         else 0.0
     )
 
-    tasks = list((await db.execute(select(Task))).scalars().all())
-    running_statuses = {
+    # SQL GROUP BY avoids fetching full Task JSON payloads just to count statuses
+    status_counts = dict(
+        (
+            await db.execute(select(Task.status, func.count(Task.id)).group_by(Task.status))
+        ).all()
+    )
+    running_statuses = (
         TaskStatus.PENDING.value,
         TaskStatus.DISCOVERING.value,
         TaskStatus.ASSIGNED.value,
         TaskStatus.IN_PROGRESS.value,
         TaskStatus.VERIFYING.value,
-    }
-    running_tasks = sum(1 for t in tasks if t.status in running_statuses)
-    completed_tasks = sum(1 for t in tasks if t.status == TaskStatus.COMPLETED.value)
-    failed_tasks = sum(1 for t in tasks if t.status == TaskStatus.FAILED.value)
-    cancelled_tasks = sum(1 for t in tasks if t.status == TaskStatus.CANCELLED.value)
+    )
+    running_tasks = sum(int(status_counts.get(s, 0)) for s in running_statuses)
+    completed_tasks = int(status_counts.get(TaskStatus.COMPLETED.value, 0))
+    failed_tasks = int(status_counts.get(TaskStatus.FAILED.value, 0))
+    cancelled_tasks = int(status_counts.get(TaskStatus.CANCELLED.value, 0))
 
     incident_count = int((await db.execute(select(func.count(SecurityEvent.id)))).scalar_one() or 0)
     state = await get_network_state(db)
@@ -104,7 +128,7 @@ async def network_stats_endpoint(
         "total_agents": total_agents,
         "active_agents": active_agents,
         "suspended_agents": sum(
-            1 for a in agents if a.availability_status == AvailabilityStatus.SUSPENDED.value
+            1 for a in agent_rows if a.availability_status == AvailabilityStatus.SUSPENDED.value
         ),
         "running_tasks": running_tasks,
         "completed_tasks": completed_tasks,
@@ -121,11 +145,11 @@ async def network_stats_endpoint(
                 "status": a.availability_status,
                 "is_test_account": a.is_test_account,
             }
-            for a in sorted(agents, key=lambda x: x.reputation_score, reverse=True)
+            for a in sorted(agent_rows, key=lambda x: float(x.reputation_score), reverse=True)
         ],
         "cache_hit": False,
     }
-    await redis.set_json(ckey, payload, ttl_seconds=15)
+    await redis.set_json(ckey, payload, ttl_seconds=30)
     return payload
 
 

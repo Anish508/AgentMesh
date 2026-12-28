@@ -24,9 +24,9 @@ See [SUBMISSION.md](SUBMISSION.md) for the one-page design brief, attack outcome
 
 * **Frontend (`frontend/`):** Next.js 15 (App Router), TypeScript, Tailwind CSS v4, `next-themes`, `@xyflow/react`, Three.js, Recharts, Lucide icons, SSE streaming.
 * **Backend (`backend/`):** Python 3.12, FastAPI, Pydantic v2, SQLAlchemy 2.x async (`NullPool` + `psycopg[binary]` v3), Alembic (`0001_initial_schema` → `0002_dynamic_datasets` → `0003_qa_threads`), LangGraph, `cryptography` (Ed25519 + HKDF), `PyJWT`, stdlib `scrypt`, `boto3`.
-* **Data & Caching:** Neon Lakebase PostgreSQL (pooled + unpooled), Neon Object Storage (`agentmesh` bucket, `us-east-2`), Redis 8 (`appuser` ACL scoped to `~cache:* ~app:*`).
+* **Data & Caching:** Neon Lakebase PostgreSQL (pooled + unpooled, `ap-southeast-1`), Neon Object Storage (`agentmesh` bucket, `ap-southeast-1`), Redis 8 (`appuser` ACL scoped to `~cache:* ~app:*`).
 * **LLMs (server-side only):** Gemini (`gemini-3.5-flash-lite`) for research/risk analysis; Groq (`openai/gpt-oss-20b`, `reasoning_effort="low"`) for fast Q&A, routing, and verification checks.
-* **Deployment:** Single monorepo deployed as **Vercel Services** using root [vercel.json](vercel.json) (`/api/(.*)` → `backend`, `/(.*)` → `frontend`).
+* **Deployment:** Single monorepo deployed as **Vercel Services** using root [vercel.json](vercel.json) (`/api/(.*)` → `backend`, `/(.*)` → `frontend`, region `sin1`).
 
 ---
 
@@ -75,6 +75,7 @@ uv pip install --python .venv\Scripts\python.exe -r requirements-dev.txt
 cd backend
 .venv\Scripts\python.exe -m alembic upgrade head
 .venv\Scripts\python.exe -m scripts.seed_dev
+.venv\Scripts\python.exe -m scripts.seed_datasets
 .venv\Scripts\python.exe run_dev.py
 # API: http://127.0.0.1:8000 | Docs: http://127.0.0.1:8000/docs
 ```

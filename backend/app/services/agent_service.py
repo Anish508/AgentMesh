@@ -43,7 +43,10 @@ def serialize_agent(agent: Agent) -> AgentResponse:
 
 async def invalidate_agent_cache() -> None:
     redis = get_redis_service()
-    await redis.delete(redis.cache_key("stats", "overview"))
+    await redis.delete(
+        redis.cache_key("stats", "overview"),
+        redis.cache_key("control", "network_state"),
+    )
 
 
 async def register_agent(
