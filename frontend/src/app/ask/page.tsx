@@ -465,6 +465,8 @@ export default function AskDataPage() {
                       mismatches={m.verification_flags.value_mismatches}
                       unknownRefs={m.verification_flags.unknown_refs}
                       verifiedMetricsCount={m.verification_flags.verified_metrics_count}
+                      passedChecksCount={m.verification_flags.passed_checks_count}
+                      failedChecksCount={m.verification_flags.failed_checks_count}
                       validRefsCount={m.verification_flags.valid_refs_count}
                       verificationStatus={m.verification_flags.verification_status}
                       deterministicScore={m.verification_flags.deterministic_score}

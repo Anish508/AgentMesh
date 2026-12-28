@@ -261,6 +261,8 @@ async def record_deep_analysis_message(
     flags = {
         "verification_status": ver.get("status"),
         "deterministic_score": ver.get("deterministic_score"),
+        "passed_checks_count": len(ver.get("passed_checks") or []),
+        "failed_checks_count": len(ver.get("failed_checks") or []),
         "llm_notes": ver.get("llm_notes"),
         "value_mismatches": ver.get("value_mismatches") or [],
         "unknown_refs": [],

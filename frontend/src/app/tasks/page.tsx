@@ -1043,6 +1043,8 @@ export default function TasksPage() {
             evidenceRefs={researchOutputObj?.evidence_refs}
             verificationStatus={latestVer?.status ?? timeline.task.status}
             deterministicScore={latestVer?.deterministic_score}
+            passedChecksCount={latestVer?.passed_checks?.length}
+            failedChecksCount={latestVer?.failed_checks?.length}
             llmNotes={latestVer?.llm_notes}
             provider="langgraph-3agent"
             model="gemini + groq"

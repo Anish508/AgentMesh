@@ -1,6 +1,6 @@
 """Agent registration, identity lookup, key revocation, and suspension logic."""
 
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from fastapi import HTTPException, status
 from sqlalchemy import select
@@ -47,6 +47,8 @@ async def invalidate_agent_cache() -> None:
         redis.cache_key("stats", "overview"),
         redis.cache_key("control", "network_state"),
     )
+    # Version-bump discovery keys using plain SET (ACL-safe without KEYS/SCAN)
+    await redis.set_json(redis.cache_key("discovery", "ver"), uuid4().hex[:8], ttl_seconds=86400)
 
 
 async def register_agent(

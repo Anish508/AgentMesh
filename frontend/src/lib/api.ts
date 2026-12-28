@@ -394,6 +394,8 @@ export interface QAMessageItem {
     cited_refs?: string[];
     unknown_refs?: string[];
     verified_metrics_count?: number;
+    passed_checks_count?: number;
+    failed_checks_count?: number;
     value_mismatches?: Array<{
       metric: string;
       claimed_value: string;

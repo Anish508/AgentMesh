@@ -140,8 +140,11 @@ async def discover_agents(
     norm_weights = _normalize_weights(request.weights)
 
     redis = get_redis_service()
+    ver_key = redis.cache_key("discovery", "ver")
+    cache_ver = await redis.get_json(ver_key) if use_cache else None
     cache_payload = json.dumps(
         {
+            "ver": cache_ver if cache_ver is not None else "0",
             "caps": req_caps,
             "perms": req_perms,
             "domain": request.domain,

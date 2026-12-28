@@ -27,6 +27,8 @@ export interface AnswerCardProps {
   mismatches?: AnswerMismatch[];
   unknownRefs?: string[];
   verifiedMetricsCount?: number;
+  passedChecksCount?: number;
+  failedChecksCount?: number;
   validRefsCount?: number;
   verificationStatus?: string;
   deterministicScore?: number;
@@ -311,8 +313,10 @@ export function AnswerCard(props: AnswerCardProps) {
             <div className="rounded-[5px] border border-[var(--border)] bg-[var(--bg)] px-3 py-2">
               <dt className="font-mono text-[11px] uppercase text-[var(--text-muted)]">Checks</dt>
               <dd className="tabular-nums mt-0.5 font-mono text-[var(--text-primary)]">
-                {props.verifiedMetricsCount ?? 0} matched · {mismatches.length} mismatch ·{" "}
-                {props.createdAt ? `${formatTime(props.createdAt)} UTC` : "—"}
+                {props.passedChecksCount != null
+                  ? `${props.passedChecksCount} passed · ${props.failedChecksCount ?? 0} failed`
+                  : `${props.verifiedMetricsCount ?? 0} matched · ${mismatches.length} mismatch`}{" "}
+                · {props.createdAt ? `${formatTime(props.createdAt)} UTC` : "—"}
               </dd>
             </div>
           </dl>

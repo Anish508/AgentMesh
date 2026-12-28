@@ -221,8 +221,11 @@ async def run_verification_agent(
                 {
                     "task": task_description[:600],
                     "research_summary": research.summary[:600],
+                    "evidence_refs": sorted(valid_refs & cited)[:20],
                     "risk_summary": risk.summary[:600],
+                    "key_metrics": [m.model_dump() for m in risk.key_metrics[:6]],
                     "recommendations": risk.recommendations[:4],
+                    "passed_checks": [c.check_name for c in passed],
                     "failed": [c.check_name for c in failed],
                 },
                 separators=(",", ":"),

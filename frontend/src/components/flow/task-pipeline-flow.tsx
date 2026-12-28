@@ -100,7 +100,7 @@ export function TaskPipelineFlow({
     const verDone = (timeline?.verifications.length ?? 0) > 0;
 
     const specs: Array<{ id: string; label: string; meta: string; state: StepState }> = [
-      { id: "task", label: "Task Submitted", meta: timeline?.task.domain ?? "supply-chain", state: resolveState(0) },
+      { id: "task", label: "Task Submitted", meta: timeline?.task.domain ?? "any dataset", state: resolveState(0) },
       {
         id: "discovery",
         label: "Discovery Engine",
@@ -116,7 +116,7 @@ export function TaskPipelineFlow({
       {
         id: "risk",
         label: "Risk Analysis",
-        meta: riskOut ? "Math computed" : "SKU impact + risk",
+        meta: riskOut ? "Metrics computed" : "drivers + risk + actions",
         state: riskOut ? "done" : resolveState(3),
       },
       {
