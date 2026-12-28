@@ -25,7 +25,8 @@ class Settings(BaseSettings):
     """Typed environment settings shared by local dev and Vercel serverless."""
 
     model_config = SettingsConfigDict(
-        env_file=(".env", "../.env.local", "../.env"),
+        # Lowest -> highest priority so backend/.env always wins over root .env.local
+        env_file=("../.env", "../.env.local", ".env"),
         env_file_encoding="utf-8",
         extra="ignore",
         case_sensitive=False,
