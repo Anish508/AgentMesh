@@ -321,6 +321,8 @@ export default function ReputationPage() {
                   </div>
                 </div>
                 <input
+                  id="review-comment"
+                  name="comment"
                   value={comment}
                   onChange={(e) => setComment(e.target.value)}
                   placeholder="Optional review note"
@@ -353,10 +355,10 @@ export default function ReputationPage() {
             {loading && events.length === 0 ? (
               <TableSkeleton rows={4} cols={6} />
             ) : (
-              <div className="max-h-[420px] overflow-auto">
-                <table className="w-full text-left text-[13.5px]">
+              <div className="max-h-[420px] overflow-x-auto overflow-y-auto">
+                <table className="w-full min-w-[760px] text-left text-[13.5px]">
                   <thead className="sticky top-0 z-10 bg-[var(--table-head)]">
-                    <tr className="border-b border-[var(--border)] font-mono text-[12px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                    <tr className="border-b border-[var(--border)] text-[12px] font-medium text-[var(--text-muted)]">
                       <th className="px-4 py-2">Agent / ID</th>
                       <th className="px-3 py-2">Event Type</th>
                       <th className="px-3 py-2">Delta</th>
@@ -423,10 +425,10 @@ export default function ReputationPage() {
             {loading && reviews.length === 0 ? (
               <TableSkeleton rows={4} cols={5} />
             ) : (
-              <div className="max-h-[420px] overflow-auto">
-                <table className="w-full text-left text-[13.5px]">
+              <div className="max-h-[420px] overflow-x-auto overflow-y-auto">
+                <table className="w-full min-w-[720px] text-left text-[13.5px]">
                   <thead className="sticky top-0 z-10 bg-[var(--table-head)]">
-                    <tr className="border-b border-[var(--border)] font-mono text-[12px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                    <tr className="border-b border-[var(--border)] text-[12px] font-medium text-[var(--text-muted)]">
                       <th className="px-4 py-2">Reviewer → Subject</th>
                       <th className="px-3 py-2">Rating</th>
                       <th className="px-3 py-2">Status</th>

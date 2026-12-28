@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useTheme } from "next-themes";
-import { ArrowUpRight, RefreshCw } from "lucide-react";
+import { ArrowRight, ArrowUpRight, RefreshCw } from "lucide-react";
 import {
   Bar,
   BarChart,
@@ -190,6 +190,51 @@ export default function OverviewPage() {
       <div className="space-y-4">
         {error && <ErrorBanner message={error} onRetry={() => void loadAll()} />}
 
+        {/* 60-Second Guided Demo Flow */}
+        <section aria-label="60-second demo flow" className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            {
+              step: "1. Pick dataset",
+              note: "Attach CSV/JSON or upload your own.",
+              href: "/orchestration",
+            },
+            {
+              step: "2. Run 3-agent task",
+              note: "Watch live signed handoffs over SSE.",
+              href: "/orchestration",
+            },
+            {
+              step: "3. Execute 3 attack drills",
+              note: "Impersonation, Sybil reviews, Bad Work.",
+              href: "/security",
+            },
+            {
+              step: "4. Verify ledger & stop",
+              note: "Inspect Audit Logs and emergency stop.",
+              href: "/audit",
+            },
+          ].map((item) => (
+            <Link
+              key={item.step}
+              href={item.href}
+              className="group flex items-center justify-between gap-3 rounded-[6px] bg-[var(--surface)] px-4 py-3 transition-colors hover:bg-[var(--surface-elevated)]"
+            >
+              <div className="min-w-0">
+                <p className="tabular-nums font-mono text-[12.5px] font-medium text-[var(--accent-text)]">
+                  {item.step}
+                </p>
+                <p className="mt-0.5 truncate text-[12.5px] text-[var(--text-secondary)]">
+                  {item.note}
+                </p>
+              </div>
+              <ArrowRight
+                className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)] transition-transform group-hover:translate-x-0.5 group-hover:text-[var(--text-primary)]"
+                strokeWidth={1.5}
+              />
+            </Link>
+          ))}
+        </section>
+
         {/* Single-row segmented metric bar */}
         {loading && !stats ? (
           <MetricStripSkeleton count={7} />
@@ -200,7 +245,7 @@ export default function OverviewPage() {
           >
             {metrics.map((m) => (
               <div key={m.label} className="px-4 py-3">
-                <p className="font-mono text-[11.5px] font-medium uppercase tracking-wider text-[var(--text-secondary)]">
+                <p className="text-[12px] font-medium text-[var(--text-secondary)]">
                   {m.label}
                 </p>
                 <p
@@ -341,9 +386,9 @@ export default function OverviewPage() {
                 </div>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-[13.5px]">
+                  <table className="w-full min-w-[600px] text-left text-[13.5px]">
                     <thead className="sticky top-0 z-10 bg-[var(--table-head)]">
-                      <tr className="border-b border-[var(--border)] font-mono text-[11.5px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                      <tr className="border-b border-[var(--border)] text-[12px] font-medium text-[var(--text-muted)]">
                         <th className="px-4 py-2">Event</th>
                         <th className="px-3 py-2">Severity</th>
                         <th className="px-3 py-2">Summary</th>

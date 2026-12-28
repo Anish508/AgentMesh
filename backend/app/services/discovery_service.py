@@ -28,6 +28,8 @@ from app.schemas.orchestration import (
 )
 from app.services.redis_service import get_redis_service
 
+# Live-call tunable rule: adjust status scores here or default weights in
+# app/schemas/orchestration.py (`DiscoveryWeights`: 0.40 cap, 0.30 rep, 0.15 avail, 0.15 perm).
 AVAILABILITY_SCORES: dict[str, float] = {
     AvailabilityStatus.AVAILABLE.value: 100.0,
     AvailabilityStatus.BUSY.value: 45.0,

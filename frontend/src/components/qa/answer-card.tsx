@@ -50,24 +50,34 @@ function CitationChip({
   refId: string;
   onClick?: (refId: string) => void;
 }) {
-  const clean = refId.replace(/^\[|\]$/g, "").trim();
-  if (!clean) return null;
-  if (!onClick) {
-    return (
-      <span className="inline-flex items-center rounded-[4px] border border-[var(--border)] bg-[var(--surface-elevated)] px-1.5 py-0.5 font-mono text-[11.5px] text-[var(--text-secondary)]">
-        {clean}
-      </span>
-    );
-  }
+  const parts = refId
+    .split(/[,;\s]+/)
+    .map((r) => r.replace(/^\[|\]$/g, "").trim())
+    .filter(Boolean);
+  if (parts.length === 0) return null;
   return (
-    <button
-      type="button"
-      onClick={() => onClick(clean)}
-      title={`View source record ${clean}`}
-      className="inline-flex items-center rounded-[4px] border border-[var(--accent-border)] bg-[var(--accent-soft)] px-1.5 py-0.5 font-mono text-[11.5px] font-medium text-[var(--accent-text)] transition-opacity hover:opacity-80"
-    >
-      {clean}
-    </button>
+    <>
+      {parts.map((clean) =>
+        onClick ? (
+          <button
+            key={clean}
+            type="button"
+            onClick={() => onClick(clean)}
+            title={`View source record ${clean}`}
+            className="inline-flex items-center rounded-[4px] border border-[var(--accent-border)] bg-[var(--accent-soft)] px-1.5 py-0.5 font-mono text-[11.5px] font-medium text-[var(--accent-text)] transition-opacity hover:opacity-80"
+          >
+            {clean}
+          </button>
+        ) : (
+          <span
+            key={clean}
+            className="inline-flex items-center rounded-[4px] border border-[var(--border)] bg-[var(--surface-elevated)] px-1.5 py-0.5 font-mono text-[11.5px] text-[var(--text-secondary)]"
+          >
+            {clean}
+          </span>
+        )
+      )}
+    </>
   );
 }
 
@@ -135,8 +145,8 @@ export function AnswerCard(props: AnswerCardProps) {
         <div className="space-y-5 p-5">
           {/* Direct Answer */}
           <div>
-            <p className="font-mono text-[11.5px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
-              Direct Answer
+            <p className="text-[12px] font-medium text-[var(--text-muted)]">
+              Direct answer
             </p>
             <p className="mt-1.5 text-[15px] leading-[1.65] text-[var(--text-primary)]">
               {props.directAnswer}
@@ -159,7 +169,9 @@ export function AnswerCard(props: AnswerCardProps) {
                   {props.onClickCitation && (
                     <span className="ml-1 inline-flex gap-1">
                       <CitationChip refId={mm.cited_ref} onClick={props.onClickCitation} />
-                      <CitationChip refId={mm.suggested_ref} onClick={props.onClickCitation} />
+                      {mm.suggested_ref && (
+                        <CitationChip refId={mm.suggested_ref} onClick={props.onClickCitation} />
+                      )}
                     </span>
                   )}
                 </p>
@@ -175,8 +187,8 @@ export function AnswerCard(props: AnswerCardProps) {
           {/* Key Metrics */}
           {props.metrics && props.metrics.length > 0 && (
             <div>
-              <p className="mb-2 font-mono text-[11.5px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
-                Key Figures
+              <p className="mb-2 text-[12px] font-medium text-[var(--text-muted)]">
+                Key figures
               </p>
               <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
                 {props.metrics.map((m, i) => (
@@ -207,8 +219,8 @@ export function AnswerCard(props: AnswerCardProps) {
           {/* Key Takeaways with inline clickable citations */}
           {props.takeaways && props.takeaways.length > 0 && (
             <div>
-              <p className="mb-2 font-mono text-[11.5px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
-                Key Takeaways
+              <p className="mb-2 text-[12px] font-medium text-[var(--text-muted)]">
+                Key takeaways
               </p>
               <ul className="space-y-2 text-[14px] leading-6 text-[var(--text-secondary)]">
                 {props.takeaways.map((t, i) => (
@@ -232,8 +244,8 @@ export function AnswerCard(props: AnswerCardProps) {
           {/* Recommended Next Steps */}
           {props.recommendations && props.recommendations.length > 0 && (
             <div>
-              <p className="mb-2 font-mono text-[11.5px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
-                Recommended Next Steps
+              <p className="mb-2 text-[12px] font-medium text-[var(--text-muted)]">
+                Recommended next steps
               </p>
               <ol className="space-y-1.5 rounded-[6px] border border-[var(--border)] bg-[var(--bg)] px-4 py-3 text-[13.5px] text-[var(--text-primary)]">
                 {props.recommendations.map((rec, i) => (
@@ -278,15 +290,22 @@ export function AnswerCard(props: AnswerCardProps) {
               </dd>
             </div>
             <div className="rounded-[5px] border border-[var(--border)] bg-[var(--bg)] px-3 py-2">
-              <dt className="font-mono text-[11px] uppercase text-[var(--text-muted)]">Tokens (in / out)</dt>
+              <dt className="text-[11px] font-medium text-[var(--text-muted)]">Tokens (in / out)</dt>
               <dd className="tabular-nums mt-0.5 font-mono text-[var(--text-primary)]">
-                {props.inputTokens ?? "—"} / {props.outputTokens ?? "—"}
+                {props.inputTokens != null || props.outputTokens != null
+                  ? `${props.inputTokens ?? "—"} / ${props.outputTokens ?? "—"}`
+                  : isDeep
+                    ? "See task telemetry"
+                    : "— / —"}
               </dd>
             </div>
             <div className="rounded-[5px] border border-[var(--border)] bg-[var(--bg)] px-3 py-2">
-              <dt className="font-mono text-[11px] uppercase text-[var(--text-muted)]">Latency</dt>
+              <dt className="text-[11px] font-medium text-[var(--text-muted)]">Latency &amp; Cache</dt>
               <dd className="tabular-nums mt-0.5 font-mono text-[var(--text-primary)]">
-                {props.latencyMs ?? 0} ms{props.cacheHit ? " (cached)" : ""}
+                {isDeep && !props.latencyMs
+                  ? "Multi-stage SSE"
+                  : `${props.latencyMs ?? 0} ms`}{" "}
+                · {props.cacheHit ? "Cache: Hit" : "Cache: Miss"}
               </dd>
             </div>
             <div className="rounded-[5px] border border-[var(--border)] bg-[var(--bg)] px-3 py-2">

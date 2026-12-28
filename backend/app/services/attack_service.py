@@ -104,7 +104,7 @@ async def _ensure_test_agent(
 
 
 def inspect_password_code_deterministically(code: str) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    """Safe AST + pattern verification (ZERO exec/eval) for the Bad Work attack."""
+    """Live-call tunable AST + static checks (zero exec/eval) for Bad Work verification."""
     passed: list[dict[str, Any]] = []
     failed: list[dict[str, Any]] = []
 

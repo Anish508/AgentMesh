@@ -37,6 +37,31 @@ def test_cross_check_catches_row_value_swap() -> None:
     assert result["has_warnings"] is True
 
 
+def test_cross_check_catches_cross_column_collision_and_splits_joined_refs() -> None:
+    raw = (
+        b"id,staff_on_duty,left_without_seen\n"
+        b"ed_002,7,4\n"
+        b"ed_006,4,6\n"
+        b"ed_008,5,3\n"
+    )
+    artifact = process_raw_dataset(raw, filename="ed.csv", content_type="text/csv")
+    result = cross_check_row_values(
+        key_metrics=[
+            # 4 exists in ed_002.left_without_seen, NOT ed_002.staff_on_duty (7).
+            {"metric": "Minimum Staff on Duty", "value": "4", "evidence_ref": "ed_002"},
+        ],
+        cited_refs=["ed_006,ed_008", "ed_002"],
+        processed=artifact,
+    )
+    assert result["unknown_refs"] == []
+    assert result["cited_refs"] == ["ed_002", "ed_006", "ed_008"]
+    assert len(result["value_mismatches"]) == 1
+    mm = result["value_mismatches"][0]
+    assert mm["cited_ref"] == "ed_002"
+    assert mm["field"] == "staff_on_duty"
+    assert mm["suggested_ref"] == "ed_006"
+
+
 def test_suggested_questions_lookup_and_markdown_export() -> None:
     artifact = _sample_saas_artifact()
     qs = generate_suggested_questions(artifact)

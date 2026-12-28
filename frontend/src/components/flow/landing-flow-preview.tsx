@@ -49,7 +49,7 @@ function PreviewNode({ data }: NodeProps<Node<PreviewNodeData>>) {
         />
       )}
       <div className="flex items-center justify-between gap-2">
-        <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+        <span className="text-[12px] font-medium text-[var(--text-muted)]">
           {data.step}
         </span>
         <span className={`h-2 w-2 rounded-full ${dotColor}`} />
@@ -92,9 +92,9 @@ export function LandingFlowPreview() {
       position: { x: 0, y: 20 },
       draggable: false,
       data: {
-        step: "01 · Agent",
+        step: "Stage 1 · Research",
         title: "Research Agent",
-        detail: "Gathers evidence and cites structured source records.",
+        detail: "Gathers evidence and cites structured source records from your data.",
         keyTag: "key:ed25519 · rep 50.0+",
         tone: "neutral",
         hasTarget: false,
@@ -104,13 +104,13 @@ export function LandingFlowPreview() {
     {
       id: "risk",
       type: "preview",
-      position: { x: 460, y: 20 },
+      position: { x: 470, y: 20 },
       draggable: false,
       data: {
-        step: "02 · Agent",
+        step: "Stage 2 · Analysis",
         title: "Risk Analysis",
-        detail: "Computes affected SKUs, revenue exposure, and mitigations.",
-        keyTag: "key:ed25519 · math-checked",
+        detail: "Analyzes attached datasets, quantifies key drivers and risks, and proposes mitigations.",
+        keyTag: "key:ed25519 · schema-checked",
         tone: "accent",
         hasTarget: true,
         hasSource: true,
@@ -119,10 +119,10 @@ export function LandingFlowPreview() {
     {
       id: "verification",
       type: "preview",
-      position: { x: 920, y: 20 },
+      position: { x: 940, y: 20 },
       draggable: false,
       data: {
-        step: "03 · Verifier",
+        step: "Stage 3 · Verifier",
         title: "Verification",
         detail: "Audits formulas and citations before updating the ledger.",
         keyTag: "deterministic rules + ledger",

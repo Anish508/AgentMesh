@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { ChevronLeft, ChevronRight, Download, RefreshCw, Search } from "lucide-react";
 import { useAuth } from "@/components/auth/auth-provider";
 import { AppShell } from "@/components/shell/app-shell";
@@ -15,6 +16,7 @@ import {
 } from "@/components/ui/card";
 import { CopyButton } from "@/components/ui/copy-button";
 import { TableSkeleton } from "@/components/ui/data-loader";
+import { Drawer } from "@/components/ui/drawer";
 import { EmptyState, ErrorBanner } from "@/components/ui/empty-state";
 import { JsonDisclosure } from "@/components/ui/json-disclosure";
 import { useToast } from "@/components/ui/toast";
@@ -31,6 +33,7 @@ export default function AuditPage() {
   const [actorFilter, setActorFilter] = useState("");
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
+  const [selectedLog, setSelectedLog] = useState<AuditLogItem | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
 
@@ -122,6 +125,8 @@ export default function AuditPage() {
               strokeWidth={1.5}
             />
             <input
+              id="audit-search"
+              name="audit-search"
               value={query}
               onChange={(e) => {
                 setQuery(e.target.value);
@@ -166,20 +171,24 @@ export default function AuditPage() {
                 />
               </div>
             ) : (
-              <div className="max-h-[600px] overflow-auto">
-                <table className="w-full text-left text-[13.5px]">
+              <div className="max-h-[600px] overflow-x-auto overflow-y-auto">
+                <table className="w-full min-w-[780px] text-left text-[13.5px]">
                   <thead className="sticky top-0 z-10 bg-[var(--table-head)]">
-                    <tr className="border-b border-[var(--border)] font-mono text-[12px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                    <tr className="border-b border-[var(--border)] text-[12px] font-medium text-[var(--text-muted)]">
                       <th className="px-4 py-2">Timestamp (UTC)</th>
                       <th className="px-3 py-2">Actor</th>
                       <th className="px-3 py-2">Action</th>
                       <th className="px-3 py-2">Entity / Task</th>
-                      <th className="px-4 py-2">Details</th>
+                      <th className="px-4 py-2 text-right">Details</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--border-subtle)]">
                     {slice.map((log) => (
-                      <tr key={log.id} className="align-top hover:bg-[var(--surface-hover)]">
+                      <tr
+                        key={log.id}
+                        onClick={() => setSelectedLog(log)}
+                        className="cursor-pointer align-top hover:bg-[var(--surface-hover)]"
+                      >
                         <td className="tabular-nums px-4 py-2.5 font-mono text-[12px] whitespace-nowrap text-[var(--text-muted)]">
                           {formatDateTime(log.created_at)}
                         </td>
@@ -205,14 +214,26 @@ export default function AuditPage() {
                         <td className="px-3 py-2.5 font-mono text-[12px] text-[var(--text-secondary)]">
                           <p>{log.entity_type}</p>
                           {log.task_id && (
-                            <div className="mt-1 flex items-center gap-1.5 text-[var(--text-muted)]">
+                            <div
+                              className="mt-1 flex items-center gap-1.5 text-[var(--text-muted)]"
+                              onClick={(e) => e.stopPropagation()}
+                            >
                               <span>task:{shortId(log.task_id, 8)}</span>
                               <CopyButton value={log.task_id} />
                             </div>
                           )}
                         </td>
-                        <td className="min-w-[240px] max-w-md px-4 py-2.5">
-                          <JsonDisclosure label="Inspect details" data={log.details} />
+                        <td
+                          className="px-4 py-2.5 text-right"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => setSelectedLog(log)}
+                          >
+                            Inspect
+                          </Button>
                         </td>
                       </tr>
                     ))}
@@ -249,6 +270,58 @@ export default function AuditPage() {
           </div>
         )}
       </div>
+
+      {/* Unified Slide-Over Audit Inspector Drawer */}
+      <Drawer
+        open={Boolean(selectedLog)}
+        onClose={() => setSelectedLog(null)}
+        title={selectedLog?.action ?? ""}
+        subtitle={
+          selectedLog ? `${formatDateTime(selectedLog.created_at)} UTC · ${selectedLog.actor_type}` : undefined
+        }
+      >
+        {selectedLog && (
+          <div className="space-y-4 text-[13.5px]">
+            <dl className="grid grid-cols-2 gap-3 rounded-[6px] bg-[var(--bg)] p-3.5">
+              <div>
+                <dt className="text-[12px] text-[var(--text-muted)]">Actor</dt>
+                <dd className="mt-0.5 font-mono text-[13px] text-[var(--text-primary)]">
+                  {selectedLog.actor_id ?? "system"}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[12px] text-[var(--text-muted)]">Entity type</dt>
+                <dd className="mt-0.5 font-mono text-[13px] text-[var(--text-primary)]">
+                  {selectedLog.entity_type}
+                </dd>
+              </div>
+              <div className="col-span-2">
+                <dt className="text-[12px] text-[var(--text-muted)]">Entity ID</dt>
+                <dd className="mt-0.5 flex items-center gap-2 font-mono text-[12.5px] text-[var(--text-secondary)]">
+                  <span className="break-all">{selectedLog.entity_id ?? "—"}</span>
+                  {selectedLog.entity_id && <CopyButton value={selectedLog.entity_id} />}
+                </dd>
+              </div>
+              {selectedLog.task_id && (
+                <div className="col-span-2">
+                  <dt className="text-[12px] text-[var(--text-muted)]">Linked task</dt>
+                  <dd className="mt-0.5 flex flex-wrap items-center gap-2 font-mono text-[12.5px]">
+                    <span className="text-[var(--text-primary)]">{selectedLog.task_id}</span>
+                    <CopyButton value={selectedLog.task_id} />
+                    <Link
+                      href="/tasks"
+                      className="font-sans text-[12.5px] font-medium text-[var(--accent-text)] hover:underline"
+                    >
+                      Open Task Orchestration →
+                    </Link>
+                  </dd>
+                </div>
+              )}
+            </dl>
+            <JsonDisclosure label="Structured details JSON" data={selectedLog.details} defaultOpen />
+          </div>
+        )}
+      </Drawer>
     </AppShell>
   );
 }

@@ -10,7 +10,6 @@ import {
   Square,
   Trash2,
   Upload,
-  X,
   XCircle,
 } from "lucide-react";
 import { useAuth } from "@/components/auth/auth-provider";
@@ -29,6 +28,7 @@ import {
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { CopyButton } from "@/components/ui/copy-button";
 import { DataLoader, TableSkeleton } from "@/components/ui/data-loader";
+import { Drawer } from "@/components/ui/drawer";
 import { EmptyState, ErrorBanner } from "@/components/ui/empty-state";
 import { JsonDisclosure } from "@/components/ui/json-disclosure";
 import { useToast } from "@/components/ui/toast";
@@ -372,26 +372,44 @@ export default function TasksPage() {
 
   const activeStatus = timeline?.task.status ?? liveStatus;
 
+  const handleQuickDataset = (matchText: string, defaultTitle: string, defaultObjective: string) => {
+    const found = readyDatasets.find((d) =>
+      d.name.toLowerCase().includes(matchText.toLowerCase())
+    );
+    if (!found) {
+      notify(
+        "info",
+        "Dataset not uploaded yet",
+        `Upload "${matchText}" on the left to attach it dynamically.`
+      );
+      return;
+    }
+    setSelectedDatasetId(found.id);
+    setDomain(found.domain || "general");
+    setTitle((prev) => prev || defaultTitle);
+    setDescription((prev) => prev || defaultObjective);
+    notify("success", "Dataset attached", `${found.name} selected for the 3-agent run.`);
+  };
+
   const renderFlowSelection = () => {
     if (!selectedFlowId || !selectedFlowKind) return null;
+    const closeDrawer = () => {
+      setSelectedFlowId(null);
+      setSelectedFlowKind(null);
+    };
+
     if (!timeline) {
       return (
-        <div className="flex items-center justify-between rounded-[5px] border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2.5 text-[13.5px] text-[var(--text-secondary)]">
-          <span>
-            Selected <span className="font-mono text-[var(--text-primary)]">{selectedFlowId}</span> — launch a run or inspect a completed task to load structured stage data.
-          </span>
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => {
-              setSelectedFlowId(null);
-              setSelectedFlowKind(null);
-            }}
-            aria-label="Close inspector"
-          >
-            <X className="h-3.5 w-3.5" strokeWidth={1.5} />
-          </Button>
-        </div>
+        <Drawer
+          open
+          onClose={closeDrawer}
+          title={`Stage: ${selectedFlowId}`}
+          subtitle="No execution loaded yet"
+        >
+          <p className="text-[13.5px] text-[var(--text-secondary)]">
+            Launch a 3-agent run or click <strong className="text-[var(--text-primary)]">Inspect</strong> on a task in Task Execution History to inspect signed envelopes, outputs, verification checks, and reputation deltas.
+          </p>
+        </Drawer>
       );
     }
 
@@ -402,29 +420,23 @@ export default function TasksPage() {
       );
       const msgs = matching.length > 0 ? matching : timeline.messages;
       return (
-        <div className="space-y-2.5 rounded-[5px] border border-[var(--border)] bg-[var(--bg)] p-3.5 text-[13.5px]">
-          <div className="flex items-center justify-between gap-2">
-            <p className="font-mono text-[12px] font-medium uppercase tracking-wider text-[var(--text-primary)]">
-              Edge Envelope Inspector · {selectedFlowId}
-            </p>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => {
-                setSelectedFlowId(null);
-                setSelectedFlowKind(null);
-              }}
-              aria-label="Close edge inspector"
-            >
-              <X className="h-3.5 w-3.5" strokeWidth={1.5} />
-            </Button>
-          </div>
+        <Drawer
+          open
+          onClose={closeDrawer}
+          title="Signed Envelope Inspector"
+          subtitle={`route: ${selectedFlowId} · ${msgs.length} message(s)`}
+        >
           {msgs.length === 0 ? (
-            <p className="text-[var(--text-secondary)]">No signed messages recorded for this task yet.</p>
+            <p className="text-[13.5px] text-[var(--text-secondary)]">
+              No signed messages recorded for this task yet.
+            </p>
           ) : (
-            <div className="space-y-2">
+            <div className="space-y-3 text-[13.5px]">
               {msgs.map((m) => (
-                <div key={m.message_id} className="space-y-1.5 rounded-[4px] border border-[var(--border)] bg-[var(--surface)] p-2.5">
+                <div
+                  key={m.message_id}
+                  className="space-y-2 rounded-[6px] bg-[var(--bg)] p-3.5"
+                >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5">
                       <span className="font-mono font-medium text-[var(--text-primary)]">
@@ -434,23 +446,32 @@ export default function TasksPage() {
                     </div>
                     <StatusDot
                       tone={m.signature_verified && !m.rejected_reason ? "success" : "danger"}
-                      label={m.signature_verified && !m.rejected_reason ? "Ed25519 Verified" : "Rejected"}
+                      label={
+                        m.signature_verified && !m.rejected_reason
+                          ? "signature_status: verified"
+                          : "signature_status: rejected"
+                      }
                     />
                   </div>
                   <p className="font-mono text-[12px] text-[var(--text-muted)]">
-                    key: {m.signing_key_id ?? "—"} · {formatTime(m.timestamp)} UTC
+                    key_fingerprint: {m.signing_key_id ?? "—"} · {formatTime(m.timestamp)} UTC
                   </p>
-                  <JsonDisclosure label="Signed payload" data={m.payload} />
+                  {m.rejected_reason && (
+                    <p className="rounded-[4px] bg-[var(--danger-soft)] px-2.5 py-1.5 text-[12px] text-[var(--danger-text)]">
+                      {m.rejected_reason}
+                    </p>
+                  )}
+                  <JsonDisclosure label="Signed payload JSON" data={m.payload} defaultOpen />
                 </div>
               ))}
             </div>
           )}
-        </div>
+        </Drawer>
       );
     }
 
     let content: unknown = timeline.task;
-    let label = "Stage Detail";
+    let label = "Submitted Task Specification";
     if (selectedFlowId === "discovery") {
       label = "Discovery Assignments";
       content = timeline.assignments;
@@ -461,35 +482,41 @@ export default function TasksPage() {
       label = "Risk & Impact Analysis Output";
       content = timeline.outputs.filter((o) => o.agent_role === "risk_analysis");
     } else if (selectedFlowId === "verification") {
-      label = "Independent Verification Checks";
+      label = "Verification Checks";
       content = timeline.verifications;
     } else if (selectedFlowId === "report") {
-      label = "Final Report & Reputation Ledger Deltas";
-      content = { final_report: timeline.task.final_report, reputation_events: timeline.reputation_events };
-    } else {
-      label = "Submitted Task Specification";
+      label = "Final Report & Reputation Deltas";
+      content = {
+        final_report: timeline.task.final_report,
+        reputation_events: timeline.reputation_events,
+      };
     }
 
     return (
-      <div className="space-y-2 rounded-[5px] border border-[var(--border)] bg-[var(--bg)] p-3.5 text-[13.5px]">
-        <div className="flex items-center justify-between">
-          <p className="font-mono text-[12px] font-medium uppercase tracking-wider text-[var(--text-primary)]">
-            {label}
-          </p>
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => {
-              setSelectedFlowId(null);
-              setSelectedFlowKind(null);
-            }}
-            aria-label="Close node inspector"
-          >
-            <X className="h-3.5 w-3.5" strokeWidth={1.5} />
-          </Button>
+      <Drawer
+        open
+        onClose={closeDrawer}
+        title={label}
+        subtitle={`task: ${shortId(timeline.task.id, 12)} · stage: ${selectedFlowId}`}
+      >
+        <div className="space-y-4 text-[13.5px]">
+          {selectedFlowId === "report" && timeline.reputation_events.length > 0 && (
+            <div className="divide-y divide-[var(--border-subtle)] rounded-[6px] bg-[var(--bg)]">
+              {timeline.reputation_events.map((ev, i) => (
+                <div key={i} className="flex items-center justify-between gap-2 px-3.5 py-2.5">
+                  <span className="font-mono text-[12px] text-[var(--text-secondary)]">
+                    {ev.event_type}
+                  </span>
+                  <span className="tabular-nums font-mono text-[12.5px] font-medium text-[var(--text-primary)]">
+                    {ev.previous_score} → {ev.new_score} ({ev.delta >= 0 ? `+${ev.delta}` : ev.delta})
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+          <JsonDisclosure label={`Structured ${selectedFlowId} JSON`} data={content} defaultOpen />
         </div>
-        <JsonDisclosure label={`Inspect ${selectedFlowId} JSON`} data={content} defaultOpen />
-      </div>
+      </Drawer>
     );
   };
 
@@ -876,10 +903,47 @@ export default function TasksPage() {
               {discovering ? (
                 <DataLoader compact label="Scoring registered agents…" />
               ) : discoveryResults.length === 0 ? (
-                <EmptyState
-                  title="No discovery query run"
-                  description="Preview Discovery to inspect deterministic ranking scores and hard permission eligibility."
-                />
+                <div className="space-y-3">
+                  <EmptyState
+                    title="No discovery query run"
+                    description="Preview Discovery to inspect deterministic ranking scores, or attach a starter dataset immediately."
+                  />
+                  <div className="flex flex-wrap justify-center gap-2">
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() =>
+                        handleQuickDataset(
+                          "ED Wait-Time",
+                          "Analyze ED wait-time spikes and staffing bottlenecks",
+                          "Identify the worst wait-time shifts, root causes, and concrete staffing actions."
+                        )
+                      }
+                    >
+                      Load ED Wait-Time Log
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() =>
+                        handleQuickDataset(
+                          "Q4 SaaS Churn",
+                          "Identify Q4 SaaS churn drivers and retention actions",
+                          "Quantify MRR exposure, lowest CSAT tickets, root causes, and prioritized mitigations."
+                        )
+                      }
+                    >
+                      Load Q4 SaaS Churn
+                    </Button>
+                    <Button
+                      size="sm"
+                      onClick={() => void handleDiscover()}
+                      disabled={discovering}
+                    >
+                      Preview Discovery
+                    </Button>
+                  </div>
+                </div>
               ) : (
                 discoveryResults.map((c) => (
                   <div
@@ -1063,10 +1127,10 @@ export default function TasksPage() {
             {loadingTasks && tasks.length === 0 ? (
               <TableSkeleton rows={4} cols={5} />
             ) : (
-              <div className="max-h-[480px] overflow-auto">
-                <table className="w-full text-left text-[13.5px]">
+              <div className="max-h-[480px] overflow-x-auto overflow-y-auto">
+                <table className="w-full min-w-[720px] text-left text-[13.5px]">
                   <thead className="sticky top-0 z-10 bg-[var(--table-head)]">
-                    <tr className="border-b border-[var(--border)] font-mono text-[12px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                    <tr className="border-b border-[var(--border)] text-[12px] font-medium text-[var(--text-muted)]">
                       <th className="px-4 py-2.5">Task / ID</th>
                       <th className="px-3 py-2.5">Domain</th>
                       <th className="px-3 py-2.5">Status</th>

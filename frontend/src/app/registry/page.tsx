@@ -200,6 +200,8 @@ export default function RegistryPage() {
               strokeWidth={1.5}
             />
             <input
+              id="registry-search"
+              name="registry-search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search name, handle, ID, capability…"
@@ -250,10 +252,10 @@ export default function RegistryPage() {
                 />
               </div>
             ) : (
-              <div className="max-h-[640px] overflow-auto">
-                <table className="w-full text-left text-[13.5px]">
+              <div className="max-h-[640px] overflow-x-auto overflow-y-auto">
+                <table className="w-full min-w-[820px] text-left text-[13.5px]">
                   <thead className="sticky top-0 z-10 bg-[var(--table-head)]">
-                    <tr className="border-b border-[var(--border)] font-mono text-[12px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                    <tr className="border-b border-[var(--border)] text-[12px] font-medium text-[var(--text-muted)]">
                       <th className="px-4 py-2">
                         <button
                           type="button"
@@ -579,10 +581,12 @@ export default function RegistryPage() {
       >
         <form onSubmit={handleRegister} className="space-y-3.5 text-[13.5px]">
           <div className="space-y-1">
-            <label className="font-mono text-[12px] uppercase tracking-wider text-[var(--text-secondary)]">
+            <label htmlFor="reg-handle" className="text-[12px] font-medium text-[var(--text-secondary)]">
               Handle
             </label>
             <input
+              id="reg-handle"
+              name="handle"
               required
               value={handle}
               onChange={(e) => setHandle(e.target.value)}
@@ -591,10 +595,12 @@ export default function RegistryPage() {
             />
           </div>
           <div className="space-y-1">
-            <label className="font-mono text-[12px] uppercase tracking-wider text-[var(--text-secondary)]">
-              Display Name
+            <label htmlFor="reg-name" className="text-[12px] font-medium text-[var(--text-secondary)]">
+              Display name
             </label>
             <input
+              id="reg-name"
+              name="name"
               required
               value={name}
               onChange={(e) => setName(e.target.value)}

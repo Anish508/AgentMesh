@@ -379,12 +379,54 @@ export default function AskDataPage() {
                 <div className="space-y-4 py-6">
                   <div className="text-center">
                     <p className="text-[16px] font-semibold text-[var(--text-primary)]">
-                      Ask anything about {activeThread?.dataset_name ?? datasets.find((d) => d.id === selectedDatasetId)?.name ?? "your data"}
+                      Ask anything about{" "}
+                      {activeThread?.dataset_name ??
+                        datasets.find((d) => d.id === selectedDatasetId)?.name ??
+                        "your data"}
                     </p>
                     <p className="mt-1 text-[13.5px] text-[var(--text-secondary)]">
-                      Every answer cites exact source rows you can click to inspect—and numeric swaps are flagged automatically.
+                      Every answer cites exact source rows you can click to inspect. Numeric swaps are flagged automatically.
                     </p>
                   </div>
+
+                  {!activeThread && datasets.length > 0 && canMutate && (
+                    <div className="flex flex-wrap justify-center gap-2">
+                      {datasets
+                        .filter(
+                          (d) =>
+                            d.name.toLowerCase().includes("ed wait-time") ||
+                            d.name.toLowerCase().includes("saas churn")
+                        )
+                        .slice(0, 2)
+                        .map((d) => (
+                          <Button
+                            key={d.id}
+                            size="sm"
+                            variant="secondary"
+                            onClick={() => {
+                              setSelectedDatasetId(d.id);
+                              void handleNewThread(d.id);
+                            }}
+                          >
+                            Load {d.name}
+                          </Button>
+                        ))}
+                      {datasets.length > 0 &&
+                        !datasets.some(
+                          (d) =>
+                            d.name.toLowerCase().includes("ed wait-time") ||
+                            d.name.toLowerCase().includes("saas churn")
+                        ) && (
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            onClick={() => void handleNewThread(datasets[0].id)}
+                          >
+                            Load {datasets[0].name}
+                          </Button>
+                        )}
+                    </div>
+                  )}
 
                   {activeThread && activeThread.suggested_questions.length > 0 && (
                     <div className="mx-auto grid max-w-2xl gap-2.5 sm:grid-cols-2">
@@ -474,6 +516,8 @@ export default function AskDataPage() {
               >
                 <div className="flex flex-col gap-2.5 sm:flex-row">
                   <input
+                    id="ask-question-input"
+                    name="question"
                     value={question}
                     onChange={(e) => setQuestion(e.target.value)}
                     placeholder="Ask a business question about this dataset…"

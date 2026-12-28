@@ -6,6 +6,25 @@ from typing import Any
 
 NUMBER_RE = re.compile(r"-?\d[\d,]*(?:\.\d+)?")
 SKIP_COLS = {"id", "record_id", "uuid", "index"}
+METRIC_STOPWORDS = {
+    "a", "an", "and", "at", "by", "for", "from", "in", "is", "max", "maximum",
+    "min", "minimum", "of", "on", "or", "peak", "per", "the", "to", "top", "with",
+    "highest", "lowest", "worst", "best", "score", "value", "rate", "level", "record",
+}
+
+
+def split_evidence_refs(raw: str | list[str] | None) -> list[str]:
+    """Normalize comma/semicolon-joined or bracketed evidence refs into distinct IDs."""
+    if not raw:
+        return []
+    items = [raw] if isinstance(raw, str) else list(raw)
+    out: list[str] = []
+    for item in items:
+        for part in re.split(r"[,;\s]+", str(item)):
+            clean = part.strip("[]").strip()
+            if clean:
+                out.append(clean)
+    return out
 
 
 def _parse_float(raw: str) -> float | None:
@@ -107,7 +126,7 @@ def cross_check_row_values(
     by_ref: dict[str, dict[str, str]] = {str(ch.get("ref", "")): ch for ch in chunks}
     valid_refs = set(by_ref.keys())
 
-    clean_cited = sorted({r.strip("[]").strip() for r in cited_refs if r and r.strip("[]").strip()})
+    clean_cited = sorted(set(split_evidence_refs(cited_refs)))
     unknown_refs = [r for r in clean_cited if r not in valid_refs]
 
     # Build numeric index across all rows for mismatch pinpointing
@@ -121,7 +140,8 @@ def cross_check_row_values(
     verified_metrics = 0
 
     for km in key_metrics:
-        ref = str(km.get("evidence_ref", "")).strip("[]").strip()
+        km_refs = split_evidence_refs(str(km.get("evidence_ref", "")))
+        ref = km_refs[0] if km_refs else ""
         val_str = str(km.get("value", "")).strip()
         metric_name = str(km.get("metric", "")).strip()
         if not ref or ref not in row_nums:
@@ -134,9 +154,56 @@ def cross_check_row_values(
             continue
 
         actual_map = row_nums[ref]
-        # Skip aggregate metrics (sum/mean/count/total/max/min across multiple rows)
+        # Skip aggregate metrics (sum/mean/count/total across multiple rows)
         lower_m = metric_name.lower()
         if any(tok in lower_m for tok in ("total", "sum", "average", "mean", "count", "aggregate")):
+            continue
+
+        name_tokens = {
+            tok for tok in re.findall(r"[a-z0-9]+", lower_m) if tok not in METRIC_STOPWORDS and len(tok) > 1
+        }
+        # Prefer columns whose names match the metric tokens to prevent cross-column false passes
+        # (e.g. "Minimum Staff on Duty: 4" accidentally matching `left_without_seen=4`).
+        scored_cols: list[tuple[int, str, float]] = []
+        for col, col_val in actual_map.items():
+            col_tokens = {t for t in col.lower().split("_") if t}
+            overlap = len(name_tokens & col_tokens)
+            if overlap > 0:
+                scored_cols.append((overlap, col, col_val))
+
+        if scored_cols:
+            max_overlap = max(s[0] for s in scored_cols)
+            best_cols = [(c, v) for ov, c, v in scored_cols if ov == max_overlap]
+            if any(abs(v - claimed) <= 0.01 for _, v in best_cols):
+                verified_metrics += 1
+                continue
+            target_col, ref_col_val = best_cols[0]
+            suggested_ref = ""
+            for other_ref, other_map in row_nums.items():
+                if other_ref == ref:
+                    continue
+                if target_col in other_map and abs(other_map[target_col] - claimed) <= 0.01:
+                    suggested_ref = other_ref
+                    break
+            detail = (
+                f"Metric '{metric_name}' cited {claimed:g} from [{ref}], "
+                f"but [{ref}] has {target_col}={ref_col_val:g}"
+                + (
+                    f" ({claimed:g} matches [{suggested_ref}].{target_col})."
+                    if suggested_ref
+                    else "."
+                )
+            )
+            mismatches.append(
+                {
+                    "metric": metric_name,
+                    "claimed_value": f"{claimed:g}",
+                    "cited_ref": ref,
+                    "suggested_ref": suggested_ref,
+                    "field": target_col,
+                    "detail": detail,
+                }
+            )
             continue
 
         matched_in_ref = any(abs(v - claimed) <= 0.01 for v in actual_map.values())
@@ -152,15 +219,12 @@ def cross_check_row_values(
             for col, other_val in other_map.items():
                 if abs(other_val - claimed) <= 0.01:
                     col_tokens = set(col.lower().split("_"))
-                    name_tokens = set(re.findall(r"[a-z0-9]+", lower_m))
                     if col_tokens & name_tokens or better_match is None:
                         better_match = (other_ref, col, other_val)
                         if col_tokens & name_tokens:
                             break
             if better_match:
-                matched_tokens = set(better_match[1].lower().split("_")) & set(
-                    re.findall(r"[a-z0-9]+", lower_m)
-                )
+                matched_tokens = set(better_match[1].lower().split("_")) & name_tokens
                 if matched_tokens:
                     break
 

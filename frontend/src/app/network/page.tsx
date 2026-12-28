@@ -332,10 +332,10 @@ export default function NetworkPage() {
             {loading && messages.length === 0 ? (
               <TableSkeleton rows={5} cols={6} />
             ) : (
-              <div className="max-h-[520px] overflow-auto">
-                <table className="w-full text-left text-[13.5px]">
+              <div className="max-h-[520px] overflow-x-auto overflow-y-auto">
+                <table className="w-full min-w-[760px] text-left text-[13.5px]">
                   <thead className="sticky top-0 z-10 bg-[var(--table-head)]">
-                    <tr className="border-b border-[var(--border)] font-mono text-[12px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                    <tr className="border-b border-[var(--border)] text-[12px] font-medium text-[var(--text-muted)]">
                       <th className="px-4 py-2">Type / Message ID</th>
                       <th className="px-3 py-2">Sender</th>
                       <th className="px-3 py-2">Receiver</th>

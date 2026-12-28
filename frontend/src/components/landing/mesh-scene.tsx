@@ -312,7 +312,7 @@ export function MeshScene() {
   }, [isLight]);
 
   return (
-    <div className="relative flex h-[360px] w-full flex-col overflow-hidden rounded-[8px] border border-[var(--border)] bg-[var(--surface)] sm:h-[420px]">
+    <div className="relative flex h-[280px] w-full flex-col overflow-hidden rounded-[8px] border border-[var(--border)] bg-[var(--surface)] sm:h-[300px]">
       {webglError ? (
         <div className="flex h-full items-center justify-center p-6 text-center text-sm text-[var(--text-secondary)]">
           Interactive 3D topology preview unavailable on this device. See the 3-agent flow below.
@@ -321,14 +321,14 @@ export function MeshScene() {
         <div ref={containerRef} className="h-full w-full cursor-grab active:cursor-grabbing" />
       )}
 
-      {/* Subtle architectural corner header */}
-      <div className="pointer-events-none absolute top-3.5 left-4 right-4 flex items-center justify-between font-mono text-[11px] text-[var(--text-secondary)]">
-        <span className="uppercase tracking-wider">Agent Trust Mesh</span>
-        <span className="text-[var(--text-muted)]">move pointer to tilt</span>
+      {/* Minimal corner label */}
+      <div className="pointer-events-none absolute top-3 right-4 left-4 flex items-center justify-between text-[12px] text-[var(--text-secondary)]">
+        <span className="font-medium">Agent trust mesh</span>
+        <span className="text-[var(--text-muted)]">Move pointer to tilt</span>
       </div>
 
-      {/* Minimal semantic legend */}
-      <div className="pointer-events-none absolute right-4 bottom-3.5 left-4 flex flex-wrap items-center gap-x-5 gap-y-1.5 border-t border-[var(--border-subtle)] pt-2.5 font-mono text-[11px] text-[var(--text-secondary)]">
+      {/* Semantic legend */}
+      <div className="pointer-events-none absolute right-4 bottom-3 left-4 flex flex-wrap items-center gap-x-5 gap-y-1.5 border-t border-[var(--border-subtle)] pt-2 text-[12px] text-[var(--text-secondary)]">
         <span className="inline-flex items-center gap-1.5">
           <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
           Agents

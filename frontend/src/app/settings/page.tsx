@@ -123,10 +123,12 @@ export default function SettingsPage() {
           <CardContent className="flex flex-wrap items-end gap-3 text-[13.5px]">
             {!emergencyStop && (
               <div className="min-w-[260px] max-w-md flex-1 space-y-1">
-                <label className="font-mono text-[12px] uppercase tracking-wider text-[var(--text-secondary)]">
-                  Intervention Reason
+                <label htmlFor="stop-reason" className="text-[12px] font-medium text-[var(--text-secondary)]">
+                  Intervention reason
                 </label>
                 <input
+                  id="stop-reason"
+                  name="reason"
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
                   className="h-9 w-full rounded-[5px] border border-[var(--border)] bg-[var(--bg)] px-2.5 focus:border-[var(--accent-text)] focus:outline-none"
@@ -325,10 +327,10 @@ export default function SettingsPage() {
             {loading && usage.length === 0 ? (
               <TableSkeleton rows={5} cols={6} />
             ) : (
-              <div className="max-h-[480px] overflow-auto">
-                <table className="w-full text-left text-[13.5px]">
+              <div className="max-h-[480px] overflow-x-auto overflow-y-auto">
+                <table className="w-full min-w-[720px] text-left text-[13.5px]">
                   <thead className="sticky top-0 z-10 bg-[var(--table-head)]">
-                    <tr className="border-b border-[var(--border)] font-mono text-[12px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                    <tr className="border-b border-[var(--border)] text-[12px] font-medium text-[var(--text-muted)]">
                       <th className="px-4 py-2">Operation</th>
                       <th className="px-3 py-2">Provider / Model</th>
                       <th className="px-3 py-2 text-right">Tokens (in / out)</th>

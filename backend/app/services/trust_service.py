@@ -22,6 +22,7 @@ from app.models.trust import ReputationEvent, Review
 from app.services.agent_service import invalidate_agent_cache
 from app.services.audit_service import record_audit_log, record_security_event
 
+# Live-call tunable rule: backend-only reputation deltas applied idempotently in Postgres.
 REPUTATION_DELTAS: dict[str, float] = {
     "VERIFIED_SUCCESS": 5.0,
     "VERIFICATION_FAILED": -5.0,

@@ -15,7 +15,7 @@ from app.models.qa import QAMessage, QAThread
 from app.services.audit_service import record_audit_log
 from app.services.dataset_processor import build_compact_task_context
 from app.services.llm.router import LLMRouter, get_llm_router
-from app.services.qa_verifier import cross_check_row_values
+from app.services.qa_verifier import cross_check_row_values, split_evidence_refs
 from app.services.redis_service import get_redis_service
 from app.services.storage_service import get_storage_service
 
@@ -145,14 +145,17 @@ async def ask_dataset_question(
     )
 
     answer_dict = answer.model_dump()
-    all_cited = list(answer.evidence_refs) + [
-        t.evidence_ref for t in answer.key_takeaways if t.evidence_ref
-    ] + [m.evidence_ref for m in answer.key_metrics if m.evidence_ref]
+    all_cited = split_evidence_refs(
+        list(answer.evidence_refs)
+        + [t.evidence_ref for t in answer.key_takeaways if t.evidence_ref]
+        + [m.evidence_ref for m in answer.key_metrics if m.evidence_ref]
+    )
     flags = cross_check_row_values(
         key_metrics=[m.model_dump() for m in answer.key_metrics],
         cited_refs=all_cited,
         processed=processed,
     )
+    answer_dict["evidence_refs"] = flags["cited_refs"]
 
     assistant_msg = QAMessage(
         thread_id=thread.id,
@@ -251,7 +254,7 @@ async def record_deep_analysis_message(
             for f in findings[:5]
         ],
         "key_metrics": risk.get("key_metrics") or [],
-        "evidence_refs": sorted(set(research.get("evidence_refs") or [])),
+        "evidence_refs": sorted(set(split_evidence_refs(research.get("evidence_refs") or []))),
         "recommendations": risk.get("recommendations") or [],
         "uncertainties": research.get("uncertainties") or [],
     }

@@ -17,7 +17,7 @@
 
   --text-primary: #111318;
   --text-secondary: #4b5563;
-  --text-muted: #6b7280;
+  --text-muted: #5b6370;
 
   --cta-bg: #111318;
   --cta-text: #ffffff;
@@ -63,20 +63,20 @@
 .dark {
   color-scheme: dark;
 
-  --bg: #09090b;
-  --rail: #0a0a0c;
+  --bg: #0a0a0b;
+  --rail: #0b0b0d;
   --surface: #111113;
   --surface-elevated: #18181b;
-  --surface-hover: #141417;
-  --table-head: #0d0d0f;
+  --surface-hover: #161619;
+  --table-head: #0e0e11;
 
-  --border: #222225;
-  --border-subtle: #1e1e22;
-  --border-strong: #323236;
+  --border: #222226;
+  --border-subtle: #1c1c20;
+  --border-strong: #323238;
 
   --text-primary: #ededef;
-  --text-secondary: #8b8b93;
-  --text-muted: #76767f;
+  --text-secondary: #a1a1aa;
+  --text-muted: #8b8b93;
 
   --cta-bg: #ededef;
   --cta-text: #09090b;
