@@ -1,14 +1,21 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { AlertOctagon, Cpu, PlayCircle, RefreshCw } from "lucide-react";
+import { OctagonX, PlayCircle, RefreshCw } from "lucide-react";
 import { useAuth } from "@/components/auth/auth-provider";
 import { AppShell } from "@/components/shell/app-shell";
-import { Badge } from "@/components/ui/badge";
+import { Badge, StatusDot } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { ErrorBanner } from "@/components/ui/empty-state";
+import { DataLoader, TableSkeleton } from "@/components/ui/data-loader";
+import { EmptyState, ErrorBanner } from "@/components/ui/empty-state";
 import { useToast } from "@/components/ui/toast";
 import { api, type LLMStatusResponse, type LLMUsageItem } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
@@ -20,11 +27,13 @@ export default function SettingsPage() {
   const [reason, setReason] = useState("Operator emergency halt requested");
   const [llmStatus, setLlmStatus] = useState<LLMStatusResponse | null>(null);
   const [usage, setUsage] = useState<LLMUsageItem[]>([]);
+  const [loading, setLoading] = useState(true);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
+    setLoading(true);
     setError(null);
     try {
       const [ns, ls, lu] = await Promise.all([
@@ -37,6 +46,8 @@ export default function SettingsPage() {
       setUsage(lu);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load control settings.");
+    } finally {
+      setLoading(false);
     }
   }, []);
 
@@ -68,16 +79,17 @@ export default function SettingsPage() {
 
   return (
     <AppShell
-      title="Settings & Human Control"
+      title="Settings & Control"
       subtitle="Global kill switch, LLM provider routing matrix, and real token/cache telemetry"
+      loading={loading}
       actions={
-        <Button variant="secondary" size="sm" onClick={() => void load()}>
-          <RefreshCw className="h-3 w-3" />
+        <Button variant="secondary" size="sm" onClick={() => void load()} disabled={loading}>
+          <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} strokeWidth={1.5} />
           Refresh
         </Button>
       }
     >
-      <div className="space-y-5">
+      <div className="space-y-4">
         {error && <ErrorBanner message={error} onRetry={() => void load()} />}
 
         {/* Global Emergency Stop */}
@@ -85,36 +97,37 @@ export default function SettingsPage() {
           <CardHeader className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <CardTitle>Global Emergency Stop</CardTitle>
-              <CardDescription>
-                Backend-enforced kill switch stored in PostgreSQL and mirrored to Redis (app:agentmesh:control:emergency_stop)
+              <CardDescription className="font-mono">
+                PostgreSQL state mirrored to Redis · app:agentmesh:control:emergency_stop
               </CardDescription>
             </div>
-            <Badge variant={emergencyStop ? "danger" : "teal"} dot>
-              {emergencyStop ? "STOP ACTIVE" : "OPERATIONAL"}
-            </Badge>
+            <StatusDot
+              tone={emergencyStop ? "danger" : "success"}
+              label={emergencyStop ? "STOP ACTIVE" : "OPERATIONAL"}
+            />
           </CardHeader>
           <CardContent className="flex flex-wrap items-end gap-3 text-xs">
             {!emergencyStop && (
-              <div className="min-w-[260px] flex-1 max-w-md space-y-1">
-                <label className="text-[13px] font-medium text-[var(--text-secondary)]">
+              <div className="min-w-[260px] max-w-md flex-1 space-y-1">
+                <label className="font-mono text-[11px] uppercase tracking-wider text-[var(--text-secondary)]">
                   Intervention Reason
                 </label>
                 <input
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
-                  className="h-9 w-full rounded-[5px] border border-[var(--border)] bg-[var(--bg)] px-3 focus:border-[var(--accent-text)] focus:outline-none"
+                  className="h-8 w-full rounded-[4px] border border-[var(--border)] bg-[var(--bg)] px-2.5 focus:border-[var(--accent-text)] focus:outline-none"
                 />
               </div>
             )}
             {!emergencyStop && canMutate && (
-              <Button variant="danger" className="h-9" onClick={() => setConfirmOpen(true)}>
-                <AlertOctagon className="h-3.5 w-3.5" />
+              <Button variant="danger" size="sm" onClick={() => setConfirmOpen(true)}>
+                <OctagonX className="h-3.5 w-3.5" strokeWidth={1.5} />
                 Activate Emergency Stop
               </Button>
             )}
             {emergencyStop && isAdmin && (
-              <Button className="h-9" onClick={() => setConfirmOpen(true)}>
-                <PlayCircle className="h-3.5 w-3.5" />
+              <Button size="sm" onClick={() => setConfirmOpen(true)}>
+                <PlayCircle className="h-3.5 w-3.5" strokeWidth={1.5} />
                 Resume Network
               </Button>
             )}
@@ -122,30 +135,46 @@ export default function SettingsPage() {
         </Card>
 
         {/* Provider Status + Routing Matrix */}
-        <div className="grid gap-5 xl:grid-cols-[1fr_1.3fr]">
+        <div className="grid gap-4 xl:grid-cols-[1fr_1.3fr]">
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Cpu className="h-4 w-4 text-[var(--accent-text)]" />
-                Provider Endpoints
-              </CardTitle>
-              <CardDescription>API keys remain strictly server-side; models loaded from environment</CardDescription>
+              <CardTitle>Provider Endpoints</CardTitle>
+              <CardDescription>
+                API keys remain strictly server-side; models loaded from environment
+              </CardDescription>
             </CardHeader>
-            <CardContent className="divide-y divide-[var(--border-subtle)] p-0">
-              {providers.length === 0 ? (
-                <p className="px-5 py-6 text-xs text-[var(--text-muted)]">Checking providers…</p>
+            <CardContent className="p-0">
+              {loading && providers.length === 0 ? (
+                <DataLoader compact label="Probing LLM endpoints…" />
+              ) : providers.length === 0 ? (
+                <div className="p-4">
+                  <EmptyState
+                    title="No provider telemetry"
+                    description="Verify backend LLM configuration and retry."
+                  />
+                </div>
               ) : (
-                providers.map((p) => (
-                  <div key={p.provider} className="flex items-center justify-between px-5 py-3.5 text-xs">
-                    <div>
-                      <p className="font-medium capitalize text-[var(--text-primary)]">{p.provider}</p>
-                      <p className="font-mono text-xs text-[var(--text-muted)]">{p.model}</p>
+                <div className="divide-y divide-[var(--border-subtle)]">
+                  {providers.map((p) => (
+                    <div
+                      key={p.provider}
+                      className="flex items-center justify-between gap-3 px-4 py-3 text-xs"
+                    >
+                      <div className="min-w-0">
+                        <p className="font-medium capitalize text-[var(--text-primary)]">
+                          {p.provider}
+                        </p>
+                        <p className="truncate font-mono text-[11px] text-[var(--text-muted)]">
+                          {p.model}
+                        </p>
+                      </div>
+                      <StatusDot
+                        tone={p.ok ? "success" : "danger"}
+                        label={p.ok ? "Reachable" : p.error ?? "Unavailable"}
+                      />
                     </div>
-                    <Badge variant={p.ok ? "success" : "danger"} dot>
-                      {p.ok ? "Reachable" : p.error ?? "Unavailable"}
-                    </Badge>
-                  </div>
-                ))
+                  ))}
+                </div>
               )}
             </CardContent>
           </Card>
@@ -153,29 +182,33 @@ export default function SettingsPage() {
           <Card>
             <CardHeader>
               <CardTitle>Operation Routing Policy</CardTitle>
-              <CardDescription>Transient-only fallback between Groq and Gemini on 429/5xx/timeout</CardDescription>
+              <CardDescription>
+                Transient-only fallback between Groq and Gemini on 429 / 5xx / timeout
+              </CardDescription>
             </CardHeader>
             <CardContent className="p-0">
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-[13px]">
-                  <thead>
-                    <tr className="border-b border-[var(--border)] bg-[var(--bg)]/40 text-[13px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
-                      <th className="px-5 py-2">Operation</th>
-                      <th className="px-5 py-2.5 text-right">Primary Provider</th>
+              {loading && routingEntries.length === 0 ? (
+                <TableSkeleton rows={4} cols={2} />
+              ) : (
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-[#0d0d0f]">
+                    <tr className="border-b border-[var(--border)] font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                      <th className="px-4 py-2">Operation</th>
+                      <th className="px-4 py-2 text-right">Primary Provider</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--border-subtle)]">
                     {routingEntries.map(([op, prov]) => (
-                      <tr key={op}>
-                        <td className="px-5 py-2.5 font-mono text-[13px] text-[var(--text-primary)]">{op}</td>
-                        <td className="px-5 py-2.5 text-right">
-                          <Badge variant={prov === "gemini" ? "accent" : "teal"}>{prov}</Badge>
+                      <tr key={op} className="hover:bg-[var(--surface-hover)]">
+                        <td className="px-4 py-2.5 font-mono text-[var(--text-primary)]">{op}</td>
+                        <td className="px-4 py-2.5 text-right">
+                          <Badge variant={prov === "gemini" ? "accent" : "neutral"}>{prov}</Badge>
                         </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
-              </div>
+              )}
             </CardContent>
           </Card>
         </div>
@@ -185,60 +218,69 @@ export default function SettingsPage() {
           <CardHeader>
             <CardTitle>LLM Usage &amp; Cache Telemetry ({usage.length})</CardTitle>
             <CardDescription>
-              Reported token usage (explicitly shows unavailable when omitted by provider) and Redis cache hits
+              Reported token usage (explicitly marks unavailable when omitted by provider) and Redis cache hits
             </CardDescription>
           </CardHeader>
           <CardContent className="p-0">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-[13px]">
-                <thead>
-                  <tr className="border-b border-[var(--border)] bg-[var(--bg)]/40 text-[13px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
-                    <th className="px-5 py-2.5">Operation</th>
-                    <th className="px-3 py-2.5">Provider / Model</th>
-                    <th className="px-3 py-2.5 text-right">Tokens (in / out)</th>
-                    <th className="px-3 py-2.5 text-right">Latency</th>
-                    <th className="px-3 py-2.5">Outcome</th>
-                    <th className="px-5 py-2.5 text-right">Time</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[var(--border-subtle)]">
-                  {usage.length === 0 ? (
-                    <tr>
-                      <td colSpan={6} className="px-5 py-8 text-center text-[var(--text-muted)]">
-                        No LLM calls logged yet. Run a collaborative task to record usage and cache hits.
-                      </td>
+            {loading && usage.length === 0 ? (
+              <TableSkeleton rows={5} cols={6} />
+            ) : (
+              <div className="max-h-[480px] overflow-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="sticky top-0 z-10 bg-[#0d0d0f]">
+                    <tr className="border-b border-[var(--border)] font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                      <th className="px-4 py-2">Operation</th>
+                      <th className="px-3 py-2">Provider / Model</th>
+                      <th className="px-3 py-2 text-right">Tokens (in / out)</th>
+                      <th className="px-3 py-2 text-right">Latency</th>
+                      <th className="px-3 py-2">Outcome</th>
+                      <th className="px-4 py-2 text-right">UTC</th>
                     </tr>
-                  ) : (
-                    usage.map((u) => (
-                      <tr key={u.id} className="hover:bg-[var(--surface-elevated)]/50">
-                        <td className="px-5 py-2.5 font-mono text-[13px]">{u.operation}</td>
-                        <td className="px-3 py-2.5 font-mono text-xs text-[var(--text-secondary)]">
-                          {u.provider} / {u.model}
-                        </td>
-                        <td className="tabular-nums px-3 py-2.5 text-right font-mono text-[13px]">
-                          {u.input_tokens ?? "unavailable"} / {u.output_tokens ?? "unavailable"}
-                        </td>
-                        <td className="tabular-nums px-3 py-2.5 text-right font-mono text-[13px]">
-                          {u.latency_ms} ms
-                        </td>
-                        <td className="px-3 py-2">
-                          {u.cache_hit ? (
-                            <Badge variant="teal">Cache Hit</Badge>
-                          ) : u.error_status ? (
-                            <Badge variant="danger">{u.error_status}</Badge>
-                          ) : (
-                            <Badge variant="success">OK</Badge>
-                          )}
-                        </td>
-                        <td className="tabular-nums px-5 py-2.5 text-right font-mono text-xs text-[var(--text-muted)]">
-                          {formatDateTime(u.created_at)}
+                  </thead>
+                  <tbody className="divide-y divide-[var(--border-subtle)]">
+                    {usage.length === 0 ? (
+                      <tr>
+                        <td colSpan={6} className="p-4">
+                          <EmptyState
+                            title="No LLM calls logged yet"
+                            description="Run a collaborative task to record provider latency, tokens, and Redis cache hits."
+                          />
                         </td>
                       </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
+                    ) : (
+                      usage.map((u) => (
+                        <tr key={u.id} className="hover:bg-[var(--surface-hover)]">
+                          <td className="px-4 py-2.5 font-mono text-[var(--text-primary)]">
+                            {u.operation}
+                          </td>
+                          <td className="px-3 py-2.5 font-mono text-[11px] text-[var(--text-secondary)]">
+                            {u.provider} / {u.model}
+                          </td>
+                          <td className="tabular-nums px-3 py-2.5 text-right font-mono">
+                            {u.input_tokens ?? "unavailable"} / {u.output_tokens ?? "unavailable"}
+                          </td>
+                          <td className="tabular-nums px-3 py-2.5 text-right font-mono">
+                            {u.latency_ms} ms
+                          </td>
+                          <td className="px-3 py-2.5">
+                            {u.cache_hit ? (
+                              <Badge variant="neutral">cache:hit</Badge>
+                            ) : u.error_status ? (
+                              <Badge variant="danger">{u.error_status}</Badge>
+                            ) : (
+                              <StatusDot tone="success" label="OK" />
+                            )}
+                          </td>
+                          <td className="tabular-nums px-4 py-2.5 text-right font-mono text-[11px] whitespace-nowrap text-[var(--text-muted)]">
+                            {formatDateTime(u.created_at)}
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>

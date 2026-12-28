@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, ChevronRight, Code2 } from "lucide-react";
+import { ChevronDown, ChevronRight } from "lucide-react";
 import { CopyButton } from "@/components/ui/copy-button";
 
 export function JsonDisclosure({
@@ -17,22 +17,25 @@ export function JsonDisclosure({
   const formatted = JSON.stringify(data, null, 2);
 
   return (
-    <div className="rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg)]">
+    <div className="rounded-[4px] border border-[var(--border)] bg-[var(--bg)]">
       <div className="flex items-center justify-between px-3 py-1.5">
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
-          className="flex items-center gap-1.5 text-[13px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+          className="flex items-center gap-1.5 font-mono text-[11px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
           aria-expanded={open}
         >
-          {open ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
-          <Code2 className="h-3 w-3 text-[var(--text-muted)]" />
+          {open ? (
+            <ChevronDown className="h-3.5 w-3.5" strokeWidth={1.5} />
+          ) : (
+            <ChevronRight className="h-3.5 w-3.5" strokeWidth={1.5} />
+          )}
           {label}
         </button>
         {open && <CopyButton value={formatted} label="Copy" />}
       </div>
       {open && (
-        <pre className="max-h-72 overflow-auto border-t border-[var(--border-subtle)] px-3 py-2.5 font-mono text-[13px] leading-5 text-[var(--text-secondary)]">
+        <pre className="max-h-72 overflow-auto border-t border-[var(--border-subtle)] px-3 py-2.5 font-mono text-xs leading-5 text-[var(--text-secondary)]">
           {formatted}
         </pre>
       )}

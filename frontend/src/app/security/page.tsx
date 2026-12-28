@@ -1,20 +1,21 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import {
-  Bug,
-  CheckCircle2,
-  RefreshCw,
-  ShieldAlert,
-  UserX,
-  Users,
-  XCircle,
-} from "lucide-react";
+import { CheckCircle2, RefreshCw, XCircle } from "lucide-react";
 import { useAuth } from "@/components/auth/auth-provider";
+import { AttackFlowDiagram } from "@/components/flow/attack-flow-diagram";
 import { AppShell } from "@/components/shell/app-shell";
-import { Badge } from "@/components/ui/badge";
+import { Badge, StatusDot } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { CopyButton } from "@/components/ui/copy-button";
+import { TableSkeleton } from "@/components/ui/data-loader";
 import { EmptyState, ErrorBanner } from "@/components/ui/empty-state";
 import { JsonDisclosure } from "@/components/ui/json-disclosure";
 import { useToast } from "@/components/ui/toast";
@@ -58,6 +59,7 @@ export default function SecurityPage() {
   const { canMutate } = useAuth();
   const { notify } = useToast();
   const [events, setEvents] = useState<SecurityEventItem[]>([]);
+  const [loading, setLoading] = useState(true);
   const [severityFilter, setSeverityFilter] = useState("ALL");
   const [impResult, setImpResult] = useState<ImpersonationResult | null>(null);
   const [fakeResult, setFakeResult] = useState<FakeReviewsResult | null>(null);
@@ -66,11 +68,14 @@ export default function SecurityPage() {
   const [error, setError] = useState<string | null>(null);
 
   const loadEvents = useCallback(async () => {
+    setLoading(true);
     setError(null);
     try {
       setEvents(await api.securityEvents());
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load security incidents.");
+    } finally {
+      setLoading(false);
     }
   }, []);
 
@@ -111,15 +116,16 @@ export default function SecurityPage() {
   return (
     <AppShell
       title="Security Center"
-      subtitle="Adversarial simulation lab and live incident triage console"
+      subtitle="Executable adversarial simulations with visual rejection points and live incident triage"
+      loading={loading || running !== null}
       actions={
-        <Button variant="secondary" size="sm" onClick={() => void loadEvents()}>
-          <RefreshCw className="h-3 w-3" />
+        <Button variant="secondary" size="sm" onClick={() => void loadEvents()} disabled={loading}>
+          <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} strokeWidth={1.5} />
           Refresh
         </Button>
       }
     >
-      <div className="space-y-5">
+      <div className="space-y-4">
         {error && <ErrorBanner message={error} onRetry={() => void loadEvents()} />}
 
         {/* Three reproducible mandatory attack simulation panels */}
@@ -127,46 +133,61 @@ export default function SecurityPage() {
           <Card>
             <CardHeader>
               <div className="flex items-center justify-between gap-2">
-                <CardTitle className="flex items-center gap-2">
-                  <UserX className="h-4 w-4 text-[var(--danger)]" />
-                  Impersonation
-                </CardTitle>
-                <Badge variant="danger">Critical</Badge>
+                <CardTitle>Impersonation Attack</CardTitle>
+                <Badge variant="danger">CRITICAL</Badge>
               </div>
               <CardDescription>
                 Attacker signs with its own key while claiming a trusted agent ID.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-3 text-xs">
+              <AttackFlowDiagram kind="impersonation" executed={Boolean(impResult)} />
               {canMutate && (
                 <Button
                   variant="danger"
+                  size="sm"
                   className="w-full"
                   disabled={running !== null}
                   onClick={() =>
-                    void runDrill("imp", "Impersonation drill", () => api.runImpersonation(), setImpResult)
+                    void runDrill(
+                      "imp",
+                      "Impersonation drill",
+                      () => api.runImpersonation(),
+                      setImpResult
+                    )
                   }
                 >
-                  {running === "imp" ? "Executing…" : "Execute Impersonation Drill"}
+                  {running === "imp" ? "Executing Drill…" : "Execute Impersonation Drill"}
                 </Button>
               )}
               {impResult && (
-                <div className="space-y-2 rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg)] p-3">
+                <div className="space-y-2 rounded-[5px] border border-[var(--border)] bg-[var(--bg)] p-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-[var(--text-muted)]">Verdict</span>
-                    <Badge variant={impResult.verification_result === "REJECTED" ? "success" : "danger"} dot>
-                      {impResult.verification_result}
-                    </Badge>
+                    <span className="text-[var(--text-secondary)]">Verdict</span>
+                    <StatusDot
+                      tone={impResult.verification_result === "REJECTED" ? "success" : "danger"}
+                      label={impResult.verification_result}
+                    />
                   </div>
-                  <p className="text-[13px] text-[var(--text-secondary)]">
-                    Claimed: <strong className="font-mono">{impResult.claimed_identity.handle}</strong>
+                  <div className="flex items-center justify-between font-mono text-[11px] text-[var(--text-secondary)]">
+                    <span>msg_id</span>
+                    <CopyButton value={impResult.message_id} label={impResult.message_id.slice(0, 8)} />
+                  </div>
+                  <p className="text-[11px] text-[var(--text-secondary)]">
+                    Claimed: <strong className="font-mono text-[var(--text-primary)]">{impResult.claimed_identity.handle}</strong>
                   </p>
-                  <p className="text-[13px] text-[var(--text-secondary)]">
-                    Signer: <strong className="font-mono">{impResult.actual_signing_identity.handle}</strong> ({impResult.actual_signing_identity.status_after})
+                  <p className="text-[11px] text-[var(--text-secondary)]">
+                    Signer:{" "}
+                    <strong className="font-mono text-[var(--text-primary)]">
+                      {impResult.actual_signing_identity.handle}
+                    </strong>{" "}
+                    ({impResult.actual_signing_identity.status_after})
                   </p>
-                  <p className="text-[13px] text-[var(--text-secondary)]">
-                    Victim reputation delta:{" "}
-                    <span className="font-mono text-[#4ade80]">{impResult.reputation_impact.victim_delta}</span>
+                  <p className="text-[11px] text-[var(--text-secondary)]">
+                    Victim delta:{" "}
+                    <span className="tabular-nums font-mono text-[#34d399]">
+                      {impResult.reputation_impact.victim_delta}
+                    </span>
                   </p>
                   <JsonDisclosure label="Raw report" data={impResult} />
                 </div>
@@ -177,49 +198,62 @@ export default function SecurityPage() {
           <Card>
             <CardHeader>
               <div className="flex items-center justify-between gap-2">
-                <CardTitle className="flex items-center gap-2">
-                  <Users className="h-4 w-4 text-[var(--warning)]" />
-                  Fake Reviews (Sybil)
-                </CardTitle>
-                <Badge variant="warning">High</Badge>
+                <CardTitle>Fake Reviews (Sybil)</CardTitle>
+                <Badge variant="warning">HIGH</Badge>
               </div>
               <CardDescription>
                 Self-review plus 5 Sybil accounts submit unverified 5-star ratings.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-3 text-xs">
+              <AttackFlowDiagram kind="fake-reviews" executed={Boolean(fakeResult)} />
               {canMutate && (
                 <Button
                   variant="danger"
+                  size="sm"
                   className="w-full"
                   disabled={running !== null}
                   onClick={() =>
-                    void runDrill("fake", "Fake reviews drill", () => api.runFakeReviews(5), setFakeResult)
+                    void runDrill(
+                      "fake",
+                      "Fake reviews drill",
+                      () => api.runFakeReviews(5),
+                      setFakeResult
+                    )
                   }
                 >
-                  {running === "fake" ? "Executing…" : "Execute Fake Reviews Drill"}
+                  {running === "fake" ? "Executing Drill…" : "Execute Fake Reviews Drill"}
                 </Button>
               )}
               {fakeResult && (
-                <div className="space-y-2 rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg)] p-3">
-                  <div className="grid grid-cols-3 gap-2 text-center">
-                    <div className="rounded bg-[var(--surface)] p-1.5">
-                      <p className="text-xs text-[var(--text-muted)]">Attempts</p>
-                      <p className="tabular-nums font-mono font-semibold">{fakeResult.review_attempts}</p>
+                <div className="space-y-2 rounded-[5px] border border-[var(--border)] bg-[var(--bg)] p-3">
+                  <div className="grid grid-cols-3 divide-x divide-[var(--border)] rounded-[4px] border border-[var(--border)] bg-[var(--surface)] text-center">
+                    <div className="p-1.5">
+                      <p className="font-mono text-[10px] uppercase text-[var(--text-muted)]">Attempts</p>
+                      <p className="tabular-nums font-mono font-semibold text-[var(--text-primary)]">
+                        {fakeResult.review_attempts}
+                      </p>
                     </div>
-                    <div className="rounded bg-[var(--surface)] p-1.5">
-                      <p className="text-xs text-[var(--text-muted)]">Accepted</p>
-                      <p className="tabular-nums font-mono font-semibold text-[#4ade80]">{fakeResult.accepted_reviews}</p>
+                    <div className="p-1.5">
+                      <p className="font-mono text-[10px] uppercase text-[var(--text-muted)]">Accepted</p>
+                      <p className="tabular-nums font-mono font-semibold text-[#34d399]">
+                        {fakeResult.accepted_reviews}
+                      </p>
                     </div>
-                    <div className="rounded bg-[var(--surface)] p-1.5">
-                      <p className="text-xs text-[var(--text-muted)]">Rejected</p>
-                      <p className="tabular-nums font-mono font-semibold text-[#f87171]">{fakeResult.rejected_reviews}</p>
+                    <div className="p-1.5">
+                      <p className="font-mono text-[10px] uppercase text-[var(--text-muted)]">Rejected</p>
+                      <p className="tabular-nums font-mono font-semibold text-[#f87171]">
+                        {fakeResult.rejected_reviews}
+                      </p>
                     </div>
                   </div>
-                  <p className="text-[13px] text-[var(--text-secondary)]">
-                    Reputation: <span className="font-mono">{fakeResult.reputation_before} → {fakeResult.reputation_after}</span>
+                  <p className="text-[11px] text-[var(--text-secondary)]">
+                    Reputation:{" "}
+                    <span className="tabular-nums font-mono text-[var(--text-primary)]">
+                      {fakeResult.reputation_before} → {fakeResult.reputation_after}
+                    </span>
                   </p>
-                  <p className="text-xs leading-5 text-[var(--text-muted)]">
+                  <p className="text-[11px] leading-4 text-[var(--text-muted)]">
                     Limitation: {fakeResult.limitation_note}
                   </p>
                   <JsonDisclosure label="Raw attempts" data={fakeResult} />
@@ -231,48 +265,54 @@ export default function SecurityPage() {
           <Card>
             <CardHeader>
               <div className="flex items-center justify-between gap-2">
-                <CardTitle className="flex items-center gap-2">
-                  <Bug className="h-4 w-4 text-[var(--danger)]" />
-                  Bad Work Detection
-                </CardTitle>
-                <Badge variant="danger">High</Badge>
+                <CardTitle>Bad Work Detection</CardTitle>
+                <Badge variant="danger">HIGH</Badge>
               </div>
               <CardDescription>
                 Insecure plaintext password comparison verified via safe static AST rules.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-3 text-xs">
+              <AttackFlowDiagram kind="bad-work" executed={Boolean(badResult)} />
               {canMutate && (
                 <Button
                   variant="danger"
+                  size="sm"
                   className="w-full"
                   disabled={running !== null}
                   onClick={() =>
                     void runDrill("bad", "Bad work drill", () => api.runBadWork(), setBadResult)
                   }
                 >
-                  {running === "bad" ? "Executing…" : "Execute Bad Work Drill"}
+                  {running === "bad" ? "Executing Drill…" : "Execute Bad Work Drill"}
                 </Button>
               )}
               {badResult && (
-                <div className="space-y-2 rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg)] p-3">
+                <div className="space-y-2 rounded-[5px] border border-[var(--border)] bg-[var(--bg)] p-3">
                   <div className="flex items-center justify-between">
-                    <Badge variant="danger" dot>{badResult.verification_status}</Badge>
-                    <span className="tabular-nums font-mono text-[13px] text-[#f87171]">
-                      Rep {badResult.reputation_before} → {badResult.reputation_after} ({badResult.reputation_delta})
+                    <StatusDot tone="danger" label={badResult.verification_status} />
+                    <span className="tabular-nums font-mono text-[11px] text-[#f87171]">
+                      {badResult.reputation_before} → {badResult.reputation_after} (
+                      {badResult.reputation_delta})
                     </span>
                   </div>
                   <div className="space-y-1">
                     {badResult.failed_checks.map((chk) => (
-                      <div key={chk.check_name} className="flex items-center gap-1.5 text-xs text-[#fca5a5]">
-                        <XCircle className="h-3 w-3 shrink-0" />
-                        <span className="font-mono">{chk.check_name}</span>
+                      <div
+                        key={chk.check_name}
+                        className="flex items-center gap-1.5 font-mono text-[11px] text-[#fca5a5]"
+                      >
+                        <XCircle className="h-3.5 w-3.5 shrink-0 text-[#ef4444]" strokeWidth={1.5} />
+                        <span className="truncate">{chk.check_name}</span>
                       </div>
                     ))}
                     {badResult.passed_checks.map((chk) => (
-                      <div key={chk.check_name} className="flex items-center gap-1.5 text-xs text-[#4ade80]">
-                        <CheckCircle2 className="h-3 w-3 shrink-0" />
-                        <span className="font-mono">{chk.check_name}</span>
+                      <div
+                        key={chk.check_name}
+                        className="flex items-center gap-1.5 font-mono text-[11px] text-[#34d399]"
+                      >
+                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#10b981]" strokeWidth={1.5} />
+                        <span className="truncate">{chk.check_name}</span>
                       </div>
                     ))}
                   </div>
@@ -287,13 +327,12 @@ export default function SecurityPage() {
         <Card>
           <CardHeader className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <CardTitle className="flex items-center gap-2">
-                <ShieldAlert className="h-4 w-4 text-[var(--danger)]" />
-                Security Incident Queue ({filteredEvents.length})
-              </CardTitle>
-              <CardDescription>Real-time events persisted by authentication, trust, and control layers</CardDescription>
+              <CardTitle>Security Incident Queue ({filteredEvents.length})</CardTitle>
+              <CardDescription>
+                Real-time events persisted by authentication, trust, and control layers
+              </CardDescription>
             </div>
-            <div className="flex gap-1">
+            <div className="flex flex-wrap gap-1">
               {["ALL", "CRITICAL", "HIGH", "MEDIUM", "LOW"].map((sev) => (
                 <Button
                   key={sev}
@@ -307,30 +346,31 @@ export default function SecurityPage() {
             </div>
           </CardHeader>
           <CardContent className="p-0">
-            {filteredEvents.length === 0 ? (
-              <div className="p-5">
+            {loading && events.length === 0 ? (
+              <TableSkeleton rows={5} cols={5} />
+            ) : filteredEvents.length === 0 ? (
+              <div className="p-4">
                 <EmptyState
-                  icon={ShieldAlert}
                   title="No matching security incidents"
                   description="Execute any adversarial simulation above or relax the severity filter."
                 />
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-[13px]">
-                  <thead>
-                    <tr className="border-b border-[var(--border)] bg-[var(--bg)]/40 text-[13px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
-                      <th className="px-5 py-2.5">Event Type</th>
-                      <th className="px-3 py-2.5">Severity</th>
-                      <th className="px-3 py-2.5">Mitigation</th>
-                      <th className="px-3 py-2.5">Description</th>
-                      <th className="px-5 py-2.5 text-right">Timestamp</th>
+              <div className="max-h-[540px] overflow-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="sticky top-0 z-10 bg-[#0d0d0f]">
+                    <tr className="border-b border-[var(--border)] font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                      <th className="px-4 py-2">Event Type</th>
+                      <th className="px-3 py-2">Severity</th>
+                      <th className="px-3 py-2">Mitigation</th>
+                      <th className="px-3 py-2">Description</th>
+                      <th className="px-4 py-2 text-right">UTC</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--border-subtle)]">
                     {filteredEvents.map((ev) => (
-                      <tr key={ev.id} className="align-top hover:bg-[var(--surface-elevated)]/50">
-                        <td className="px-5 py-2.5 font-mono text-[13px] font-medium whitespace-nowrap">
+                      <tr key={ev.id} className="align-top hover:bg-[var(--surface-hover)]">
+                        <td className="px-4 py-2.5 font-mono font-medium whitespace-nowrap text-[var(--text-primary)]">
                           {ev.event_type}
                         </td>
                         <td className="px-3 py-2.5">
@@ -347,17 +387,18 @@ export default function SecurityPage() {
                           </Badge>
                         </td>
                         <td className="px-3 py-2.5">
-                          <Badge variant={ev.blocked ? "teal" : "danger"} dot>
-                            {ev.blocked ? "Blocked" : "Alerted"}
-                          </Badge>
+                          <StatusDot
+                            tone={ev.blocked ? "success" : "danger"}
+                            label={ev.blocked ? "Blocked" : "Alerted"}
+                          />
                         </td>
                         <td className="max-w-lg px-3 py-2.5">
-                          <p className="text-[13px] text-[var(--text-secondary)]">{ev.summary}</p>
+                          <p className="text-[var(--text-secondary)]">{ev.summary}</p>
                           <div className="mt-1.5">
                             <JsonDisclosure label="Metadata" data={ev.details} />
                           </div>
                         </td>
-                        <td className="tabular-nums px-5 py-2.5 text-right font-mono text-xs whitespace-nowrap text-[var(--text-muted)]">
+                        <td className="tabular-nums px-4 py-2.5 text-right font-mono text-[11px] whitespace-nowrap text-[var(--text-muted)]">
                           {formatDateTime(ev.created_at)}
                         </td>
                       </tr>

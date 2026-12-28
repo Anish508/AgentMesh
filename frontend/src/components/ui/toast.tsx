@@ -52,7 +52,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div
         aria-live="polite"
-        className="pointer-events-none fixed right-4 bottom-4 z-[60] flex w-full max-w-sm flex-col gap-2"
+        className="pointer-events-none fixed right-4 bottom-4 z-[80] flex w-full max-w-sm flex-col gap-2"
       >
         {items.map((item) => {
           const Icon =
@@ -65,28 +65,29 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             <div
               key={item.id}
               className={cn(
-                "pointer-events-auto flex items-start gap-2.5 rounded-[6px] border bg-[var(--surface-elevated)] px-3.5 py-2.5 text-xs",
+                "pointer-events-auto flex items-start gap-2.5 rounded-[6px] border bg-[var(--surface-elevated)] px-3.5 py-2.5 text-[13px]",
                 item.tone === "success"
                   ? "border-[var(--success-border)]"
                   : item.tone === "error"
                     ? "border-[var(--danger-border)]"
-                    : "border-[var(--accent-border)]"
+                    : "border-[var(--border-strong)]"
               )}
             >
               <Icon
+                strokeWidth={1.5}
                 className={cn(
-                  "mt-0.5 h-3.5 w-3.5 shrink-0",
+                  "mt-0.5 h-4 w-4 shrink-0",
                   item.tone === "success"
-                    ? "text-[var(--success)]"
+                    ? "text-[#10b981]"
                     : item.tone === "error"
-                      ? "text-[var(--danger)]"
-                      : "text-[var(--accent-text)]"
+                      ? "text-[#ef4444]"
+                      : "text-[#3b82f6]"
                 )}
               />
               <div className="min-w-0 flex-1">
                 <p className="font-medium text-[var(--text-primary)]">{item.title}</p>
                 {item.description && (
-                  <p className="mt-0.5 text-[13px] leading-5 text-[var(--text-secondary)]">
+                  <p className="mt-0.5 text-xs leading-4 text-[var(--text-secondary)]">
                     {item.description}
                   </p>
                 )}
@@ -95,9 +96,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 type="button"
                 aria-label="Dismiss notification"
                 onClick={() => dismiss(item.id)}
-                className="rounded p-0.5 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                className="rounded p-0.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               >
-                <X className="h-3.5 w-3.5" />
+                <X className="h-3.5 w-3.5" strokeWidth={1.5} />
               </button>
             </div>
           );

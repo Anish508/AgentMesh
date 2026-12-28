@@ -21,25 +21,28 @@ export function CopyButton({
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1800);
     } catch {
-      // Clipboard API unavailable
+      // Clipboard unavailable
     }
   };
 
   return (
     <button
       type="button"
-      onClick={() => void handleCopy()}
+      onClick={(e) => {
+        e.stopPropagation();
+        void handleCopy();
+      }}
       title={copied ? "Copied" : "Copy to clipboard"}
       aria-label={copied ? "Copied" : "Copy to clipboard"}
       className={cn(
-        "inline-flex items-center gap-1 rounded-[4px] border border-[var(--border)] bg-[var(--surface-elevated)] px-1.5 py-0.5 text-xs text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]",
+        "inline-flex items-center gap-1 rounded-[4px] border border-[var(--border)] bg-[var(--surface-elevated)] px-1.5 py-0.5 font-mono text-[11px] text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]",
         className
       )}
     >
       {copied ? (
-        <Check className="h-3 w-3 text-[var(--success)]" />
+        <Check className="h-3 w-3 text-[#10b981]" strokeWidth={1.5} />
       ) : (
-        <Copy className="h-3 w-3" />
+        <Copy className="h-3 w-3" strokeWidth={1.5} />
       )}
       {label && <span>{copied ? "Copied" : label}</span>}
     </button>

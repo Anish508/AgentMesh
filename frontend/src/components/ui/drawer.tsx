@@ -33,11 +33,16 @@ export function Drawer({
 
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label={title}>
+    <div
+      className="fixed inset-0 z-50 flex justify-end"
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+    >
       <button
         type="button"
         aria-label="Close panel"
-        className="flex-1 bg-black/60"
+        className="flex-1 bg-black/70"
         onClick={onClose}
       />
       <div
@@ -46,17 +51,17 @@ export function Drawer({
           widthClass
         )}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-[var(--border)] px-5 py-4">
+        <div className="flex items-start justify-between gap-4 border-b border-[var(--border)] px-5 py-3.5">
           <div className="min-w-0">
-            <h2 className="truncate text-sm font-semibold text-[var(--text-primary)]">{title}</h2>
+            <h2 className="truncate text-[15px] font-semibold text-[var(--text-primary)]">{title}</h2>
             {subtitle && (
-              <p className="mt-0.5 truncate font-mono text-[13px] text-[var(--text-secondary)]">
+              <p className="mt-0.5 truncate font-mono text-xs text-[var(--text-secondary)]">
                 {subtitle}
               </p>
             )}
           </div>
           <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close drawer">
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" strokeWidth={1.5} />
           </Button>
         </div>
         <div className="flex-1 overflow-y-auto p-5">{children}</div>

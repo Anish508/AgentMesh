@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  AlertOctagon,
+  Activity,
   Award,
   Bot,
   FileSearch,
@@ -12,17 +12,25 @@ import {
   LogOut,
   Menu,
   Network,
+  OctagonX,
+  PanelLeftClose,
+  PanelLeftOpen,
   Settings,
   ShieldAlert,
-  ShieldCheck,
   Workflow,
   X,
 } from "lucide-react";
 import { useAuth } from "@/components/auth/auth-provider";
-import { Badge } from "@/components/ui/badge";
+import { BrandMark } from "@/components/ui/brand-mark";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { TopProgressBar } from "@/components/ui/data-loader";
+import { Tooltip } from "@/components/ui/tooltip";
+import { useToast } from "@/components/ui/toast";
 import { api } from "@/lib/api";
 import { cn } from "@/lib/utils";
+
+const SIDEBAR_STORAGE_KEY = "agentmesh_sidebar_collapsed";
 
 interface NavGroup {
   label: string;
@@ -59,21 +67,62 @@ const NAV_GROUPS: NavGroup[] = [
   },
 ];
 
+function getInitials(email: string): string {
+  const local = email.split("@")[0] ?? "OP";
+  const parts = local.split(/[._-]/).filter(Boolean);
+  if (parts.length >= 2) {
+    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+  }
+  return local.slice(0, 2).toUpperCase();
+}
+
 export function AppShell({
   title,
   subtitle,
   actions,
+  loading = false,
+  sseLive = false,
   children,
 }: {
   title: string;
   subtitle?: string;
   actions?: ReactNode;
+  loading?: boolean;
+  sseLive?: boolean;
   children: ReactNode;
 }) {
   const pathname = usePathname();
-  const { user, logout } = useAuth();
+  const { user, logout, canMutate } = useAuth();
+  const { notify } = useToast();
+
+  const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [emergencyStop, setEmergencyStop] = useState<boolean | null>(null);
+  const [stopDialogOpen, setStopDialogOpen] = useState(false);
+  const [stopBusy, setStopBusy] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(SIDEBAR_STORAGE_KEY);
+      if (saved === "1") setCollapsed(true);
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
+  const toggleCollapsed = () => {
+    setCollapsed((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(SIDEBAR_STORAGE_KEY, next ? "1" : "0");
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+    setUserMenuOpen(false);
+  };
 
   useEffect(() => {
     let active = true;
@@ -90,118 +139,204 @@ export function AppShell({
     };
   }, [pathname]);
 
-  const sidebarContent = (
-    <div className="flex h-full flex-col bg-[var(--surface)]">
-      <div className="flex h-16 items-center justify-between border-b border-[var(--border)] px-4">
-        <Link href="/" className="flex items-center gap-2.5" onClick={() => setMobileOpen(false)}>
-          <div className="flex h-8 w-8 items-center justify-center rounded-[5px] border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent-text)]">
-            <ShieldCheck className="h-4 w-4" />
-          </div>
-          <div className="leading-none">
-            <p className="text-[15px] font-semibold tracking-tight text-[var(--text-primary)]">
-              AgentMesh
-            </p>
-            <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--text-muted)]">
-              Trust Network
-            </p>
-          </div>
-        </Link>
-        <button
-          type="button"
-          className="rounded p-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)] lg:hidden"
-          onClick={() => setMobileOpen(false)}
-          aria-label="Close navigation menu"
+  const handleEmergencyStop = async () => {
+    setStopBusy(true);
+    try {
+      await api.emergencyStop("Triggered from global utility bar");
+      setEmergencyStop(true);
+      setStopDialogOpen(false);
+      notify("info", "Emergency stop activated", "Active tasks halted and new assignments blocked.");
+    } catch (err) {
+      notify("error", "Emergency stop failed", err instanceof Error ? err.message : "Error");
+    } finally {
+      setStopBusy(false);
+    }
+  };
+
+  const renderSidebar = (isMobile = false) => {
+    const isNarrow = !isMobile && collapsed;
+    return (
+      <div className="flex h-full flex-col bg-[var(--rail)]">
+        {/* Brand Header */}
+        <div
+          className={cn(
+            "flex h-12 shrink-0 items-center border-b border-[var(--border-subtle)]",
+            isNarrow ? "justify-center px-2" : "justify-between px-3.5"
+          )}
         >
-          <X className="h-4 w-4" />
-        </button>
-      </div>
-
-      <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-5" aria-label="Main navigation">
-        {NAV_GROUPS.map((group) => (
-          <div key={group.label}>
-            <p className="mb-2 px-2.5 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-[var(--text-muted)]">
-              {group.label}
-            </p>
-            <div className="space-y-1">
-              {group.items.map((item) => {
-                const Icon = item.icon;
-                const active =
-                  item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setMobileOpen(false)}
-                    aria-current={active ? "page" : undefined}
-                    className={cn(
-                      "relative flex items-center gap-2.5 rounded-[4px] px-3 py-2 text-sm transition-colors",
-                      active
-                        ? "bg-[var(--surface-elevated)] font-medium text-[var(--text-primary)] before:absolute before:top-1.5 before:bottom-1.5 before:left-0 before:w-[2px] before:rounded-r before:bg-[var(--accent-text)]"
-                        : "text-[var(--text-secondary)] hover:bg-[var(--surface-elevated)]/60 hover:text-[var(--text-primary)]"
-                    )}
-                  >
-                    <Icon
-                      className={cn(
-                        "h-4 w-4 shrink-0",
-                        active ? "text-[var(--accent-text)]" : "text-[var(--text-muted)]"
-                      )}
-                    />
-                    <span className="truncate">{item.label}</span>
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-        ))}
-      </nav>
-
-      <div className="border-t border-[var(--border)] p-3">
-        {user && (
-          <div className="flex items-center justify-between gap-2 rounded-[5px] border border-[var(--border-subtle)] bg-[var(--bg)] px-3 py-2.5">
-            <div className="min-w-0">
-              <p className="truncate text-xs font-medium text-[var(--text-primary)]">
-                {user.email}
-              </p>
-              <p className="mt-0.5 font-mono text-xs uppercase tracking-wider text-[var(--teal)]">
-                {user.role}
-              </p>
-            </div>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={logout}
-              title="Sign out"
-              aria-label="Sign out"
+          <Link
+            href="/"
+            onClick={() => setMobileOpen(false)}
+            className="flex min-w-0 items-center gap-2.5 text-[var(--text-primary)]"
+          >
+            <BrandMark className="h-4 w-4 shrink-0" />
+            {!isNarrow && (
+              <span className="truncate text-[14px] font-semibold tracking-[-0.02em]">
+                AgentMesh
+              </span>
+            )}
+          </Link>
+          {isMobile && (
+            <button
+              type="button"
+              onClick={() => setMobileOpen(false)}
+              className="rounded p-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              aria-label="Close navigation menu"
             >
-              <LogOut className="h-4 w-4" />
-            </Button>
+              <X className="h-4 w-4" strokeWidth={1.5} />
+            </button>
+          )}
+        </div>
+
+        {/* Grouped Navigation */}
+        <nav
+          aria-label="Main navigation"
+          className={cn("flex-1 space-y-5 overflow-y-auto py-4", isNarrow ? "px-2" : "px-2.5")}
+        >
+          {NAV_GROUPS.map((group) => (
+            <div key={group.label}>
+              {!isNarrow && (
+                <p className="mb-1.5 px-2.5 font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                  {group.label}
+                </p>
+              )}
+              <div className="space-y-0.5">
+                {group.items.map((item) => {
+                  const Icon = item.icon;
+                  const active =
+                    item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+                  const linkEl = (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setMobileOpen(false)}
+                      aria-current={active ? "page" : undefined}
+                      className={cn(
+                        "flex items-center rounded-[5px] text-[13px] transition-colors",
+                        isNarrow
+                          ? "h-8 w-8 justify-center mx-auto"
+                          : "h-8 gap-2.5 px-2.5",
+                        active
+                          ? "bg-[var(--surface-elevated)] font-medium text-[var(--text-primary)]"
+                          : "text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]"
+                      )}
+                    >
+                      <Icon
+                        strokeWidth={1.5}
+                        className={cn(
+                          "h-4 w-4 shrink-0",
+                          active ? "text-[var(--text-primary)]" : "text-[var(--text-secondary)]"
+                        )}
+                      />
+                      {!isNarrow && <span className="truncate">{item.label}</span>}
+                    </Link>
+                  );
+                  return (
+                    <Tooltip key={item.href} label={item.label} disabled={!isNarrow}>
+                      {linkEl}
+                    </Tooltip>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </nav>
+
+        {/* User Footer */}
+        {user && (
+          <div className="relative border-t border-[var(--border-subtle)] p-2.5">
+            {isNarrow ? (
+              <div className="flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => setUserMenuOpen((v) => !v)}
+                  title={user.email}
+                  aria-label="Account menu"
+                  className="flex h-8 w-8 items-center justify-center rounded-[5px] border border-[var(--border)] bg-[var(--surface)] font-mono text-[11px] font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)]"
+                >
+                  {getInitials(user.email)}
+                </button>
+                {userMenuOpen && (
+                  <div className="absolute bottom-12 left-2 z-50 w-52 rounded-[6px] border border-[var(--border-strong)] bg-[var(--surface)] p-2.5">
+                    <p className="truncate text-xs font-medium text-[var(--text-primary)]">
+                      {user.email}
+                    </p>
+                    <p className="mt-0.5 font-mono text-[11px] uppercase text-[var(--text-secondary)]">
+                      {user.role}
+                    </p>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      className="mt-2.5 w-full justify-start"
+                      onClick={logout}
+                    >
+                      <LogOut className="h-3.5 w-3.5" strokeWidth={1.5} />
+                      Sign out
+                    </Button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="flex items-center justify-between gap-2 px-1">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] border border-[var(--border)] bg-[var(--surface)] font-mono text-[11px] font-medium text-[var(--text-primary)]">
+                    {getInitials(user.email)}
+                  </div>
+                  <div className="min-w-0 leading-tight">
+                    <p className="truncate text-xs font-medium text-[var(--text-primary)]">
+                      {user.email}
+                    </p>
+                    <p className="font-mono text-[11px] uppercase text-[var(--text-secondary)]">
+                      {user.role}
+                    </p>
+                  </div>
+                </div>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={logout}
+                  title="Sign out"
+                  aria-label="Sign out"
+                >
+                  <LogOut className="h-3.5 w-3.5" strokeWidth={1.5} />
+                </Button>
+              </div>
+            )}
           </div>
         )}
       </div>
-    </div>
-  );
+    );
+  };
 
   return (
     <div className="flex min-h-screen bg-[var(--bg)] text-[var(--text-primary)]">
-      <aside className="hidden w-64 shrink-0 border-r border-[var(--border)] lg:block">
-        <div className="sticky top-0 h-screen">{sidebarContent}</div>
+      {/* Desktop collapsible rail */}
+      <aside
+        className={cn(
+          "hidden shrink-0 border-r border-[var(--border-subtle)] transition-[width] duration-150 lg:block",
+          collapsed ? "w-14" : "w-60"
+        )}
+      >
+        <div className="sticky top-0 h-screen">{renderSidebar(false)}</div>
       </aside>
 
+      {/* Mobile slide-over drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden" role="dialog" aria-modal="true" aria-label="Navigation">
-          <div className="w-64 border-r border-[var(--border)]">{sidebarContent}</div>
+          <div className="w-60 border-r border-[var(--border)]">{renderSidebar(true)}</div>
           <button
             type="button"
             aria-label="Close navigation"
-            className="flex-1 bg-black/60"
+            className="flex-1 bg-black/70"
             onClick={() => setMobileOpen(false)}
           />
         </div>
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex min-h-16 flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--surface)]/95 px-4 py-3 backdrop-blur-sm sm:px-6">
-          <div className="flex min-w-0 items-center gap-3">
+        {/* Sticky 48px Top Utility Bar */}
+        <header className="sticky top-0 z-30 flex h-12 shrink-0 items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg)]/95 px-4 backdrop-blur-sm">
+          <div className="flex min-w-0 items-center gap-2">
             <Button
               variant="ghost"
               size="icon"
@@ -209,41 +344,107 @@ export function AppShell({
               onClick={() => setMobileOpen(true)}
               aria-label="Open navigation menu"
             >
-              <Menu className="h-4 w-4" />
+              <Menu className="h-4 w-4" strokeWidth={1.5} />
             </Button>
-            <div className="min-w-0">
-              <h1 className="truncate text-lg font-semibold tracking-[-0.015em] text-[var(--text-primary)]">
-                {title}
-              </h1>
-              {subtitle && (
-                <p className="truncate text-[13px] text-[var(--text-secondary)]">{subtitle}</p>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="hidden lg:inline-flex"
+              onClick={toggleCollapsed}
+              title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+              aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            >
+              {collapsed ? (
+                <PanelLeftOpen className="h-4 w-4" strokeWidth={1.5} />
+              ) : (
+                <PanelLeftClose className="h-4 w-4" strokeWidth={1.5} />
               )}
-            </div>
+            </Button>
+
+            <span className="hidden h-4 w-px bg-[var(--border)] sm:inline-block" />
+
+            <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-[13px]">
+              <Link
+                href="/"
+                className="hidden text-[var(--text-secondary)] hover:text-[var(--text-primary)] sm:inline"
+              >
+                AgentMesh
+              </Link>
+              <span className="hidden text-[var(--text-muted)] sm:inline">/</span>
+              <span className="truncate font-medium text-[var(--text-primary)]">{title}</span>
+            </nav>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex shrink-0 items-center gap-2">
+            {sseLive && (
+              <span className="hidden items-center gap-1.5 rounded-[4px] border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2 py-0.5 font-mono text-[11px] text-[#60a5fa] sm:inline-flex">
+                <Activity className="h-3 w-3 animate-pulse" strokeWidth={1.5} />
+                SSE Live
+              </span>
+            )}
+
             {emergencyStop === true ? (
-              <Link href="/settings">
-                <Badge variant="danger" dot>
-                  <AlertOctagon className="h-3.5 w-3.5" />
-                  Emergency Stop
-                </Badge>
+              <Link
+                href="/settings"
+                className="inline-flex items-center gap-1.5 rounded-[4px] border border-[var(--danger-border)] bg-[var(--danger-soft)] px-2 py-0.5 font-mono text-[11px] text-[#f87171]"
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-[#ef4444]" />
+                Stopped
               </Link>
             ) : emergencyStop === false ? (
-              <Link href="/settings" className="hidden sm:inline-flex">
-                <Badge variant="teal" dot>
-                  Operational
-                </Badge>
+              <Link
+                href="/settings"
+                className="hidden items-center gap-1.5 px-1.5 font-mono text-[11px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] md:inline-flex"
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-[#10b981]" />
+                Operational
               </Link>
             ) : null}
+
             {actions}
+
+            {canMutate && emergencyStop !== true && (
+              <Button
+                variant="danger"
+                size="sm"
+                className="hidden sm:inline-flex"
+                onClick={() => setStopDialogOpen(true)}
+              >
+                <OctagonX className="h-3.5 w-3.5" strokeWidth={1.5} />
+                Emergency Stop
+              </Button>
+            )}
           </div>
+
+          <TopProgressBar active={loading} />
         </header>
 
-        <main className="mx-auto w-full max-w-[1440px] flex-1 p-4 sm:p-6">
-          {children}
-        </main>
+        {/* Page Context Heading */}
+        {subtitle && (
+          <div className="border-b border-[var(--border-subtle)] bg-[var(--bg)] px-4 py-3 sm:px-6">
+            <div className="mx-auto max-w-[1440px]">
+              <h1 className="text-[18px] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
+                {title}
+              </h1>
+              <p className="mt-0.5 text-[13px] text-[var(--text-secondary)]">{subtitle}</p>
+            </div>
+          </div>
+        )}
+
+        <main className="mx-auto w-full max-w-[1440px] flex-1 p-4 sm:p-6">{children}</main>
       </div>
+
+      <ConfirmDialog
+        open={stopDialogOpen}
+        title="Activate Global Emergency Stop?"
+        description="Immediately halts all active orchestration runs across AgentMesh."
+        consequence="All pending and running tasks will be cancelled and new task creation will return HTTP 423 Locked until an administrator resumes the network in Settings."
+        confirmLabel="Halt Network"
+        danger
+        loading={stopBusy}
+        onCancel={() => setStopDialogOpen(false)}
+        onConfirm={() => void handleEmergencyStop()}
+      />
     </div>
   );
 }

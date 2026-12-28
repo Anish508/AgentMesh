@@ -42,33 +42,34 @@ export function ConfirmDialog({
       role="alertdialog"
       aria-modal="true"
       aria-labelledby="confirm-dialog-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-black/75 p-4"
     >
       <div className="w-full max-w-md rounded-[6px] border border-[var(--border)] bg-[var(--surface)]">
         <div className="flex items-start gap-3 border-b border-[var(--border-subtle)] px-5 py-4">
           {danger && (
-            <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-[4px] border border-[var(--danger-border)] bg-[var(--danger-soft)] text-[var(--danger)]">
-              <AlertTriangle className="h-3.5 w-3.5" />
-            </div>
+            <AlertTriangle
+              className="mt-0.5 h-4 w-4 shrink-0 text-[var(--danger)]"
+              strokeWidth={1.5}
+            />
           )}
           <div>
             <h3
               id="confirm-dialog-title"
-              className="text-sm font-semibold text-[var(--text-primary)]"
+              className="text-[15px] font-semibold tracking-tight text-[var(--text-primary)]"
             >
               {title}
             </h3>
-            <p className="mt-1 text-xs leading-5 text-[var(--text-secondary)]">
+            <p className="mt-1 text-[13px] leading-5 text-[var(--text-secondary)]">
               {description}
             </p>
           </div>
         </div>
         {consequence && (
-          <div className="mx-5 mt-4 rounded-[4px] border border-[var(--warning-border)] bg-[var(--warning-soft)] px-3 py-2.5 text-[13px] leading-5 text-[#fde68a]">
+          <div className="mx-5 mt-4 rounded-[4px] border border-[var(--warning-border)] bg-[var(--warning-soft)] px-3 py-2 text-xs leading-5 text-[#fde68a]">
             {consequence}
           </div>
         )}
-        <div className="flex justify-end gap-2 px-5 py-4">
+        <div className="flex justify-end gap-2 px-5 py-3.5">
           <Button variant="secondary" onClick={onCancel} disabled={loading}>
             Cancel
           </Button>
