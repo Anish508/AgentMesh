@@ -15,6 +15,7 @@ from app.api.routes.discovery import router as discovery_router
 from app.api.routes.health import router as health_router
 from app.api.routes.llm import router as llm_router
 from app.api.routes.messages import router as messages_router
+from app.api.routes.qa import router as qa_router
 from app.api.routes.reputation import router as reputation_router
 from app.api.routes.tasks import router as tasks_router
 from app.core.config import get_settings
@@ -58,6 +59,7 @@ def create_app() -> FastAPI:
     app.include_router(discovery_router)
     app.include_router(datasets_router)
     app.include_router(tasks_router)
+    app.include_router(qa_router)
     app.include_router(reputation_router)
     app.include_router(attacks_router)
     app.include_router(control_router)

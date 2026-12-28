@@ -360,6 +360,79 @@ export interface QueueStatus {
   };
 }
 
+export interface QAThreadItem {
+  id: string;
+  dataset_id: string;
+  dataset_name: string | null;
+  title: string;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface QAMessageItem {
+  id: string;
+  thread_id: string;
+  role: "user" | "assistant";
+  mode: "fast_qa" | "deep_analysis";
+  question_text: string | null;
+  answer_payload: {
+    direct_answer?: string;
+    key_takeaways?: Array<{ point: string; evidence_ref?: string }>;
+    key_metrics?: Array<{
+      metric: string;
+      value: string;
+      unit?: string;
+      evidence_ref?: string;
+    }>;
+    evidence_refs?: string[];
+    recommendations?: string[];
+    uncertainties?: string[];
+  };
+  verification_flags: {
+    valid_refs_count?: number;
+    cited_refs?: string[];
+    unknown_refs?: string[];
+    verified_metrics_count?: number;
+    value_mismatches?: Array<{
+      metric: string;
+      claimed_value: string;
+      cited_ref: string;
+      suggested_ref: string;
+      field: string;
+      detail: string;
+    }>;
+    has_warnings?: boolean;
+    verification_status?: string;
+    deterministic_score?: number;
+    llm_notes?: string;
+  };
+  evidence_refs: string[];
+  linked_task_id: string | null;
+  provider: string | null;
+  model: string | null;
+  input_tokens: number | null;
+  output_tokens: number | null;
+  latency_ms: number;
+  cache_hit: boolean;
+  created_at: string;
+}
+
+export interface QAThreadDetail extends QAThreadItem {
+  dataset_domain?: string;
+  dataset_rows?: number;
+  messages: QAMessageItem[];
+  suggested_questions: string[];
+}
+
+export interface CitationLookup {
+  dataset_id: string;
+  dataset_name: string;
+  ref: string;
+  raw_text: string;
+  parsed: Record<string, unknown> | null;
+}
+
 async function apiRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
   const token = getStoredToken();
   const headers = new Headers(init.headers);
@@ -571,6 +644,50 @@ export const api = {
   reviews: () => apiRequest<ReviewItem[]>("/api/reviews"),
   llmStatus: () => apiRequest<LLMStatusResponse>("/api/llm/status"),
   llmUsage: () => apiRequest<LLMUsageItem[]>("/api/llm/usage"),
+  listQAThreads: (datasetId?: string) =>
+    apiRequest<QAThreadItem[]>(
+      datasetId
+        ? `/api/qa/threads?dataset_id=${encodeURIComponent(datasetId)}`
+        : "/api/qa/threads"
+    ),
+  createQAThread: (datasetId: string, title?: string) =>
+    apiRequest<QAThreadDetail>("/api/qa/threads", {
+      method: "POST",
+      body: JSON.stringify({ dataset_id: datasetId, title }),
+    }),
+  getQAThread: (threadId: string) =>
+    apiRequest<QAThreadDetail>(`/api/qa/threads/${threadId}`),
+  deleteQAThread: (threadId: string) =>
+    apiRequest<{ deleted: boolean; id: string }>(`/api/qa/threads/${threadId}`, {
+      method: "DELETE",
+    }),
+  askQAQuestion: (threadId: string, question: string) =>
+    apiRequest<{
+      thread_title: string;
+      user_message: QAMessageItem;
+      assistant_message: QAMessageItem;
+    }>(`/api/qa/threads/${threadId}/ask`, {
+      method: "POST",
+      body: JSON.stringify({ question }),
+    }),
+  attachDeepTaskToThread: (threadId: string, question: string, taskId: string) =>
+    apiRequest<QAMessageItem>(`/api/qa/threads/${threadId}/attach-deep-task`, {
+      method: "POST",
+      body: JSON.stringify({ question, task_id: taskId }),
+    }),
+  lookupCitation: (datasetId: string, refId: string) =>
+    apiRequest<CitationLookup>(
+      `/api/qa/datasets/${datasetId}/ref/${encodeURIComponent(refId)}`
+    ),
+  exportQAThread: async (threadId: string, format: "markdown" | "json"): Promise<string> => {
+    const token = getStoredToken();
+    const res = await fetch(`${API_BASE_URL}/api/qa/threads/${threadId}/export?format=${format}`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      cache: "no-store",
+    });
+    if (!res.ok) throw new Error(`Export failed (HTTP ${res.status})`);
+    return await res.text();
+  },
 };
 
 export async function streamTaskRun(

@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/components/auth/auth-provider";
 import { TaskPipelineFlow } from "@/components/flow/task-pipeline-flow";
+import { AnswerCard } from "@/components/qa/answer-card";
 import { AppShell } from "@/components/shell/app-shell";
 import { Badge, StatusDot } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -330,7 +331,7 @@ export default function TasksPage() {
     return "neutral";
   };
 
-  const riskReport = timeline?.outputs.find((o) => o.agent_role === "risk_analysis")
+  const riskOutputObj = timeline?.outputs.find((o) => o.agent_role === "risk_analysis")
     ?.output_json as
     | {
         overall_severity?: string;
@@ -357,6 +358,17 @@ export default function TasksPage() {
         recommendations?: string[];
       }
     | undefined;
+  const researchOutputObj = timeline?.outputs.find((o) => o.agent_role === "research")
+    ?.output_json as
+    | {
+        summary?: string;
+        findings?: Array<{ finding: string; evidence_ref?: string }>;
+        evidence_refs?: string[];
+        uncertainties?: string[];
+      }
+    | undefined;
+  const latestVer = timeline?.verifications[timeline.verifications.length - 1];
+  const riskReport = riskOutputObj;
 
   const activeStatus = timeline?.task.status ?? liveStatus;
 
@@ -950,55 +962,59 @@ export default function TasksPage() {
           </Card>
         )}
 
-        {/* Structured Execution Replay Inspector */}
+        {/* Plain-English Answer + Proof & Logs Replay */}
         {timeline && !loadingTimeline && (
-          <Card>
-            <CardHeader className="flex flex-wrap items-center justify-between gap-2">
-              <div className="min-w-0">
-                <CardTitle>Execution Replay — {timeline.task.title}</CardTitle>
-                <div className="mt-1 flex flex-wrap items-center gap-2 font-mono text-[12px] text-[var(--text-muted)]">
+          <AnswerCard
+            mode="deep_analysis"
+            directAnswer={
+              riskReport?.summary ?? researchOutputObj?.summary ?? "Task completed."
+            }
+            takeaways={researchOutputObj?.findings?.map((f) => ({
+              point: f.finding,
+              evidence_ref: f.evidence_ref,
+            }))}
+            metrics={riskReport?.key_metrics}
+            recommendations={riskReport?.recommendations}
+            uncertainties={researchOutputObj?.uncertainties}
+            evidenceRefs={researchOutputObj?.evidence_refs}
+            verificationStatus={latestVer?.status ?? timeline.task.status}
+            deterministicScore={latestVer?.deterministic_score}
+            llmNotes={latestVer?.llm_notes}
+            provider="langgraph-3agent"
+            model="gemini + groq"
+            createdAt={timeline.task.completed_at ?? timeline.task.created_at}
+            rawJson={timeline}
+            proofSlot={
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-center gap-2 font-mono text-[12px] text-[var(--text-muted)]">
                   <span>{shortId(timeline.task.id, 14)}</span>
                   <CopyButton value={timeline.task.id} />
                   <span>· source: {timeline.task.dataset_object_key ?? "task-prompt-only"}</span>
                 </div>
-              </div>
-              <StatusDot tone={statusTone(timeline.task.status)} label={timeline.task.status} />
-            </CardHeader>
-            <CardContent className="space-y-5 text-[13.5px]">
-              {/* Dynamic Key Metrics (any domain!) */}
-              {riskReport && Array.isArray(riskReport.key_metrics) && riskReport.key_metrics.length > 0 && (
-                <div>
-                  <p className="mb-2 font-mono text-[12px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
-                    Extracted Key Metrics &amp; Risk Summary
-                  </p>
-                  <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-                    {riskReport.key_metrics.map((m, i) => (
-                      <div key={`${m.metric}-${i}`} className="rounded-[5px] border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2.5">
-                        <p className="font-mono text-[11.5px] uppercase tracking-wider text-[var(--text-muted)]">
-                          {m.metric}
-                        </p>
-                        <p className="tabular-nums mt-1 font-mono text-[17px] font-semibold text-[var(--text-primary)]">
-                          {m.value} {m.unit && <span className="text-[12px] font-normal text-[var(--text-secondary)]">{m.unit}</span>}
-                        </p>
+
+                {timeline.verifications.map((ver) => (
+                  <div key={ver.id} className="divide-y divide-[var(--border-subtle)] rounded-[5px] border border-[var(--border)] bg-[var(--bg)]">
+                    {[
+                      ...ver.passed_checks.map((c) => ({ ...c, ok: true })),
+                      ...ver.failed_checks.map((c) => ({ ...c, ok: false })),
+                    ].map((chk) => (
+                      <div key={chk.check_name} className="flex items-start gap-2.5 px-4 py-2.5">
+                        {chk.ok ? (
+                          <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--success)]" strokeWidth={1.5} />
+                        ) : (
+                          <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--danger)]" strokeWidth={1.5} />
+                        )}
+                        <div className="min-w-0 flex-1">
+                          <p className="font-mono font-medium text-[var(--text-primary)]">{chk.check_name}</p>
+                          <p className="text-[12px] text-[var(--text-secondary)]">{chk.detail}</p>
+                          <p className="mt-0.5 font-mono text-[12px] text-[var(--text-muted)]">actual: {chk.actual}</p>
+                        </div>
                       </div>
                     ))}
                   </div>
-                </div>
-              )}
+                ))}
 
-              {/* Optional SKU Quantification Table (only when structured SKU JSON uploaded) */}
-              {riskReport && Array.isArray(riskReport.sku_impacts) && riskReport.sku_impacts.length > 0 && (
-                <div>
-                  <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                    <p className="font-mono text-[12px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
-                      Deterministic SKU Impact
-                    </p>
-                    <div className="tabular-nums flex items-center gap-3 font-mono text-[12px] text-[var(--text-secondary)]">
-                      <span>Units: <strong className="text-[var(--text-primary)]">{riskReport.total_units_at_risk}</strong></span>
-                      <span>Revenue: <strong className="text-[var(--text-primary)]">{formatUsd(riskReport.total_revenue_at_risk_usd)}</strong></span>
-                      <span>SLA: <strong className="text-[var(--text-primary)]">{formatUsd(riskReport.total_sla_penalty_usd)}</strong></span>
-                    </div>
-                  </div>
+                {riskReport && Array.isArray(riskReport.sku_impacts) && riskReport.sku_impacts.length > 0 && (
                   <div className="overflow-x-auto rounded-[5px] border border-[var(--border)]">
                     <table className="w-full text-left text-[13px]">
                       <thead className="bg-[var(--table-head)]">
@@ -1020,11 +1036,7 @@ export default function TasksPage() {
                             <td className="tabular-nums px-3 py-2 text-right font-mono">{formatUsd(sku.revenue_at_risk_usd)}</td>
                             <td className="tabular-nums px-3 py-2 text-right font-mono">{formatUsd(sku.sla_penalty_usd)}</td>
                             <td className="px-4 py-2 text-right">
-                              <Badge
-                                variant={
-                                  sku.severity === "HIGH" ? "danger" : sku.severity === "MEDIUM" ? "warning" : "success"
-                                }
-                              >
+                              <Badge variant={sku.severity === "HIGH" ? "danger" : sku.severity === "MEDIUM" ? "warning" : "success"}>
                                 {sku.severity}
                               </Badge>
                             </td>
@@ -1033,75 +1045,10 @@ export default function TasksPage() {
                       </tbody>
                     </table>
                   </div>
-                </div>
-              )}
-
-              {/* Prioritized Recommendations */}
-              {riskReport && Array.isArray(riskReport.recommendations) && riskReport.recommendations.length > 0 && (
-                <div>
-                  <p className="mb-2 font-mono text-[12px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
-                    Recommendations
-                  </p>
-                  <ul className="space-y-1.5 rounded-[5px] border border-[var(--border)] bg-[var(--bg)] px-4 py-3 text-[13px] text-[var(--text-secondary)]">
-                    {riskReport.recommendations.map((rec, i) => (
-                      <li key={i} className="leading-5">• {rec}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {/* Independent Verification Checks */}
-              {timeline.verifications.map((ver) => (
-                <div key={ver.id}>
-                  <div className="mb-2 flex items-center justify-between">
-                    <p className="font-mono text-[12px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
-                      Independent Deterministic Verification
-                    </p>
-                    <StatusDot
-                      tone={ver.status === "PASSED" ? "success" : "danger"}
-                      label={`${ver.status} · ${formatScore(ver.deterministic_score)}%`}
-                    />
-                  </div>
-                  <div className="divide-y divide-[var(--border-subtle)] rounded-[5px] border border-[var(--border)] bg-[var(--bg)]">
-                    {[
-                      ...ver.passed_checks.map((c) => ({ ...c, ok: true })),
-                      ...ver.failed_checks.map((c) => ({ ...c, ok: false })),
-                    ].map((chk) => (
-                      <div key={chk.check_name} className="flex items-start gap-2.5 px-4 py-2.5">
-                        {chk.ok ? (
-                          <CheckCircle2
-                            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--success)]"
-                            strokeWidth={1.5}
-                          />
-                        ) : (
-                          <XCircle
-                            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--danger)]"
-                            strokeWidth={1.5}
-                          />
-                        )}
-                        <div className="min-w-0 flex-1">
-                          <p className="font-mono font-medium text-[var(--text-primary)]">
-                            {chk.check_name}
-                          </p>
-                          <p className="text-[12px] text-[var(--text-secondary)]">{chk.detail}</p>
-                          <p className="mt-0.5 font-mono text-[12px] text-[var(--text-muted)]">
-                            actual: {chk.actual}
-                          </p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                  {ver.llm_notes && (
-                    <p className="mt-2 rounded-[4px] border border-[var(--border)] bg-[var(--surface-elevated)] px-3 py-2 text-[12px] text-[var(--text-secondary)]">
-                      Secondary Groq note: {ver.llm_notes}
-                    </p>
-                  )}
-                </div>
-              ))}
-
-              <JsonDisclosure label="Full execution replay JSON" data={timeline} />
-            </CardContent>
-          </Card>
+                )}
+              </div>
+            }
+          />
         )}
 
         {/* Task History Table */}

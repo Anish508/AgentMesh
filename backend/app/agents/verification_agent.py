@@ -22,6 +22,7 @@ from app.schemas.orchestration import (
 from app.services.dataset_service import compute_deterministic_sku_impacts
 from app.services.llm.base import LLMProviderError
 from app.services.llm.router import LLMRouter
+from app.services.qa_verifier import cross_check_row_values
 
 
 class _SemanticReview(BaseModel):
@@ -171,6 +172,29 @@ async def run_verification_agent(
             ),
             "Provide a valid severity level (LOW/MEDIUM/HIGH) and rationale.",
         )
+
+        # Cross-check row-level numeric attribution when user uploaded chunks exist
+        if isinstance(dataset, dict) and dataset.get("chunks"):
+            row_check = cross_check_row_values(
+                key_metrics=[m.model_dump() for m in risk.key_metrics],
+                cited_refs=list(cited),
+                processed=dataset,
+            )
+            mismatches = row_check["value_mismatches"]
+            _record(
+                VerificationCheck(
+                    check_name="row_value_attribution_check",
+                    passed=len(mismatches) == 0,
+                    expected="Cited numeric metrics match the exact values in their cited row ID",
+                    actual=(
+                        f"{row_check['verified_metrics_count']} metric(s) matched exact cited row values"
+                        if not mismatches
+                        else "; ".join(m["detail"] for m in mismatches[:3])
+                    ),
+                    detail="Prevents attributing a numeric value from one record onto another record ID.",
+                ),
+                "Verify each metric's evidence_ref matches the exact row holding that number.",
+            )
 
     # Check 5: Actionable recommendations present
     _record(

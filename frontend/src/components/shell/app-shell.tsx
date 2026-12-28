@@ -11,6 +11,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  MessageSquareText,
   Network,
   OctagonX,
   PanelLeftClose,
@@ -47,6 +48,7 @@ const NAV_GROUPS: NavGroup[] = [
     label: "Operations",
     items: [
       { label: "Overview", href: "/overview", icon: LayoutDashboard },
+      { label: "Ask Data", href: "/ask", icon: MessageSquareText },
       { label: "Task Orchestration", href: "/tasks", icon: Workflow },
       { label: "Agent Network", href: "/network", icon: Network },
     ],

@@ -2,6 +2,7 @@
 
 from app.models.agent import Agent, AgentCapability, AgentKey, AgentPermission
 from app.models.dataset import BackgroundJob, Dataset
+from app.models.qa import QAMessage, QAThread
 from app.models.system import LLMUsageLog, NetworkState, User
 from app.models.task import (
     AgentMessage,
@@ -23,6 +24,8 @@ __all__ = [
     "Dataset",
     "LLMUsageLog",
     "NetworkState",
+    "QAMessage",
+    "QAThread",
     "ReputationEvent",
     "Review",
     "SecurityEvent",
