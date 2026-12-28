@@ -79,7 +79,7 @@ async def run_verification_agent(
         VerificationCheck(
             check_name="evidence_reference_integrity",
             passed=bool(cited) and not unknown_refs,
-            expected=f"Subset of {sorted(valid_refs)[:12]}",
+            expected=f"Subset of {len(valid_refs)} valid refs (e.g. {sorted(valid_refs)[:6]})",
             actual=f"Cited={sorted(cited)}, unknown={unknown_refs}",
             detail="Every research citation must map to an existing record/chunk ID in the active source.",
         ),

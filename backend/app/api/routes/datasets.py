@@ -28,9 +28,9 @@ from app.services.audit_service import record_audit_log
 from app.services.dataset_processor import MAX_UPLOAD_BYTES, sanitize_filename
 from app.services.job_queue_service import (
     drain_pending_jobs,
+    drain_pending_jobs_bg,
     enqueue_dataset_ingestion,
     get_queue_status,
-    process_dataset_job,
 )
 from app.services.redis_service import get_redis_service
 from app.services.storage_service import get_storage_service
@@ -206,8 +206,8 @@ async def upload_dataset_endpoint(
     await db.commit()
     await db.refresh(dataset)
 
-    # Trigger background processing immediately after response returns (serverless-safe via FastAPI)
-    background_tasks.add_task(process_dataset_job, job.id)
+    # Pop and process immediately from the Redis FIFO queue after response returns
+    background_tasks.add_task(drain_pending_jobs_bg, 5)
     return _serialize_dataset(dataset, job)
 
 
@@ -267,7 +267,7 @@ async def inline_dataset_endpoint(
     await db.commit()
     await db.refresh(dataset)
 
-    background_tasks.add_task(process_dataset_job, job.id)
+    background_tasks.add_task(drain_pending_jobs_bg, 5)
     return _serialize_dataset(dataset, job)
 
 

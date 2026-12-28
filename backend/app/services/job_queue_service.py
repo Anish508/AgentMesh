@@ -181,6 +181,15 @@ async def drain_pending_jobs(db: AsyncSession, limit: int = 10) -> list[dict[str
     return results
 
 
+async def drain_pending_jobs_bg(limit: int = 10) -> None:
+    """FastAPI BackgroundTasks entrypoint using its own DB session to pop and process queued jobs."""
+    factory = get_session_factory()
+    if factory is None:
+        return
+    async with factory() as session:
+        await drain_pending_jobs(session, limit=limit)
+
+
 async def get_queue_status(db: AsyncSession) -> dict[str, Any]:
     redis_depth = await get_redis_service().queue_length(INGEST_QUEUE_NAME)
     counts_rows = (
